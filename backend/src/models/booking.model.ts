@@ -3,6 +3,7 @@ import mongoose, { Schema, Document } from "mongoose";
 export interface IBooking extends Document {
     _id: mongoose.Types.ObjectId;
     userId: mongoose.Types.ObjectId;
+    villaId?: mongoose.Types.ObjectId; // missing on older bookings
     villaName: string;
     villaType: string;
     location: string;
@@ -15,6 +16,9 @@ export interface IBooking extends Document {
     nights: number;
     status: "paid" | "unpaid" | "cancelled" | "completed";
     paymentMethod?: string;
+    khaltiPidxs: string[];        // every Khalti payment started for this booking
+    khaltiPaidPidx?: string;      // the one that paid for it
+    khaltiRefundsDue: string[];   // money received that the booking could not use
     createdAt: Date;
     updatedAt: Date;
 }
@@ -22,6 +26,7 @@ export interface IBooking extends Document {
 const BookingSchema: Schema = new Schema<IBooking>(
     {
         userId:        { type: Schema.Types.ObjectId, ref: "User", required: true },
+        villaId:       { type: Schema.Types.ObjectId, ref: "Villa", required: false },
         villaName:     { type: String, required: true },
         villaType:     { type: String, required: true },
         location:      { type: String, required: true },
@@ -38,6 +43,9 @@ const BookingSchema: Schema = new Schema<IBooking>(
             default: "unpaid",
         },
         paymentMethod: { type: String, required: false },
+        khaltiPidxs:      { type: [String], default: [] },
+        khaltiPaidPidx:   { type: String, required: false },
+        khaltiRefundsDue: { type: [String], default: [] },
     },
     { timestamps: true }
 );
