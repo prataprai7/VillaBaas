@@ -101,3 +101,15 @@ describe("Public Villa API - Single villa", () => {
     expect(res.body.success).toBe(false);
   });
 });
+
+describe("Public Villa API - Hidden villas", () => {
+  it("leaves hidden villas out of the list and the details", async () => {
+    await VillaModel.create(makeVilla({ name: "Shown Villa" }));
+    const hidden = await VillaModel.create(makeVilla({ name: "Hidden Villa", isActive: false }));
+
+    const list = await request(app).get(`${API}?search=Villa`);
+    expect(list.body.data.map((v: { name: string }) => v.name)).toEqual(["Shown Villa"]);
+    expect(list.body.meta.total).toBe(1);
+    expect((await request(app).get(`${API}/${hidden._id}`)).status).toBe(404);
+  });
+});
