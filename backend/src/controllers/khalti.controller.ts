@@ -19,10 +19,7 @@ export class KhaltiController {
             const { bookingId } = req.body as { bookingId?: string };
             if (!bookingId) return ApiResponseHelper.error(res, "bookingId is required", 400);
 
-            const booking = await bookingService.getBookingById(bookingId, userId);
-            if (booking.status !== "unpaid") {
-                return ApiResponseHelper.error(res, "This booking is not payable", 400);
-            }
+            const booking = await bookingService.prepareKhaltiPayment(bookingId, userId);
 
             const user = req.user as any;
             const result = await initiateKhaltiPayment({
@@ -36,6 +33,8 @@ export class KhaltiController {
                     phone: user.phone || "9800000000",
                 },
             });
+
+            await bookingService.recordKhaltiPayment(booking, result.pidx, result.expires_in);
 
             return ApiResponseHelper.success(res, result, "Khalti payment initiated");
         } catch (error: any) {
@@ -57,22 +56,23 @@ export class KhaltiController {
                 return ApiResponseHelper.error(res, "pidx and bookingId are required", 400);
             }
 
+            await bookingService.assertKhaltiPaymentBelongsTo(bookingId, userId, pidx);
             const lookup = await lookupKhaltiPayment(pidx);
 
-            if (lookup.status !== "Completed") {
+            if (lookup.status !== "Completed" || lookup.refunded) {
                 return ApiResponseHelper.success(
                     res,
-                    { status: lookup.status },
+                    { status: lookup.refunded ? "Refunded" : lookup.status },
                     "Payment not completed",
                     200
                 );
             }
 
             const paidAmountNPR = lookup.total_amount / 100;
-            const booking = await bookingService.verifyAndPayBooking(
+            const booking = await bookingService.confirmKhaltiPayment(
                 bookingId,
                 userId,
-                "khalti",
+                pidx,
                 paidAmountNPR
             );
 
