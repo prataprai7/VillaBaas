@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import { useAuth } from "@/lib/contexts/AuthContext";
-import { getMyBookings, cancelBooking, Booking, BookingStatus } from "@/lib/api/bookings-api";
+import { getMyBookings, cancelBooking, initiateKhaltiPayment, Booking, BookingStatus } from "@/lib/api/bookings-api";
 import { resolveImageUrl } from "@/lib/api/villas-api";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8089";
@@ -32,8 +32,8 @@ function statusColor(s: BookingStatus) {
   return { bg: "#F9FAFB", border: "#E5E7EB", text: "#6B7280" };
 }
 
-function statusLabel(s: BookingStatus) {
-  if (s === "unpaid") return "Awaiting Payment";
+function statusLabel(s: BookingStatus, paymentMethod?: string) {
+  if (s === "unpaid") return paymentMethod === "cash" ? "Pay at Property" : "Awaiting Payment";
   if (s === "paid") return "Upcoming";
   if (s === "completed") return "Completed ✓";
   return "Cancelled";
@@ -48,6 +48,7 @@ export default function BookingsPage() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [cancelTarget, setCancelTarget] = useState<string | null>(null);
   const [cancelling, setCancelling] = useState(false);
+  const [payingId, setPayingId] = useState<string | null>(null);
   const [toast, setToast] = useState<{ msg: string; type: "success" | "error" } | null>(null);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -98,6 +99,17 @@ export default function BookingsPage() {
       setToast({ msg: err instanceof Error ? err.message : "Could not cancel booking", type: "error" });
     } finally {
       setCancelling(false);
+    }
+  }
+
+  async function handlePay(id: string) {
+    setPayingId(id);
+    try {
+      const { payment_url } = await initiateKhaltiPayment(id);
+      window.location.href = payment_url;
+    } catch (err) {
+      setPayingId(null);
+      setToast({ msg: err instanceof Error ? err.message : "Could not start the payment", type: "error" });
     }
   }
 
@@ -315,7 +327,7 @@ export default function BookingsPage() {
                         background: sc.bg, border: `1px solid ${sc.border}`,
                         borderRadius: 20, padding: "3px 10px",
                         fontSize: "0.65rem", fontWeight: 700, color: sc.text,
-                      }}>{statusLabel(b.status)}</div>
+                      }}>{statusLabel(b.status, b.paymentMethod)}</div>
                     </div>
 
                     <div style={{ flex: 1, padding: "1.25rem 1.5rem", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
@@ -373,7 +385,7 @@ export default function BookingsPage() {
                         </div>
 
                         <div style={{ display: "flex", gap: 8 }}>
-                          {(b.status === "unpaid" || b.status === "paid") && (
+                          {b.status === "unpaid" && (
                             <button onClick={() => setCancelTarget(b._id)} style={{
                               height: 36, padding: "0 16px",
                               background: "transparent", border: "1.5px solid #e5e5e5",
@@ -385,13 +397,13 @@ export default function BookingsPage() {
                             >Cancel</button>
                           )}
                           {b.status === "unpaid" && (
-                            <a href={`/dashboard/bookings/payment?villaId=&checkIn=${b.checkIn}&checkOut=${b.checkOut}&guests=${b.guests}&total=${b.totalPrice}`} style={{
+                            <button onClick={() => handlePay(b._id)} disabled={payingId !== null} style={{
                               height: 36, padding: "0 16px",
                               background: BRAND_RED, border: "none",
                               borderRadius: 8, fontSize: "0.8rem", fontWeight: 600,
-                              color: "#fff", cursor: "pointer", fontFamily: "'DM Sans', sans-serif",
-                              display: "flex", alignItems: "center", textDecoration: "none",
-                            }}>Pay Now</a>
+                              color: "#fff", cursor: payingId ? "not-allowed" : "pointer", fontFamily: "'DM Sans', sans-serif",
+                              opacity: payingId ? 0.7 : 1,
+                            }}>{payingId === b._id ? "Opening Khalti..." : "Pay Now"}</button>
                           )}
                           {b.status === "completed" && (
                             <a href="/dashboard/villas" style={{

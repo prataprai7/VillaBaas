@@ -7,6 +7,7 @@ export type BookingStatus = "paid" | "unpaid" | "cancelled" | "completed";
 export interface Booking {
   _id: string;
   userId: string;
+  villaId?: string; // missing on older bookings
   villaName: string;
   villaType: string;
   location: string;
@@ -46,15 +47,13 @@ async function unwrap<T>(res: Response): Promise<T> {
   return body.data;
 }
 
+// The server looks up the villa and works out the price itself.
 export interface CreateBookingPayload {
-  villaName: string;
-  villaType: string;
-  location: string;
-  image: string;
+  villaId: string;
   checkIn: string;
   checkOut: string;
   guests: number;
-  pricePerNight: number;
+  paymentMethod?: "cash";
 }
 
 export async function createBooking(payload: CreateBookingPayload): Promise<Booking> {

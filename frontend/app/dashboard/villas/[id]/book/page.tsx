@@ -120,7 +120,7 @@ function BookingConfirmContent() {
     // pricePerNight — so we just hand off checkIn/checkOut/guests/villaId here.
     setTimeout(() => {
       setIsLoading(false);
-      router.push(`/dashboard/bookings/payment?villaId=${currentVilla._id}&checkIn=${checkIn}&checkOut=${checkOut}&guests=${guests}&total=${totalPrice}`);
+      router.push(`/dashboard/bookings/payment?villaId=${currentVilla._id}&checkIn=${checkIn}&checkOut=${checkOut}&guests=${guests}`);
     }, 800);
   }
 
