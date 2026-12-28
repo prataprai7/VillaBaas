@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Photo from "@/components/site/Photo";
+import { nth } from "@/components/site/Words";
 import { useI18n } from "@/lib/i18n/PreferencesProvider";
 import { LIST_MAP_PINS, Pin, VALLEY_MAP_PINS } from "@/lib/map-pins";
 import { PLACES, PlaceKey, placeName, VillaSummary } from "@/lib/villas";
@@ -29,15 +30,15 @@ export default function VillasMap({ villas, place, query, onPlace }: Props) {
         <Photo key={place} src={place ? `/maps/${place}-list.jpg` : "/maps/valley.jpg"} alt="" sizes="100vw" />
       </div>
       {place
-        ? stackSamePins(villas.filter((v) => v.slug && LIST_MAP_PINS[place][v.slug]), place).map(({ pin, group }) => (
-            <div key={group[0].id} className="vk-relief-pin" style={at(pin)}>
+        ? stackSamePins(villas.filter((v) => v.slug && LIST_MAP_PINS[place][v.slug]), place).map(({ pin, group }, i) => (
+            <div key={group[0].id} className="vk-relief-pin" style={{ ...at(pin), ...nth(i) }}>
               {group.map((villa) => (
                 <Link key={villa.id} href={villa.href + query}>{i18n.villa(villa.name)}</Link>
               ))}
             </div>
           ))
-        : PLACES.filter((p) => VALLEY_MAP_PINS[p.key] && countIn(p.key)).map((p) => (
-            <div key={p.key} className="vk-relief-pin" style={at(VALLEY_MAP_PINS[p.key])}>
+        : PLACES.filter((p) => VALLEY_MAP_PINS[p.key] && countIn(p.key)).map((p, i) => (
+            <div key={p.key} className="vk-relief-pin" style={{ ...at(VALLEY_MAP_PINS[p.key]), ...nth(i) }}>
               <button type="button" onClick={() => onPlace(p.key)}>{label(p.key, countIn(p.key))}</button>
             </div>
           ))}

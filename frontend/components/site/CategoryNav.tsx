@@ -5,6 +5,7 @@ import { useI18n } from "@/lib/i18n/PreferencesProvider";
 import { writeSearch } from "@/lib/search-query";
 import { CATEGORIES, Category, categoryLabel } from "@/lib/villas";
 import Icon, { IconName } from "./Icon";
+import { nth } from "./Words";
 
 const ICONS: Record<Category, IconName> = {
   all: "cat-all",
@@ -27,7 +28,7 @@ export default function CategoryNav({ selected, onSelect }: Props) {
   const { t } = useI18n();
   return (
     <nav className="vk-kinds" aria-label={t("cat.label")}>
-      {CATEGORIES.map((category) => {
+      {CATEGORIES.map((category, i) => {
         const content = (
           <>
             <Icon name={ICONS[category]} size={21} />
@@ -36,11 +37,11 @@ export default function CategoryNav({ selected, onSelect }: Props) {
         );
         const className = `vk-kind${category === selected ? " vk-kind-on" : ""}`;
         return onSelect ? (
-          <button key={category} type="button" className={className} aria-pressed={category === selected} onClick={() => onSelect(category)}>
+          <button key={category} type="button" className={className} style={nth(i)} aria-pressed={category === selected} onClick={() => onSelect(category)}>
             {content}
           </button>
         ) : (
-          <Link key={category} className={className} href={`/villas${writeSearch({ category })}`}>
+          <Link key={category} className={className} style={nth(i)} href={`/villas${writeSearch({ category })}`}>
             {content}
           </Link>
         );

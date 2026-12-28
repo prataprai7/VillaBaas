@@ -31,9 +31,9 @@ export default async function PipalFloorPlan() {
         <div>
           <h3>{t("plan.ground")}</h3>
           <svg viewBox="0 0 394 330" role="img" aria-label={t("plan.ground")}>
-            <rect className="vk-plan-deck" x={344} y={64} width={40} height={150} />
-            <rect className="vk-plan-room" x={20} y={20} width={324} height={234} />
-            <path className="vk-plan-wall" d="M214 20V126H254M254 20V254M254 156H344" />
+            <rect className="vk-plan-deck" pathLength={1} x={344} y={64} width={40} height={150} />
+            <rect className="vk-plan-room" pathLength={1} x={20} y={20} width={324} height={234} />
+            <path className="vk-plan-wall" pathLength={1} d="M214 20V126H254M254 20V254M254 156H344" />
             <g className="vk-plan-furniture">
               <rect x={34} y={30} width={166} height={22} rx={4} />
               <rect x={40} y={128} width={22} height={60} rx={6} />
@@ -60,11 +60,11 @@ export default async function PipalFloorPlan() {
         <div>
           <h3>{t("plan.first")}</h3>
           <svg viewBox="0 0 394 330" role="img" aria-label={t("plan.first")}>
-            <rect className="vk-plan-deck" x={344} y={64} width={40} height={150} />
-            <rect className="vk-plan-deck" x={120} y={254} width={124} height={40} />
-            <rect className="vk-plan-room" x={20} y={20} width={324} height={234} />
-            <rect className="vk-plan-deck" x={212} y={156} width={132} height={34} />
-            <path className="vk-plan-wall" d="M172 20V126H212M212 20V156" />
+            <rect className="vk-plan-deck" pathLength={1} x={344} y={64} width={40} height={150} />
+            <rect className="vk-plan-deck" pathLength={1} x={120} y={254} width={124} height={40} />
+            <rect className="vk-plan-room" pathLength={1} x={20} y={20} width={324} height={234} />
+            <rect className="vk-plan-deck" pathLength={1} x={212} y={156} width={132} height={34} />
+            <path className="vk-plan-wall" pathLength={1} d="M172 20V126H212M212 20V156" />
             <Bed x={246} y={34} width={64} />
             <Bed x={50} y={122} width={34} />
             <Bed x={98} y={122} width={34} />

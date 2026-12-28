@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import CategoryNav from "@/components/site/CategoryNav";
 import GuestStepper from "@/components/site/GuestStepper";
 import Icon from "@/components/site/Icon";
@@ -11,6 +11,7 @@ import StayCalendar from "@/components/site/StayCalendar";
 import VillaCard from "@/components/site/VillaCard";
 import { getUnavailableVillaIds } from "@/lib/api/villas-api";
 import { useI18n } from "@/lib/i18n/PreferencesProvider";
+import { useGlide } from "@/lib/motion";
 import { EMPTY_SEARCH, MOST_GUESTS, PriceBand, readSearch, SORTS, VillaSearch, writeSearch } from "@/lib/search-query";
 import { guestCount, placeName, VillaSummary } from "@/lib/villas";
 import { cardSizes } from "./card-rows";
@@ -65,6 +66,8 @@ export default function VillaBrowser({ villas }: { villas: VillaSummary[] }) {
 
   const shown = useMemo(() => filterVillas(villas, search, unavailable), [villas, search, unavailable]);
   const sizes = cardSizes(shown.length);
+  const gridRef = useRef<HTMLUListElement>(null);
+  useGlide(gridRef, shown.map((v) => v.id).join());
   const placeCount = new Set(villas.map((v) => v.place).filter(Boolean)).size;
   const isFiltered = writeSearch({ ...search, sort: "picks" }) !== "";
 
@@ -192,7 +195,7 @@ export default function VillaBrowser({ villas }: { villas: VillaSummary[] }) {
         )}
 
         {shown.length > 0 ? (
-          <ul className={`vk-list-grid${checking ? " vk-list-waiting" : ""}`}>
+          <ul ref={gridRef} className={`vk-list-grid${checking ? " vk-list-waiting" : ""}`}>
             {shown.map((villa, i) => (
               <li key={villa.id} className={`vk-list-${sizes[i]}`}>
                 <VillaCard villa={villa} query={villaQuery} priority={i < 2} />

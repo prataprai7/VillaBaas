@@ -20,7 +20,7 @@ export default function GuestStepper({ value, min = 1, max, emptyLabel, onChange
       <button type="button" className="vk-round" aria-label={i18n.t("search.fewer")} disabled={value <= min} onClick={() => onChange(value - 1)}>
         <Icon name="minus" />
       </button>
-      <span aria-live="polite">{value === 0 && emptyLabel ? emptyLabel : guestCount(value, i18n)}</span>
+      <span aria-live="polite"><span key={value} className="vk-pop">{value === 0 && emptyLabel ? emptyLabel : guestCount(value, i18n)}</span></span>
       <button type="button" className="vk-round" aria-label={i18n.t("search.more")} disabled={value >= max} onClick={() => onChange(value + 1)}>
         <Icon name="plus" />
       </button>

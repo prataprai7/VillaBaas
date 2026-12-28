@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Photo from "@/components/site/Photo";
 import { useI18n } from "@/lib/i18n/PreferencesProvider";
+import { useGlide } from "@/lib/motion";
 import { bedrooms, describePrice, guestCount, VillaSummary } from "@/lib/villas";
 
 const GROUPS = [2, 4, 7, 10, 18];
@@ -13,9 +14,14 @@ export default function FindOneThatFits({ villas }: { villas: VillaSummary[] }) 
   const i18n = useI18n();
   const { t } = i18n;
   const [group, setGroup] = useState(7);
+  const listRef = useRef<HTMLUListElement>(null);
 
   const picks = PICKS.flatMap((slug) => villas.filter((v) => v.slug === slug));
-  const shown = [...picks, ...villas.filter((v) => !picks.includes(v))].slice(0, 5);
+  const five = [...picks, ...villas.filter((v) => !picks.includes(v))].slice(0, 5);
+  // Villas with room for everyone move to the top.
+  const shown = [...five.filter((v) => v.guests >= group), ...five.filter((v) => v.guests < group)];
+  useGlide(listRef, shown.map((v) => v.id).join());
+
   const count = shown.filter((v) => v.guests >= group).length;
   const total = shown.length;
   const result =
@@ -33,6 +39,7 @@ export default function FindOneThatFits({ villas }: { villas: VillaSummary[] }) 
           <p aria-live="polite">{t("home.howMany")} {result}</p>
         </div>
         <div className="vk-group-size" role="group" aria-label={t("home.groupSize")}>
+          <i className="vk-group-thumb" style={{ translate: `calc(${GROUPS.indexOf(group)} * (100% + 4px))` }} aria-hidden="true" />
           {GROUPS.map((size) => (
             <button key={size} type="button" aria-pressed={size === group} onClick={() => setGroup(size)}>
               {i18n.number(size)}
@@ -40,7 +47,7 @@ export default function FindOneThatFits({ villas }: { villas: VillaSummary[] }) 
           ))}
         </div>
       </div>
-      <ul className="vk-rows">
+      <ul className="vk-rows" ref={listRef}>
         {shown.map((villa) => {
           const fits = villa.guests >= group;
           const price = describePrice(villa, i18n);

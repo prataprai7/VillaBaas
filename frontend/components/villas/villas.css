@@ -76,6 +76,7 @@
 }
 
 .vk-list-grid {
+  overflow-anchor: none; /* the page stays where it is when the order changes */
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 60px 33px;

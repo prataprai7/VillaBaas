@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Icon from "@/components/site/Icon";
 import Photo from "@/components/site/Photo";
+import Words from "@/components/site/Words";
 import { getI18n } from "@/lib/i18n/server";
 import { describePrice, VillaSummary } from "@/lib/villas";
 
@@ -17,7 +18,7 @@ export default async function Hero({ villas }: { villas: VillaSummary[] }) {
       </div>
       <div className="vk-hero-text">
         <h1>
-          {t("home.title1")}{" "}<br />{t("home.title2")}{" "}<br />{t("home.title3")}
+          <Words lines parts={[t("home.title1"), t("home.title2"), t("home.title3")]} />
         </h1>
         <p>{t("home.lead")}</p>
       </div>

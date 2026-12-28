@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/lib/contexts/AuthContext";
 import { usePreferences } from "@/lib/i18n/PreferencesProvider";
+import { spreadFrom } from "@/lib/motion";
 import { useDismiss } from "@/lib/use-dismiss";
 import Icon from "./Icon";
 import Logo from "./Logo";
@@ -61,7 +62,7 @@ export default function SiteHeader() {
           type="button"
           className="vk-icon-button"
           aria-label={t(theme === "dark" ? "nav.light" : "nav.dark")}
-          onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+          onClick={(event) => spreadFrom(event.currentTarget, () => setTheme(theme === "dark" ? "light" : "dark"))}
         >
           <Icon name={theme === "dark" ? "sun" : "moon"} size={22} />
         </button>

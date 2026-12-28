@@ -28,6 +28,7 @@ export default function StayCalendar({ stay, onChange, taken, priceOf }: Props) 
   const { t } = i18n;
   const today = todayInNepal();
   const [page, setPage] = useState(0);
+  const [way, setWay] = useState<"back" | "on">();
   const { checkIn, checkOut } = stay;
 
   const isTaken = (day: string) => Boolean(taken?.has(day));
@@ -40,6 +41,11 @@ export default function StayCalendar({ stay, onChange, taken, priceOf }: Props) 
     while (!isTaken(lastCheckOut) && countNights(checkIn, lastCheckOut) < LONGEST_STAY) {
       lastCheckOut = addDays(lastCheckOut, 1);
     }
+  }
+
+  function turn(next: "back" | "on") {
+    setWay(next);
+    setPage(page + (next === "on" ? 1 : -1));
   }
 
   function press(day: string) {
@@ -60,11 +66,11 @@ export default function StayCalendar({ stay, onChange, taken, priceOf }: Props) 
   return (
     <div className="vk-calendar">
       <p className="vk-calendar-help" aria-live="polite">{help}</p>
-      <div className="vk-months">
-        <button type="button" className="vk-round vk-months-back" aria-label={t("calendar.earlier")} disabled={page === 0} onClick={() => setPage(page - 1)}>
+      <div className="vk-months" data-way={way}>
+        <button type="button" className="vk-round vk-months-back" aria-label={t("calendar.earlier")} disabled={page === 0} onClick={() => turn("back")}>
           <Icon name="left" />
         </button>
-        <button type="button" className="vk-round vk-months-on" aria-label={t("calendar.later")} disabled={page >= MONTHS_AHEAD - 1} onClick={() => setPage(page + 1)}>
+        <button type="button" className="vk-round vk-months-on" aria-label={t("calendar.later")} disabled={page >= MONTHS_AHEAD - 1} onClick={() => turn("on")}>
           <Icon name="right" />
         </button>
         {[page, page + 1].map((offset) => {

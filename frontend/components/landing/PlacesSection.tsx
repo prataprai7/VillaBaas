@@ -1,16 +1,29 @@
+"use client";
+
 import Link from "next/link";
+import { useState } from "react";
 import Photo from "@/components/site/Photo";
-import { getI18n } from "@/lib/i18n/server";
+import { useI18n } from "@/lib/i18n/PreferencesProvider";
 import { lowestPrice, PlaceKey, placeLine, placeName, VillaSummary } from "@/lib/villas";
 
 const SHOWN: PlaceKey[] = ["dhulikhel", "nagarkot", "shivapuri", "chitlang", "pokhara"];
 
-export default async function PlacesSection({ villas }: { villas: VillaSummary[] }) {
-  const i18n = await getI18n();
+/** The photo starts at Pahad Farmhouse and follows the place under the pointer. */
+export default function PlacesSection({ villas }: { villas: VillaSummary[] }) {
+  const i18n = useI18n();
   const { t } = i18n;
+  // The last two photos shown. The older one stays underneath while the newer one appears.
+  const [views, setViews] = useState<{ turn: number; villa: VillaSummary }[]>([]);
+  const view = views.at(-1)?.villa;
+
   const places = SHOWN.map((key) => ({ key, villas: villas.filter((v) => v.place === key) })).filter((p) => p.villas.length);
-  const pahad = villas.find((v) => v.slug === "pahad-farmhouse");
+  const labelled = view ?? villas.find((v) => v.slug === "pahad-farmhouse");
   if (!places.length) return null;
+
+  const show = (villa: VillaSummary) => {
+    if (villa.id === view?.id) return;
+    setViews((old) => [...old.slice(-1), { turn: (old.at(-1)?.turn ?? 0) + 1, villa }]);
+  };
 
   return (
     <section id="places" className="vk-places">
@@ -21,7 +34,11 @@ export default async function PlacesSection({ villas }: { villas: VillaSummary[]
             const price = lowestPrice(place.villas);
             return (
               <li key={place.key}>
-                <Link href={`/villas?place=${place.key}`}>
+                <Link
+                  href={`/villas?place=${place.key}`}
+                  onPointerEnter={(event) => event.pointerType === "mouse" && show(place.villas[0])}
+                  onFocus={() => show(place.villas[0])}
+                >
                   <span>
                     <strong>{i18n.place(placeName(place.key))}</strong>
                     <small>{t(placeLine(place.key))}</small>
@@ -34,10 +51,15 @@ export default async function PlacesSection({ villas }: { villas: VillaSummary[]
         </ul>
       </div>
       <div className="vk-places-photo">
-        <Photo src="/landing/pahad-farmhouse.jpg" alt={t("home.pahadAlt")} sizes="(max-width: 960px) 100vw, 50vw" />
-        {pahad && (
-          <Link className="vk-label" href={pahad.href}>
-            {i18n.villa(pahad.name)}, {i18n.place("Dahachowk")}
+        <Photo src="/landing/pahad-farmhouse.jpg" alt={view ? "" : t("home.pahadAlt")} sizes="(max-width: 960px) 100vw, 50vw" />
+        {views.map(({ turn, villa }) => (
+          <div key={turn} className="vk-places-view">
+            <Photo src={villa.img} alt="" sizes="(max-width: 960px) 100vw, 50vw" />
+          </div>
+        ))}
+        {labelled && (
+          <Link className="vk-label" href={labelled.href}>
+            {i18n.villa(labelled.name)}, {i18n.place(labelled.area)}
           </Link>
         )}
       </div>

@@ -3,9 +3,11 @@ import type { ReactNode } from "react";
 import AssistantWidget from "@/components/AssistantWidget";
 import { PreferencesProvider } from "@/lib/i18n/PreferencesProvider";
 import { getI18n, getPreferences } from "@/lib/i18n/server";
+import Motion from "./Motion";
 import SiteFooter from "./SiteFooter";
 import SiteHeader from "./SiteHeader";
 import "./site.css";
+import "./motion.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const mukta = Mukta({ subsets: ["devanagari"], weight: ["400", "500", "600"], variable: "--font-mukta", display: "swap", preload: false });
@@ -21,6 +23,7 @@ export default async function SiteShell({ children }: { children: ReactNode }) {
       <main id="content">{children}</main>
       <SiteFooter />
       <AssistantWidget />
+      <Motion />
     </PreferencesProvider>
   );
 }

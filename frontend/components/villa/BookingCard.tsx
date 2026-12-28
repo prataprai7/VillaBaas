@@ -80,7 +80,7 @@ export default function BookingCard({ price: startingPrice }: Props) {
               <dl className="vk-book-sum">
                 <div>
                   <dt>{t("book.total")}, {i18n.plural("count.night", "count.nights", nights)}</dt>
-                  <dd>{i18n.money(price.total, approximate)}</dd>
+                  <dd key={price.total} className="vk-pop">{i18n.money(price.total, approximate)}</dd>
                 </div>
               </dl>
             )}

@@ -977,3 +977,18 @@
   font-size: 19px;
   color: var(--body);
 }
+
+/* Each word has a window of its own to rise into, with room for tall and low letters */
+.vk-words > span {
+  display: inline-block;
+  clip-path: inset(-0.25em -1em -0.2em);
+  white-space: pre-wrap;
+}
+
+.vk-words-lines > span {
+  display: block;
+}
+
+.vk-words > span > span {
+  display: inline-block;
+}

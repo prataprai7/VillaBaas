@@ -3,6 +3,7 @@
 import { KeyboardEvent, useRef, useState } from "react";
 import Icon from "@/components/site/Icon";
 import Photo from "@/components/site/Photo";
+import { nth } from "@/components/site/Words";
 import { useI18n } from "@/lib/i18n/PreferencesProvider";
 
 /** Photos to swipe or step through, with small ones below to jump to. */
@@ -94,6 +95,7 @@ export default function Gallery({ photos }: { photos: { url: string; caption: st
             <button
               key={photo.url}
               type="button"
+              style={nth(i)}
               aria-label={`${t("villa.photo", { n: i + 1 })}${photo.caption && `: ${photo.caption}`}`}
               aria-current={i === current}
               onClick={() => show(i)}
