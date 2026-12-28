@@ -19,16 +19,21 @@ export class VillaMongoRepository {
         return !!result;
     }
 
-    async getAllPaginated(page: number, limit: number, search?: string) {
-        const filter = search
-            ? {
-                  $or: [
-                      { name: { $regex: search, $options: "i" } },
-                      { location: { $regex: search, $options: "i" } },
-                      { type: { $regex: search, $options: "i" } },
-                  ],
-              }
-            : {};
+    async findActiveByNameAndLocation(name: string, location: string): Promise<IVilla[]> {
+        return VillaModel.find({ name, location, isActive: { $ne: false } }).limit(2);
+    }
+
+    async getAllPaginated(page: number, limit: number, search?: string, activeOnly = false) {
+        const filter = {
+            ...(activeOnly && { isActive: { $ne: false } }),
+            ...(search && {
+                $or: [
+                    { name: { $regex: search, $options: "i" } },
+                    { location: { $regex: search, $options: "i" } },
+                    { type: { $regex: search, $options: "i" } },
+                ],
+            }),
+        };
 
         const total = await VillaModel.countDocuments(filter);
         const data = await VillaModel.find(filter)
