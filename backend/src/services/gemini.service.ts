@@ -108,7 +108,7 @@ The user searched for villas matching: "${userMessage}"
 No villas matched those filters in our database. Write a brief (1-2 sentence), friendly reply letting them know, and suggest they try a broader search (e.g. different location or budget). Do not invent any villa names.`;
   } else {
     const villaList = matchedVillas
-      .map((v) => `- ${v.name} in ${v.location}, NPR ${v.price.toLocaleString()}/night, sleeps ${v.guests}, ${v.type} type, rated ${v.rating}`)
+      .map((v) => `- ${v.name} in ${v.location}, ${v.price > 0 ? `from NPR ${v.price.toLocaleString()}/night` : "price on request"}, sleeps ${v.guests}, ${v.type} type, rated ${v.rating}`)
       .join("\n");
 
     prompt = `You are a friendly assistant for VillaBaas, a villa booking platform in Nepal.

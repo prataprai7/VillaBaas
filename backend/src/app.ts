@@ -55,6 +55,9 @@ if (process.env.NODE_ENV !== "test") {
 }
 
 
+// Villa photos that come with the project (see src/data/villakhoj-villas.ts).
+// The build doesn't copy them into dist, so look from the folder the server starts in.
+app.use("/photos", express.static(path.join(process.cwd(), "assets/photos"), { maxAge: "7d" }));
 app.use("/uploads", express.static(path.join(__dirname, "../uploads")));
 
 app.use("/api/v1/auth",            userRoutes);

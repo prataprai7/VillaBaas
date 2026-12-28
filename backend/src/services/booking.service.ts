@@ -8,6 +8,7 @@ import { BookedNightMongoRepository } from "../repositories/booked-night.reposit
 import { CreateBookingDTO } from "../dtos/booking.dto";
 import { IVilla } from "../models/villa.model";
 import { nightsBetween, toNepalDay } from "../utils/date.util";
+import { priceStay, UnknownPriceReason } from "../utils/pricing.util";
 import mongoose from "mongoose";
 
 const PAY_AT_PROPERTY = "cash";
@@ -18,6 +19,12 @@ const DAY_MS = 24 * 60 * MINUTE_MS;
 const PAYMENT_HOLD_MS = 30 * MINUTE_MS;
 
 const DATES_TAKEN = "These dates are already booked. Please choose other dates";
+
+const UNKNOWN_PRICE: Record<UnknownPriceReason, string> = {
+    onRequest: "This villa gives its price on request, so it can't be booked online yet",
+    guests:    "We don't have this villa's price for a group this size yet. Please choose fewer guests",
+    days:      "We don't have this villa's price for all of these nights yet. Please choose other days",
+};
 
 const bookingRepository = new BookingMongoRepository();
 const villaRepository   = new VillaMongoRepository();
@@ -94,6 +101,9 @@ export class BookingService {
         if (data.guests > villa.guests)
             throw new HttpException(400, `This villa takes at most ${villa.guests} guests`);
 
+        const stay = priceStay(villa, checkIn, checkOut, data.guests);
+        if (!stay.known) throw new HttpException(400, UNKNOWN_PRICE[stay.reason]);
+
         const payAtProperty = data.paymentMethod === PAY_AT_PROPERTY;
         const booking = {
             _id:           new mongoose.Types.ObjectId(),
@@ -107,8 +117,9 @@ export class BookingService {
             checkOut,
             guests:        data.guests,
             nights,
-            pricePerNight: villa.price,
-            totalPrice:    villa.price * nights,
+            // The average, because nights can have different prices.
+            pricePerNight: Math.round(stay.total / nights),
+            totalPrice:    stay.total,
             status:        "unpaid",
             ...(payAtProperty && { paymentMethod: PAY_AT_PROPERTY }),
         } as IBooking;

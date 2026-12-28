@@ -8,7 +8,7 @@ export interface IBookingRepository {
     markCancelled(id: string): Promise<IBooking | null>;
     addKhaltiPayment(id: string, pidx: string): Promise<void>;
     addRefundDue(id: string, pidx: string): Promise<void>;
-    findPaidWithoutVillaId(villaName: string, location: string, from: Date, to: Date): Promise<IBooking[]>;
+    findPaidWithoutVillaId(villaName: string | undefined, location: string | undefined, from: Date, to: Date): Promise<IBooking[]>;
 }
 
 export class BookingMongoRepository implements IBookingRepository {
@@ -51,12 +51,12 @@ export class BookingMongoRepository implements IBookingRepository {
     }
 
     // Paid bookings from before villaId was stored, touching the given dates.
-    async findPaidWithoutVillaId(villaName: string, location: string, from: Date, to: Date): Promise<IBooking[]> {
+    // Without a name and location, this looks at every villa.
+    async findPaidWithoutVillaId(villaName: string | undefined, location: string | undefined, from: Date, to: Date): Promise<IBooking[]> {
         return BookingModel.find({
             villaId: { $exists: false },
             status: "paid",
-            villaName,
-            location,
+            ...(villaName !== undefined && { villaName, location }),
             checkIn: { $lt: to },
             checkOut: { $gt: from },
         });
