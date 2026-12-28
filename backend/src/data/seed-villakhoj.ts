@@ -10,7 +10,8 @@ export async function seedVillaKhoj(villas: SeedVilla[], options: SeedOptions) {
     const result = { added: [] as string[], updated: [] as string[], kept: [] as string[], hidden: [] as string[] };
     await VillaModel.init(); // the unique slug index must exist first
 
-    for (const villa of villas) {
+    // Lists show the newest villa first, so the first of ours is added last.
+    for (const villa of [...villas].reverse()) {
         const seeded = await VillaModel.findOne({ slug: villa.slug });
         // A villa with the same name from before villas had a slug.
         const older = seeded ? null : await VillaModel.findOne({ name: villa.name, slug: { $exists: false } });

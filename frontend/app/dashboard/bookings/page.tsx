@@ -15,8 +15,8 @@ const TABS: { label: string; statuses: BookingStatus[] }[] = [
 ];
 
 const NAV_LINKS = [
-  { label: "Home", href: "/dashboard" },
-  { label: "Villas", href: "/dashboard/villas" },
+  { label: "Home", href: "/" },
+  { label: "Villas", href: "/villas" },
   { label: "Bookings", href: "/dashboard/bookings" },
   { label: "About", href: "/dashboard/about" },
 ];
@@ -137,14 +137,14 @@ export default function BookingsPage() {
         borderBottom: "1px solid #ebebeb",
         boxShadow: "0 1px 16px rgba(0,0,0,0.06)",
       }}>
-        <a href="/dashboard" style={{ display: "flex", alignItems: "center", gap: 10, textDecoration: "none" }}>
+        <a href="/" style={{ display: "flex", alignItems: "center", gap: 10, textDecoration: "none" }}>
           <div style={{ width: 38, height: 38, borderRadius: "50%", background: BRAND_RED, display: "flex", alignItems: "center", justifyContent: "center" }}>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" strokeWidth="1.8">
               <path d="M3 10.5L12 3l9 7.5V21a1 1 0 01-1 1H4a1 1 0 01-1-1V10.5z" />
               <path d="M9 22V12h6v10" />
             </svg>
           </div>
-          <span style={{ fontFamily: "'Playfair Display', serif", fontSize: "1.25rem", fontWeight: 700, color: "#1C1C1C" }}>VillaBaas</span>
+          <span style={{ fontFamily: "'Playfair Display', serif", fontSize: "1.25rem", fontWeight: 700, color: "#1C1C1C" }}>VillaKhoj</span>
         </a>
 
         <div style={{ display: "flex", gap: "2rem" }}>
@@ -222,7 +222,7 @@ export default function BookingsPage() {
       <div style={{ background: "#fff", padding: "2rem 4vw 1.5rem", borderBottom: "1px solid #ebebeb" }}>
         <div style={{ maxWidth: 900, margin: "0 auto" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
-            <a href="/dashboard" style={{ color: "#aaa", textDecoration: "none", fontSize: "0.82rem", display: "flex", alignItems: "center", gap: 4 }}
+            <a href="/" style={{ color: "#aaa", textDecoration: "none", fontSize: "0.82rem", display: "flex", alignItems: "center", gap: 4 }}
               onMouseEnter={(e) => (e.currentTarget.style.color = BRAND_RED)}
               onMouseLeave={(e) => (e.currentTarget.style.color = "#aaa")}
             >
@@ -299,7 +299,7 @@ export default function BookingsPage() {
             <p style={{ fontSize: "0.85rem", color: "#bbb", marginBottom: "1.5rem" }}>
               Your {TABS[activeTab].label.toLowerCase()} stays will appear here
             </p>
-            <a href="/dashboard/villas" style={{
+            <a href="/villas" style={{
               display: "inline-block", padding: "10px 24px",
               background: BRAND_RED, color: "#fff", textDecoration: "none",
               borderRadius: 10, fontSize: "0.85rem", fontWeight: 600,
@@ -406,7 +406,7 @@ export default function BookingsPage() {
                             }}>{payingId === b._id ? "Opening Khalti..." : "Pay Now"}</button>
                           )}
                           {b.status === "completed" && (
-                            <a href="/dashboard/villas" style={{
+                            <a href="/villas" style={{
                               height: 36, padding: "0 16px",
                               background: "#F0FDF4", border: "1px solid #86EFAC",
                               borderRadius: 8, fontSize: "0.8rem", fontWeight: 600,

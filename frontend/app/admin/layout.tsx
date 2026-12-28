@@ -28,7 +28,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </div>
 
             <style>{`
-                @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600;700&display=swap');
+                @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Cormorant+Garamond:wght@600&family=DM+Sans:wght@300;400;500;600;700&display=swap');
             `}</style>
         </div>
     );
@@ -108,7 +108,7 @@ function AdminSidebar() {
                 </div>
                 <div>
                     <p style={{ fontFamily: "'Playfair Display', serif", fontSize: "1.1rem", fontWeight: 700, letterSpacing: "0.01em", lineHeight: 1.1, color: "#1C1C1C" }}>
-                        VillaBaas
+                        VillaKhoj
                     </p>
                     <p style={{ fontSize: "0.6rem", color: BRAND_RED, letterSpacing: "0.16em", textTransform: "uppercase", fontWeight: 700, marginTop: 2 }}>
                         Admin Panel
@@ -264,7 +264,7 @@ function AdminHeader() {
                 </h1>
             </div>
 
-            <a href="/dashboard" style={{
+            <a href="/" style={{
                 display: "flex", alignItems: "center", gap: 7,
                 padding: "9px 16px",
                 borderRadius: 8,
@@ -305,7 +305,7 @@ function AdminFooter() {
             flexShrink: 0,
         }}>
             <p style={{ fontSize: "0.7rem", color: "#bbb" }}>
-                © {new Date().getFullYear()} VillaBaas Admin
+                © {new Date().getFullYear()} VillaKhoj Admin
             </p>
             <p style={{ fontSize: "0.7rem", color: "#bbb" }}>Sprint 4</p>
         </footer>

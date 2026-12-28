@@ -4,14 +4,16 @@ import { useState, useRef, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams, useParams } from "next/navigation";
 import { useAuth } from "@/lib/contexts/AuthContext";
 import { getTokenCookie } from "@/lib/api/cookies";
+import { withNext } from "@/lib/next-path";
+import { priceStay } from "@/lib/pricing";
 import { getVillaById, Villa, resolveImageUrl } from "@/lib/api/villas-api";
 
 const API_URL   = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8089";
 const BRAND_RED = "#DA0B00";
 
 const NAV_LINKS = [
-  { label: "Home",     href: "/dashboard" },
-  { label: "Villas",   href: "/dashboard/villas" },
+  { label: "Home",     href: "/" },
+  { label: "Villas",   href: "/villas" },
   { label: "Bookings", href: "/dashboard/bookings" },
   { label: "About",    href: "/dashboard/about"},
 ];
@@ -52,7 +54,10 @@ function BookingConfirmContent() {
     ? Math.max(0, Math.round((new Date(checkOut).getTime() - new Date(checkIn).getTime()) / 86400000))
     : 1;
 
-  const totalPrice = villa ? villa.price * nights : 0;
+  // The server works out the same total. Null means we don't have a price for this stay.
+  const stayPrice = villa && checkIn && checkOut ? priceStay(villa, checkIn, checkOut, guests) : null;
+  const totalPrice = stayPrice?.known ? stayPrice.total : null;
+  const totalText = totalPrice === null ? "—" : `NPR ${totalPrice.toLocaleString()}`;
 
   const [agreed,       setAgreed]       = useState(false);
   const [isLoading,    setIsLoading]    = useState(false);
@@ -90,7 +95,7 @@ function BookingConfirmContent() {
       <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'DM Sans', sans-serif" }}>
         <div style={{ textAlign: "center" }}>
           <p style={{ fontSize: "1.1rem", color: "#aaa", marginBottom: "1rem" }}>{loadError || "Villa not found"}</p>
-          <button onClick={() => router.push("/dashboard/villas")} style={{ padding: "10px 24px", background: BRAND_RED, color: "#fff", border: "none", borderRadius: 10, cursor: "pointer" }}>
+          <button onClick={() => router.push("/villas")} style={{ padding: "10px 24px", background: BRAND_RED, color: "#fff", border: "none", borderRadius: 10, cursor: "pointer" }}>
             ← Back to Villas
           </button>
         </div>
@@ -103,13 +108,22 @@ function BookingConfirmContent() {
   const currentVilla = villa;
 
   async function handleProceed() {
+    if (totalPrice === null) {
+      setToast({
+        msg: checkIn && checkOut
+          ? "We don't have a price for these nights and this many guests yet. Please choose other dates or a smaller group."
+          : "Please choose your dates first",
+        type: "error",
+      });
+      return;
+    }
     if (!agreed) {
       setToast({ msg: "Please agree to the house rules to continue", type: "error" });
       return;
     }
     if (!token) {
       setToast({ msg: "Please log in to continue", type: "error" });
-      router.push("/login");
+      router.push(withNext("/login", `${window.location.pathname}${window.location.search}`));
       return;
     }
 
@@ -164,14 +178,14 @@ function BookingConfirmContent() {
         borderBottom: "1px solid #ebebeb",
         boxShadow: "0 1px 16px rgba(0,0,0,0.06)",
       }}>
-        <a href="/dashboard" style={{ display: "flex", alignItems: "center", gap: 10, textDecoration: "none" }}>
+        <a href="/" style={{ display: "flex", alignItems: "center", gap: 10, textDecoration: "none" }}>
           <div style={{ width: 38, height: 38, borderRadius: "50%", background: BRAND_RED, display: "flex", alignItems: "center", justifyContent: "center" }}>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" strokeWidth="1.8">
               <path d="M3 10.5L12 3l9 7.5V21a1 1 0 01-1 1H4a1 1 0 01-1-1V10.5z"/>
               <path d="M9 22V12h6v10"/>
             </svg>
           </div>
-          <span style={{ fontFamily: "'Playfair Display', serif", fontSize: "1.25rem", fontWeight: 700, color: "#1C1C1C" }}>VillaBaas</span>
+          <span style={{ fontFamily: "'Playfair Display', serif", fontSize: "1.25rem", fontWeight: 700, color: "#1C1C1C" }}>VillaKhoj</span>
         </a>
 
         <div style={{ display: "flex", gap: "2rem" }}>
@@ -242,8 +256,8 @@ function BookingConfirmContent() {
       <div style={{ background: "#fff", padding: "0.75rem 4vw", borderBottom: "1px solid #f0f0f0" }}>
         <div style={{ maxWidth: 800, margin: "0 auto", display: "flex", alignItems: "center", gap: 8 }}>
           {[
-            { label: "Villas",    href: "/dashboard/villas" },
-            { label: currentVilla.name, href: `/dashboard/villas/${currentVilla._id}` },
+            { label: "Villas",    href: "/villas" },
+            { label: currentVilla.name, href: `/villas/${currentVilla.slug || currentVilla._id}` },
             { label: "Confirm Booking", href: "" },
           ].map((b, i) => (
             <span key={b.label} style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -282,12 +296,14 @@ function BookingConfirmContent() {
               </svg>
               {currentVilla.location}
             </p>
-            <div style={{ display: "flex", alignItems: "center", gap: 3 }}>
-              {[1,2,3,4,5].map(i => (
-                <span key={i} style={{ color: i <= Math.floor(currentVilla.rating) ? "#FFB800" : "#e5e5e5", fontSize: "0.85rem" }}>★</span>
-              ))}
-              <span style={{ fontSize: "0.75rem", color: "#aaa", marginLeft: 4 }}>{currentVilla.rating} · {currentVilla.reviews} reviews</span>
-            </div>
+            {currentVilla.reviews > 0 && (
+              <div style={{ display: "flex", alignItems: "center", gap: 3 }}>
+                {[1,2,3,4,5].map(i => (
+                  <span key={i} style={{ color: i <= Math.floor(currentVilla.rating) ? "#FFB800" : "#e5e5e5", fontSize: "0.85rem" }}>★</span>
+                ))}
+                <span style={{ fontSize: "0.75rem", color: "#aaa", marginLeft: 4 }}>{currentVilla.rating} · {currentVilla.reviews} reviews</span>
+              </div>
+            )}
           </div>
         </div>
 
@@ -335,8 +351,8 @@ function BookingConfirmContent() {
         <p style={sectionTitle}>Price Breakdown</p>
         <div style={{ ...card, padding: "1.25rem" }}>
           <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 10 }}>
-            <span style={{ fontSize: "0.88rem", color: "#555" }}>NPR {currentVilla.price.toLocaleString()} × {nights} night{nights > 1 ? "s" : ""}</span>
-            <span style={{ fontSize: "0.88rem", fontWeight: 600, color: "#1C1C1C" }}>NPR {(currentVilla.price * nights).toLocaleString()}</span>
+            <span style={{ fontSize: "0.88rem", color: "#555" }}>{nights} night{nights > 1 ? "s" : ""}, {guests} guest{guests > 1 ? "s" : ""}</span>
+            <span style={{ fontSize: "0.88rem", fontWeight: 600, color: "#1C1C1C" }}>{totalText}</span>
           </div>
           {(currentVilla.breakfastIncluded || currentVilla.dinnerIncluded) && (
             <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 10 }}>
@@ -350,49 +366,48 @@ function BookingConfirmContent() {
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <span style={{ fontSize: "0.95rem", fontWeight: 700, color: "#1C1C1C" }}>Total</span>
             <span style={{ fontFamily: "'Playfair Display', serif", fontSize: "1.4rem", fontWeight: 700, color: BRAND_RED }}>
-              NPR {totalPrice.toLocaleString()}
+              {totalText}
             </span>
           </div>
         </div>
 
         {/* ── HOUSE RULES ── */}
-        {currentVilla.houseRules.length > 0 && (
-          <>
-            <p style={sectionTitle}>House Rules</p>
-            <div style={{ ...card, padding: "1.25rem" }}>
-              {currentVilla.houseRules.slice(0, 4).map((r, i) => (
-                <div key={i} style={{ display: "flex", alignItems: "flex-start", gap: 10, marginBottom: i < currentVilla.houseRules.length - 1 ? 10 : 0 }}>
-                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke={BRAND_RED} strokeWidth="2.2" style={{ flexShrink: 0, marginTop: 2 }}>
-                    <path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
-                  </svg>
-                  <span style={{ fontSize: "0.85rem", color: "#555", lineHeight: 1.65 }}>{r}</span>
-                </div>
-              ))}
-
-              <div style={{ height: 1, background: "#f0f0f0", margin: "14px 0" }} />
-
-              {/* Agreement checkbox */}
-              <label style={{ display: "flex", alignItems: "flex-start", gap: 12, cursor: "pointer" }} onClick={() => setAgreed(v => !v)}>
-                <div style={{
-                  width: 22, height: 22, flexShrink: 0, marginTop: 1,
-                  borderRadius: 6, border: `2px solid ${agreed ? BRAND_RED : "#d0d0d0"}`,
-                  background: agreed ? BRAND_RED : "#fff",
-                  display: "flex", alignItems: "center", justifyContent: "center",
-                  transition: "all 0.2s",
-                }}>
-                  {agreed && (
-                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#fff" strokeWidth="3">
-                      <polyline points="20 6 9 17 4 12"/>
-                    </svg>
-                  )}
-                </div>
-                <span style={{ fontSize: "0.85rem", color: "#1C1C1C", lineHeight: 1.6 }}>
-                  I agree to the house rules and cancellation policy
-                </span>
-              </label>
+        <p style={sectionTitle}>House Rules</p>
+        <div style={{ ...card, padding: "1.25rem" }}>
+          {currentVilla.houseRules.length === 0 && (
+            <p style={{ fontSize: "0.85rem", color: "#555" }}>The host hasn&apos;t listed any house rules.</p>
+          )}
+          {currentVilla.houseRules.map((r, i) => (
+            <div key={i} style={{ display: "flex", alignItems: "flex-start", gap: 10, marginBottom: i < currentVilla.houseRules.length - 1 ? 10 : 0 }}>
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke={BRAND_RED} strokeWidth="2.2" style={{ flexShrink: 0, marginTop: 2 }}>
+                <path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+              </svg>
+              <span style={{ fontSize: "0.85rem", color: "#555", lineHeight: 1.65 }}>{r}</span>
             </div>
-          </>
-        )}
+          ))}
+
+          <div style={{ height: 1, background: "#f0f0f0", margin: "14px 0" }} />
+
+          {/* Agreement checkbox */}
+          <label style={{ display: "flex", alignItems: "flex-start", gap: 12, cursor: "pointer" }} onClick={() => setAgreed(v => !v)}>
+            <div style={{
+              width: 22, height: 22, flexShrink: 0, marginTop: 1,
+              borderRadius: 6, border: `2px solid ${agreed ? BRAND_RED : "#d0d0d0"}`,
+              background: agreed ? BRAND_RED : "#fff",
+              display: "flex", alignItems: "center", justifyContent: "center",
+              transition: "all 0.2s",
+            }}>
+              {agreed && (
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#fff" strokeWidth="3">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+              )}
+            </div>
+            <span style={{ fontSize: "0.85rem", color: "#1C1C1C", lineHeight: 1.6 }}>
+              I agree to the house rules and cancellation policy
+            </span>
+          </label>
+        </div>
       </div>
 
       {/* ── STICKY BOTTOM CTA ── */}
@@ -406,7 +421,7 @@ function BookingConfirmContent() {
           <div>
             <p style={{ fontSize: "0.72rem", color: "#aaa", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 2 }}>Total Amount</p>
             <p style={{ fontFamily: "'Playfair Display', serif", fontSize: "1.3rem", fontWeight: 700, color: BRAND_RED }}>
-              NPR {totalPrice.toLocaleString()}
+              {totalText}
             </p>
           </div>
           <button onClick={handleProceed} disabled={isLoading} style={{

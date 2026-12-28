@@ -1,0 +1,641 @@
+/* Hero */
+
+.vk-hero {
+  position: relative;
+  height: clamp(620px, 60vw, 860px);
+}
+
+.vk-hero-photo {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 0 0 40px 40px;
+}
+
+.vk-hero-photo img {
+  object-position: 60% 45%;
+}
+
+.vk-hero-photo::before,
+.vk-hero-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.vk-hero-photo::before {
+  background: linear-gradient(90deg, rgba(var(--veil), 0.95), rgba(var(--veil), 0.92) 28%, rgba(var(--veil), 0.74) 41%, rgba(var(--veil), 0.25) 53%, rgba(var(--veil), 0) 62%);
+}
+
+.vk-hero-photo::after {
+  background: linear-gradient(180deg, rgba(var(--veil), 0.86), rgba(var(--veil), 0.5) 85px, rgba(var(--veil), 0) 170px);
+}
+
+.vk-hero-text {
+  position: absolute;
+  left: max(var(--gutter), calc(50% - 648px));
+  top: 29%;
+}
+
+.vk-hero-text p {
+  max-width: 400px;
+  margin-top: 26px;
+  font-size: 20px;
+}
+
+.vk-hero-card {
+  position: absolute;
+  right: max(var(--gutter), calc(50% - 648px));
+  bottom: 112px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  max-width: calc(100% - 2 * var(--gutter));
+  padding: 18px 18px 18px 24px;
+  border-radius: 28px;
+  background: var(--card);
+}
+
+.vk-hero-card :is(b, small) {
+  display: block;
+}
+
+.vk-hero-card b {
+  font-size: 18px;
+}
+
+.vk-hero-card small {
+  color: var(--muted);
+}
+
+.vk-hero-card i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--green);
+}
+
+.vk-hero-card:hover i {
+  background: var(--green-hover);
+}
+
+.vk-hero + .vk-search {
+  width: calc(100% - 2 * var(--gutter));
+  margin-top: -50px;
+}
+
+.vk-search-go {
+  min-height: 68px;
+  padding: 0 36px;
+  border-radius: 34px;
+  font-size: 17px;
+}
+
+.vk-unavailable {
+  padding: 80px var(--gutter) 0;
+  text-align: center;
+  font-size: 19px;
+  color: var(--body);
+}
+
+/* Meet the villas */
+
+.vk-featured {
+  display: grid;
+  grid-template-columns: repeat(26, 1fr);
+  gap: 44px 0;
+}
+
+.vk-featured > article {
+  grid-column: span 16;
+  margin-left: 28px;
+}
+
+.vk-featured > article:nth-child(4n + 1),
+.vk-featured > article:nth-child(4n) {
+  grid-column: span 10;
+}
+
+.vk-featured > article:nth-child(odd) {
+  margin-left: 0;
+}
+
+.vk-featured .vk-card-photo {
+  height: clamp(320px, 39vw, 560px);
+}
+
+.vk-featured-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+
+.vk-featured-line > b {
+  font-size: clamp(22px, 2vw, 28px);
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+
+.vk-featured-line p + p {
+  flex: none;
+  max-width: 50%;
+  text-align: right;
+}
+
+/* Find one that fits */
+
+.vk-group-size {
+  display: flex;
+  gap: 4px;
+  width: min(400px, 100%);
+  padding: 5px;
+  border-radius: 29px;
+  background: var(--sage);
+}
+
+.vk-group-size button {
+  flex: 1;
+  height: 48px;
+  border-radius: 24px;
+  text-align: center;
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.vk-group-size button:hover {
+  background: var(--sage-hover);
+}
+
+.vk-group-size button[aria-pressed="true"] {
+  background: var(--ink-button);
+  color: #fff;
+}
+
+.vk-rows li {
+  display: grid;
+  grid-template-columns: 148px 1fr minmax(180px, 26%) 160px;
+  align-items: center;
+  gap: 28px;
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+}
+
+.vk-rows .vk-pill {
+  min-height: 46px;
+  padding: 0 12px;
+}
+
+.vk-rows p {
+  color: var(--muted);
+}
+
+.vk-row-photo {
+  position: relative;
+  height: 104px;
+  overflow: hidden;
+  border-radius: 18px;
+}
+
+.vk-row-price b {
+  font-size: 20px;
+}
+
+.vk-row-small .vk-row-photo {
+  opacity: 0.45;
+}
+
+.vk-row-small :is(h3, b, .vk-pill) {
+  color: var(--muted);
+}
+
+.vk-rows + .vk-note {
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+/* Where will you wake up? */
+
+.vk-places {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 36px;
+  padding: 36px 36px 0;
+  background: var(--sage);
+}
+
+.vk-places-list {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 48px;
+  padding: 60px clamp(0px, 2.5vw, 36px);
+}
+
+.vk-places-list h2 {
+  max-width: 9em;
+}
+
+.vk-places-list a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 92px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line-sage);
+}
+
+.vk-places-list li:last-child a {
+  border-bottom: 1px solid var(--line-sage);
+}
+
+.vk-places-list :is(strong, small) {
+  display: block;
+}
+
+.vk-places-list strong {
+  font-size: clamp(30px, 3vw, 42px);
+  line-height: 1.06;
+  letter-spacing: -0.04em;
+}
+
+.vk[lang="ne"] .vk-places-list strong {
+  line-height: 1.3;
+}
+
+.vk-places-list a:hover strong {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+}
+
+.vk-places-list small {
+  margin-top: 4px;
+  font-size: 16px;
+  color: var(--body);
+}
+
+.vk-places-list b {
+  white-space: nowrap;
+}
+
+.vk-places-photo {
+  position: relative;
+  min-height: 768px;
+  overflow: hidden;
+  border-radius: 32px;
+}
+
+/* Inside Lavanya Villa */
+
+.vk-inside {
+  display: grid;
+  grid-template-columns: 46fr 47fr 31fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 28px;
+  max-width: 1440px;
+  height: 938px;
+  margin-inline: auto;
+  padding-bottom: 0;
+}
+
+.vk-inside > * {
+  width: 100%;
+}
+
+.vk-inside > div:not(.vk-inside-text) {
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+}
+
+.vk-inside-text > p {
+  max-width: 420px;
+  margin: 20px 0 28px;
+  font-size: 19px;
+  line-height: 1.6;
+}
+
+.vk-inside-facts {
+  display: flex;
+  gap: 44px;
+  margin-bottom: 28px;
+}
+
+.vk-inside-facts div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.vk-inside-facts dd {
+  font-size: 32px;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+  font-weight: 500;
+}
+
+.vk-inside-facts dt {
+  color: var(--muted);
+}
+
+.vk-inside-hammock {
+  grid-area: 1 / 2 / 3 / 3;
+}
+
+.vk-inside-stairs {
+  grid-area: 1 / 3;
+}
+
+.vk-inside-bedroom {
+  grid-area: 2 / 3;
+}
+
+.vk-inside-living {
+  grid-area: 2 / 1;
+  margin-top: 80px;
+}
+
+/* Steps */
+
+.vk-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.vk-steps li {
+  display: flex;
+  flex-direction: column;
+  min-height: 236px;
+  padding: 28px;
+  border-radius: 28px;
+  background: var(--card);
+}
+
+.vk-steps i {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 36px;
+  border-radius: 50%;
+  background: var(--green);
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 500;
+}
+
+.vk-steps h3 {
+  margin: auto 0 8px;
+}
+
+.vk-steps p {
+  max-width: 340px;
+  color: var(--muted);
+}
+
+/* Bring everyone */
+
+.vk-closing {
+  padding: 88px clamp(12px, 2.5vw, 36px) 0;
+  border-radius: 40px 40px 0 0;
+  background: var(--sage);
+}
+
+.vk-closing > * {
+  max-width: 1368px;
+  margin-inline: auto;
+}
+
+.vk-closing-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 28px;
+  padding: 0 clamp(8px, 2.5vw, 36px) 52px;
+}
+
+.vk .vk-closing h2 {
+  font-size: clamp(58px, 12vw, 172px);
+  line-height: 0.9;
+  letter-spacing: -0.064em;
+}
+
+.vk[lang="ne"] .vk-closing h2 {
+  font-size: clamp(46px, 8.6vw, 124px);
+  line-height: 1.15;
+  letter-spacing: 0;
+}
+
+.vk-closing-photo {
+  position: relative;
+  height: clamp(280px, 48vw, 690px);
+  overflow: hidden;
+  border-radius: 32px;
+}
+
+@media (max-width: 1080px) {
+  .vk-hero-text {
+    top: 19%;
+  }
+
+  .vk-hero-card {
+    bottom: 76px;
+  }
+
+  .vk-places {
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding: 12px 12px 0;
+  }
+
+  .vk-places-list {
+    padding: 56px calc(var(--gutter) - 12px);
+  }
+
+  .vk-places-photo {
+    min-height: 0;
+    height: clamp(340px, 70vw, 640px);
+  }
+
+  .vk-inside {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto clamp(300px, 56vw, 560px) clamp(180px, 30vw, 300px);
+    height: auto;
+  }
+
+  .vk-inside-text {
+    grid-column: 1 / -1;
+    margin-bottom: 12px;
+  }
+
+  .vk-inside-hammock {
+    grid-area: 2 / 1;
+  }
+
+  .vk-inside-stairs {
+    grid-area: 2 / 2;
+  }
+
+  .vk-inside-living {
+    grid-area: 3 / 1;
+    margin-top: 0;
+  }
+
+  .vk-inside-bedroom {
+    grid-area: 3 / 2;
+  }
+}
+
+@media (max-width: 960px) {
+  .vk-rows li {
+    grid-template-columns: 104px 1fr;
+    gap: 4px 18px;
+  }
+
+  .vk-row-photo {
+    grid-row: 1 / 3;
+    height: 104px;
+  }
+
+  .vk-row-name,
+  .vk-row-price {
+    grid-column: 2;
+  }
+
+  .vk-rows .vk-pill {
+    grid-column: 1 / -1;
+    margin-top: 10px;
+  }
+
+  .vk-row-small .vk-pill {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  /* The photo sits under the words instead of behind them */
+  .vk-hero {
+    height: auto;
+    padding-top: 92px;
+    background: var(--page);
+  }
+
+  .vk-hero-text {
+    position: relative;
+    left: 0;
+    padding: 0 var(--gutter) 32px;
+  }
+
+  .vk-hero-text p {
+    margin-top: 18px;
+    font-size: 18px;
+  }
+
+  .vk-hero-photo {
+    inset: auto 0 0;
+    height: 440px;
+    border-radius: 28px 28px 0 0;
+  }
+
+  .vk-hero-photo::before,
+  .vk-hero-photo::after {
+    display: none;
+  }
+
+  .vk-hero::after {
+    content: "";
+    display: block;
+    height: 440px;
+  }
+
+  .vk-hero-card {
+    right: var(--gutter);
+    left: var(--gutter);
+    bottom: 76px;
+    justify-content: space-between;
+    padding: 14px 14px 14px 20px;
+  }
+
+  .vk-search-go {
+    min-height: 56px;
+  }
+
+  .vk-hero ~ .vk-kinds {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    padding-block: 28px 4px;
+    scrollbar-width: none;
+  }
+
+  .vk-featured {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+
+  .vk-featured > article {
+    margin-left: 0;
+  }
+
+  .vk-featured .vk-card-photo {
+    height: 92vw;
+    max-height: 440px;
+  }
+
+  .vk-steps {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .vk-steps li {
+    min-height: 0;
+  }
+
+  .vk-steps i {
+    margin-bottom: 24px;
+  }
+
+  .vk-places-list a {
+    flex-wrap: wrap;
+    gap: 4px 20px;
+  }
+
+  .vk-closing {
+    padding-top: 64px;
+  }
+
+  .vk-closing-head {
+    padding-bottom: 36px;
+  }
+}
+
+/* On a phone the assistant's button would sit on the search box, so it appears on scrolling */
+@media (max-width: 760px) {
+  @supports (animation-timeline: scroll()) {
+    .vk:has(.vk-hero) .vk-assistant-button {
+      animation: vk-appear linear both;
+      animation-timeline: scroll();
+      animation-range: 0 320px;
+    }
+  }
+}
+
+@keyframes vk-appear {
+  0%,
+  99% {
+    visibility: hidden;
+  }
+
+  100% {
+    visibility: visible;
+  }
+}

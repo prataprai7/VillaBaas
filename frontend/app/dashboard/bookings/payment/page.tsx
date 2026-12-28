@@ -3,6 +3,7 @@
 import React, { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { getVillaById, Villa, resolveImageUrl } from "@/lib/api/villas-api";
+import { priceStay } from "@/lib/pricing";
 import { createBooking, initiateKhaltiPayment } from "@/lib/api/bookings-api";
 
 type PaymentMethod = "khalti" | "cash";
@@ -68,7 +69,8 @@ function PaymentPageContent() {
 
   const currentVilla = villa;
   const nights = nightsBetween(checkIn, checkOut);
-  const totalPrice = `NPR ${(villa.price * nights).toLocaleString()}`;
+  const price = priceStay(villa, checkIn, checkOut, guests);
+  const totalPrice = price.known ? `NPR ${price.total.toLocaleString()}` : "Price not known yet";
 
   async function handlePay() {
     setPayError(null);

@@ -8,7 +8,7 @@
     "test": "jest --runInBand",
     "dev:test": "dotenv -e .env.test -- tsx --watch index.ts",
     "seed:villakhoj": "tsx src/scripts/seed-villakhoj.ts",
-    "seed:test": "dotenv -e .env.test -- tsx src/scripts/seed-villas.ts"
+    "seed:test": "dotenv -e .env.test -- tsx src/scripts/seed-villakhoj.ts --hide-older"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",

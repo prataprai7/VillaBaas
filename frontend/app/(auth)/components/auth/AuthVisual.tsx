@@ -32,7 +32,7 @@ export default function AuthVisual({ slide = 0 }: AuthVisualProps) {
 
       <Link href="/" className="auth-visual__brand">
         
-        <span className="brand-name">VillaBaas</span>
+        <span className="brand-name">VillaKhoj</span>
       </Link>
 
       <div className="auth-visual__tag">{tag}</div>
