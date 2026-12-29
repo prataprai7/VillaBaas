@@ -98,20 +98,20 @@ function BookingSuccessContent() {
         borderBottom: "1px solid #ebebeb",
         boxShadow: "0 1px 16px rgba(0,0,0,0.06)",
       }}>
-        <a href="/dashboard" style={{ display: "flex", alignItems: "center", gap: 10, textDecoration: "none" }}>
+        <a href="/" style={{ display: "flex", alignItems: "center", gap: 10, textDecoration: "none" }}>
           <div style={{ width: 38, height: 38, borderRadius: "50%", background: BRAND_RED, display: "flex", alignItems: "center", justifyContent: "center" }}>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" strokeWidth="1.8">
               <path d="M3 10.5L12 3l9 7.5V21a1 1 0 01-1 1H4a1 1 0 01-1-1V10.5z" />
               <path d="M9 22V12h6v10" />
             </svg>
           </div>
-          <span style={{ fontFamily: "'Playfair Display', serif", fontSize: "1.25rem", fontWeight: 700, color: "#1C1C1C" }}>VillaBaas</span>
+          <span style={{ fontFamily: "'Playfair Display', serif", fontSize: "1.25rem", fontWeight: 700, color: "#1C1C1C" }}>VillaKhoj</span>
         </a>
 
         <div style={{ display: "flex", gap: "2rem" }}>
           {[
-            { label: "Home", href: "/dashboard" },
-            { label: "Villas", href: "/dashboard/villas" },
+            { label: "Home", href: "/" },
+            { label: "Villas", href: "/villas" },
             { label: "Bookings", href: "/dashboard/bookings" },
             { label: "About", href: "/dashboard/about" },
           ].map((l) => (
@@ -293,7 +293,7 @@ function BookingSuccessContent() {
           transform: animate ? "translateY(0)" : "translateY(20px)",
           transition: "all 0.5s ease 0.3s",
         }}>
-          <button onClick={() => router.push("/dashboard")} style={{
+          <button onClick={() => router.push("/")} style={{
             width: "100%", height: 52,
             background: BRAND_RED, color: "#fff", border: "none",
             borderRadius: 14, fontSize: "0.95rem", fontWeight: 700,

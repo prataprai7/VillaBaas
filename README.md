@@ -1,10 +1,10 @@
-VillaBaas
-VillaBaas is a full-stack luxury villa rental and booking platform I built for the Nepali market. It connects travelers with verified villa listings through real-time availability, secure payments, and an AI-powered assistant.
+VillaKhoj
+VillaKhoj is a full-stack luxury villa rental and booking platform I built for the Nepali market. It connects travelers with verified villa listings through real-time availability, secure payments, and an AI-powered assistant.
 Live: villabaas.com.np / villa-baas.vercel.app
 
 The Problem
 Right now, renting a luxury villa in Nepal is a pretty fragmented experience. Listings are scattered across Facebook groups and WhatsApp chains, there's no reliable way to check real-time availability, and payments are usually handled through informal bank transfers with no instant confirmation.
-I built VillaBaas to fix this. It's a unified platform with real listings, live availability, and a payment flow that confirms your booking the moment payment clears, using Khalti, which is already trusted across Nepal.
+I built VillaKhoj to fix this. It's a unified platform with real listings, live availability, and a payment flow that confirms your booking the moment payment clears, using Khalti, which is already trusted across Nepal.
 
 Features
 -Villa listings with real MongoDB-backed data, image galleries, and Google Maps location embeds
@@ -19,7 +19,7 @@ Tech Stack
 
 Frontend (Web)
 Next.js (App Router) with TypeScript
-Inline styling, except the auth route group which uses CSS Modules
+The public pages (landing, villas, villa details) use the shared styles in frontend/components/site/site.css. The older auth, dashboard and admin pages use inline styling
 
 Backend
 Express with TypeScript
@@ -38,3 +38,12 @@ The Next.js client talks to the Express API, which is organized as Controller to
 
 Every API response follows the same structure:
 status, success, message, data
+
+Villa data
+Run "npm run seed:villakhoj" in backend/ to add the 17 VillaKhoj villas to the database that MONGODB_URL points to. It never deletes a villa and keeps changes made in the admin panel. Add "-- --hide-older" to hide other villas, or "-- --update" to write the prices, photos and texts again.
+
+What a price covers (how many guests, which days) is in backend/src/utils/pricing.util.ts and frontend/lib/pricing.ts. Change both together.
+
+Tests
+Backend: npm test in backend/
+Website: npx playwright test in frontend/, after "npm run seed:test" in backend/. The unit tests alone: npx playwright test tests/unit --project chromium

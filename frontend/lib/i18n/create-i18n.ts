@@ -1,0 +1,108 @@
+import { addDays, toDay, toUtc, weekday } from "../dates";
+import type { Lang } from "./config";
+import { MESSAGES, MessageKey } from "./messages";
+import { PLACE_NAMES_NE, VILLA_NAMES_NE } from "./names-ne";
+import { NEPALI_MONTHS, NEPALI_WEEKDAYS, startOfNepaliMonth, toNepaliDate } from "./nepali-calendar";
+
+const NEPALI_DIGITS = "०१२३४५६७८९";
+const WEEKDAYS_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const WEEKDAYS_LONG_EN = ["Sundays", "Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays"];
+
+export interface CalendarMonth {
+  title: string;
+  /** Empty cells before the first day; weeks start on Sunday. */
+  lead: number;
+  days: { day: string; label: string }[];
+}
+
+/** Everything a page needs to show words, numbers and dates in one language. */
+export function createI18n(lang: Lang) {
+  const nepali = lang === "ne";
+  const digits = (text: string) => (nepali ? text.replace(/\d/g, (d) => NEPALI_DIGITS[Number(d)]) : text);
+
+  const number = (value: number, options?: Intl.NumberFormatOptions) =>
+    digits(value.toLocaleString(nepali ? "en-IN" : "en-US", options));
+
+  const t = (key: MessageKey, values: Record<string, string | number> = {}) =>
+    MESSAGES[key][nepali ? 1 : 0].replace(/\{(\w+)\}/g, (whole, name: string) => {
+      const value = values[name];
+      if (value === undefined) return whole;
+      return typeof value === "number" ? number(value) : value;
+    });
+
+  const plural = (one: MessageKey, many: MessageKey, n: number) => t(n === 1 ? one : many, { n });
+
+  const money = (amount: number, approximate = false) =>
+    `${approximate ? "≈ " : ""}${nepali ? "रु" : "NPR"} ${number(amount)}`;
+
+  const place = (name: string) =>
+    nepali ? name.split(", ").map((part) => PLACE_NAMES_NE[part] ?? part).join(", ") : name;
+
+  /** "Fri, 8 Jan" or "शुक्र, पुस २४". */
+  const date = (day: string) => {
+    const bs = nepali ? toNepaliDate(day) : null;
+    if (bs) return `${NEPALI_WEEKDAYS[weekday(day)]}, ${NEPALI_MONTHS[bs.month]} ${digits(String(bs.day))}`;
+    const month = toUtc(day).toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" }).slice(0, 3);
+    return `${WEEKDAYS_EN[weekday(day)]}, ${toUtc(day).getUTCDate()} ${month}`;
+  };
+
+  /** "14:30" becomes "2:30 PM" or "दिउँसो २:३० बजे". */
+  const time = (value: string) => {
+    const [hour, minute = "00"] = value.split(":");
+    const h = Number(hour);
+    const clock = `${((h + 11) % 12) + 1}${minute === "00" ? "" : `:${minute}`}`;
+    if (!nepali) return `${clock} ${h < 12 ? "AM" : "PM"}`;
+    const part = h < 4 ? "राति" : h < 12 ? "बिहान" : h < 16 ? "दिउँसो" : h < 20 ? "साँझ" : "राति";
+    return `${part} ${digits(clock)} बजे`;
+  };
+
+  /** [0,1,2,3,4] becomes "Sun–Thu". */
+  const weekdays = (days: number[]) => {
+    const names = nepali ? NEPALI_WEEKDAYS : WEEKDAYS_EN;
+    const sorted = [...days].sort((a, b) => a - b);
+    const inARow = sorted.length > 2 && sorted.every((d, i) => i === 0 || d === sorted[i - 1] + 1);
+    if (inARow) return `${names[sorted[0]]}–${names[sorted[sorted.length - 1]]}`;
+    if (sorted.length === 1 && !nepali) return WEEKDAYS_LONG_EN[sorted[0]];
+    return sorted.map((d) => names[d]).join(", ");
+  };
+
+  /** The calendar page `offset` months after today's: a Nepali month in Nepali. */
+  const calendarMonth = (today: string, offset: number): CalendarMonth => {
+    const start = nepali ? startOfNepaliMonth(today, offset) : null;
+    const bs = start ? toNepaliDate(start) : null;
+    if (start && bs) {
+      return {
+        title: `${NEPALI_MONTHS[bs.month]} ${digits(String(bs.year))}`,
+        lead: weekday(start),
+        days: Array.from({ length: bs.monthLength }, (_, i) => ({ day: addDays(start, i), label: digits(String(i + 1)) })),
+      };
+    }
+    const first = toUtc(today);
+    const year = first.getUTCFullYear();
+    const month = first.getUTCMonth() + offset;
+    const from = toDay(new Date(Date.UTC(year, month, 1)));
+    const length = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+    return {
+      title: toUtc(from).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }),
+      lead: weekday(from),
+      days: Array.from({ length }, (_, i) => ({ day: addDays(from, i), label: digits(String(i + 1)) })),
+    };
+  };
+
+  return {
+    lang,
+    t,
+    plural,
+    number,
+    money,
+    place,
+    date,
+    time,
+    weekdays,
+    calendarMonth,
+    weekdayNames: nepali ? NEPALI_WEEKDAYS : WEEKDAYS_EN,
+    villa: (name: string) => (nepali ? VILLA_NAMES_NE[name] ?? name : name),
+  };
+}
+
+export type I18n = ReturnType<typeof createI18n>;

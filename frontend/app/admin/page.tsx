@@ -39,7 +39,7 @@ export default function AdminPage() {
                 Admin Overview
             </h2>
             <p style={{ fontSize: "0.9rem", color: "#888", marginBottom: "2.5rem", maxWidth: 480, lineHeight: 1.7 }}>
-                Manage your VillaBaas platform from one place — users, roles, and access, all in a single dashboard.
+                Manage your VillaKhoj platform from one place — users, roles, and access, all in a single dashboard.
             </p>
 
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: "1.25rem" }}>

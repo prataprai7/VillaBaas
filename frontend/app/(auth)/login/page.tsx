@@ -8,6 +8,9 @@ import { loginAction } from "@/lib/actions/auth-action";
 // FIX: import schema from validations, not from auth-action, to avoid
 // pulling a "use server" module into a client component
 import { LoginSchema } from "@/lib/validations/auth-schemas";
+import { withNext } from "@/lib/next-path";
+import { useNextPath } from "@/lib/use-next-path";
+import { useAuth } from "@/lib/contexts/AuthContext";
 
 interface FieldErrors {
   email?:    string;
@@ -16,6 +19,8 @@ interface FieldErrors {
 
 export default function LoginPage() {
   const router = useRouter();
+  const next = useNextPath();
+  const { refreshUser } = useAuth();
 
   const [form,         setForm]         = useState({ email: "", password: "" });
   const [fieldErrors,  setFieldErrors]  = useState<FieldErrors>({});
@@ -59,11 +64,8 @@ export default function LoginPage() {
     }
 
     const user = (result.data as { user: { role: string } })?.user;
-    if (user?.role === "admin") {
-      router.push("/admin");
-    } else {
-      router.push("/dashboard");
-    }
+    refreshUser(); // the header on the next page shows who is logged in
+    router.push(next ?? (user?.role === "admin" ? "/admin" : "/"));
   }
 
   return (
@@ -73,12 +75,12 @@ export default function LoginPage() {
       <div className="auth-form-panel">
         <div className="auth-form-panel__top">
           Don&apos;t have an account?&nbsp;
-          <Link href="/signup">Register</Link>
+          <Link href={withNext("/signup", next)}>Register</Link>
         </div>
 
         <div className="auth-form-panel__inner">
           <h2 className="auth-heading">
-            Welcome back<br />to VillaBaas!
+            Welcome back<br />to VillaKhoj!
           </h2>
           <p className="auth-subheading">Sign in to your account</p>
 
@@ -184,7 +186,7 @@ export default function LoginPage() {
 
           <p className="auth-switch">
             Don&apos;t have an account?&nbsp;
-            <Link href="/signup">Register</Link>
+            <Link href={withNext("/signup", next)}>Register</Link>
           </p>
         </div>
       </div>

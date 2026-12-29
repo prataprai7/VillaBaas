@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import { useAuth } from "@/lib/contexts/AuthContext";
-import { getMyBookings, cancelBooking, Booking, BookingStatus } from "@/lib/api/bookings-api";
+import { getMyBookings, cancelBooking, initiateKhaltiPayment, Booking, BookingStatus } from "@/lib/api/bookings-api";
 import { resolveImageUrl } from "@/lib/api/villas-api";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8089";
@@ -15,8 +15,8 @@ const TABS: { label: string; statuses: BookingStatus[] }[] = [
 ];
 
 const NAV_LINKS = [
-  { label: "Home", href: "/dashboard" },
-  { label: "Villas", href: "/dashboard/villas" },
+  { label: "Home", href: "/" },
+  { label: "Villas", href: "/villas" },
   { label: "Bookings", href: "/dashboard/bookings" },
   { label: "About", href: "/dashboard/about" },
 ];
@@ -32,8 +32,8 @@ function statusColor(s: BookingStatus) {
   return { bg: "#F9FAFB", border: "#E5E7EB", text: "#6B7280" };
 }
 
-function statusLabel(s: BookingStatus) {
-  if (s === "unpaid") return "Awaiting Payment";
+function statusLabel(s: BookingStatus, paymentMethod?: string) {
+  if (s === "unpaid") return paymentMethod === "cash" ? "Pay at Property" : "Awaiting Payment";
   if (s === "paid") return "Upcoming";
   if (s === "completed") return "Completed ✓";
   return "Cancelled";
@@ -48,6 +48,7 @@ export default function BookingsPage() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [cancelTarget, setCancelTarget] = useState<string | null>(null);
   const [cancelling, setCancelling] = useState(false);
+  const [payingId, setPayingId] = useState<string | null>(null);
   const [toast, setToast] = useState<{ msg: string; type: "success" | "error" } | null>(null);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -101,6 +102,17 @@ export default function BookingsPage() {
     }
   }
 
+  async function handlePay(id: string) {
+    setPayingId(id);
+    try {
+      const { payment_url } = await initiateKhaltiPayment(id);
+      window.location.href = payment_url;
+    } catch (err) {
+      setPayingId(null);
+      setToast({ msg: err instanceof Error ? err.message : "Could not start the payment", type: "error" });
+    }
+  }
+
   return (
     <div style={{ minHeight: "100vh", background: "#EEEEEE", fontFamily: "'DM Sans', sans-serif", color: "#1C1C1C", margin: 0, padding: 0 }}>
       {toast && (
@@ -125,14 +137,14 @@ export default function BookingsPage() {
         borderBottom: "1px solid #ebebeb",
         boxShadow: "0 1px 16px rgba(0,0,0,0.06)",
       }}>
-        <a href="/dashboard" style={{ display: "flex", alignItems: "center", gap: 10, textDecoration: "none" }}>
+        <a href="/" style={{ display: "flex", alignItems: "center", gap: 10, textDecoration: "none" }}>
           <div style={{ width: 38, height: 38, borderRadius: "50%", background: BRAND_RED, display: "flex", alignItems: "center", justifyContent: "center" }}>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" strokeWidth="1.8">
               <path d="M3 10.5L12 3l9 7.5V21a1 1 0 01-1 1H4a1 1 0 01-1-1V10.5z" />
               <path d="M9 22V12h6v10" />
             </svg>
           </div>
-          <span style={{ fontFamily: "'Playfair Display', serif", fontSize: "1.25rem", fontWeight: 700, color: "#1C1C1C" }}>VillaBaas</span>
+          <span style={{ fontFamily: "'Playfair Display', serif", fontSize: "1.25rem", fontWeight: 700, color: "#1C1C1C" }}>VillaKhoj</span>
         </a>
 
         <div style={{ display: "flex", gap: "2rem" }}>
@@ -210,7 +222,7 @@ export default function BookingsPage() {
       <div style={{ background: "#fff", padding: "2rem 4vw 1.5rem", borderBottom: "1px solid #ebebeb" }}>
         <div style={{ maxWidth: 900, margin: "0 auto" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
-            <a href="/dashboard" style={{ color: "#aaa", textDecoration: "none", fontSize: "0.82rem", display: "flex", alignItems: "center", gap: 4 }}
+            <a href="/" style={{ color: "#aaa", textDecoration: "none", fontSize: "0.82rem", display: "flex", alignItems: "center", gap: 4 }}
               onMouseEnter={(e) => (e.currentTarget.style.color = BRAND_RED)}
               onMouseLeave={(e) => (e.currentTarget.style.color = "#aaa")}
             >
@@ -287,7 +299,7 @@ export default function BookingsPage() {
             <p style={{ fontSize: "0.85rem", color: "#bbb", marginBottom: "1.5rem" }}>
               Your {TABS[activeTab].label.toLowerCase()} stays will appear here
             </p>
-            <a href="/dashboard/villas" style={{
+            <a href="/villas" style={{
               display: "inline-block", padding: "10px 24px",
               background: BRAND_RED, color: "#fff", textDecoration: "none",
               borderRadius: 10, fontSize: "0.85rem", fontWeight: 600,
@@ -315,7 +327,7 @@ export default function BookingsPage() {
                         background: sc.bg, border: `1px solid ${sc.border}`,
                         borderRadius: 20, padding: "3px 10px",
                         fontSize: "0.65rem", fontWeight: 700, color: sc.text,
-                      }}>{statusLabel(b.status)}</div>
+                      }}>{statusLabel(b.status, b.paymentMethod)}</div>
                     </div>
 
                     <div style={{ flex: 1, padding: "1.25rem 1.5rem", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
@@ -373,7 +385,7 @@ export default function BookingsPage() {
                         </div>
 
                         <div style={{ display: "flex", gap: 8 }}>
-                          {(b.status === "unpaid" || b.status === "paid") && (
+                          {b.status === "unpaid" && (
                             <button onClick={() => setCancelTarget(b._id)} style={{
                               height: 36, padding: "0 16px",
                               background: "transparent", border: "1.5px solid #e5e5e5",
@@ -385,16 +397,16 @@ export default function BookingsPage() {
                             >Cancel</button>
                           )}
                           {b.status === "unpaid" && (
-                            <a href={`/dashboard/bookings/payment?villaId=&checkIn=${b.checkIn}&checkOut=${b.checkOut}&guests=${b.guests}&total=${b.totalPrice}`} style={{
+                            <button onClick={() => handlePay(b._id)} disabled={payingId !== null} style={{
                               height: 36, padding: "0 16px",
                               background: BRAND_RED, border: "none",
                               borderRadius: 8, fontSize: "0.8rem", fontWeight: 600,
-                              color: "#fff", cursor: "pointer", fontFamily: "'DM Sans', sans-serif",
-                              display: "flex", alignItems: "center", textDecoration: "none",
-                            }}>Pay Now</a>
+                              color: "#fff", cursor: payingId ? "not-allowed" : "pointer", fontFamily: "'DM Sans', sans-serif",
+                              opacity: payingId ? 0.7 : 1,
+                            }}>{payingId === b._id ? "Opening Khalti..." : "Pay Now"}</button>
                           )}
                           {b.status === "completed" && (
-                            <a href="/dashboard/villas" style={{
+                            <a href="/villas" style={{
                               height: 36, padding: "0 16px",
                               background: "#F0FDF4", border: "1px solid #86EFAC",
                               borderRadius: 8, fontSize: "0.8rem", fontWeight: 600,

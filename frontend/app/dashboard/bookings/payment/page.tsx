@@ -3,6 +3,7 @@
 import React, { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { getVillaById, Villa, resolveImageUrl } from "@/lib/api/villas-api";
+import { priceStay } from "@/lib/pricing";
 import { createBooking, initiateKhaltiPayment } from "@/lib/api/bookings-api";
 
 type PaymentMethod = "khalti" | "cash";
@@ -26,11 +27,10 @@ function PaymentPageContent() {
   const checkIn = searchParams.get("checkIn") ?? "";
   const checkOut = searchParams.get("checkOut") ?? "";
   const guests = Number(searchParams.get("guests") ?? "1");
-  const total = Number(searchParams.get("total") ?? "0");
 
   const [selected, setSelected] = useState<PaymentMethod>("khalti");
   const [isProcessing, setIsProcessing] = useState(false);
-  const [khaltiError, setKhaltiError] = useState<string | null>(null);
+  const [payError, setPayError] = useState<string | null>(null);
 
   const [villa, setVilla] = useState<Villa | null>(null);
   const [loading, setLoading] = useState(true);
@@ -69,44 +69,36 @@ function PaymentPageContent() {
 
   const currentVilla = villa;
   const nights = nightsBetween(checkIn, checkOut);
-  const totalPrice = `NPR ${total.toLocaleString()}`;
+  const price = priceStay(villa, checkIn, checkOut, guests);
+  const totalPrice = price.known ? `NPR ${price.total.toLocaleString()}` : "Price not known yet";
 
   async function handlePay() {
-    if (selected === "khalti") {
-      setKhaltiError(null);
-      setIsProcessing(true);
-      try {
-        // Create the real, unpaid booking in MongoDB first — totalPrice is
-        // computed server-side from pricePerNight * nights, not trusted from the URL.
-        const booking = await createBooking({
-          villaName: currentVilla.name,
-          villaType: currentVilla.type,
-          location: currentVilla.location,
-          image: currentVilla.img,
-          checkIn,
-          checkOut,
-          guests,
-          pricePerNight: currentVilla.price,
-        });
-
-        // booking._id becomes Khalti's purchase_order_id, so it's handed
-        // straight back to us on return — no sessionStorage juggling needed.
-        const khaltiResult = await initiateKhaltiPayment(booking._id);
-
-        window.location.href = khaltiResult.payment_url;
-      } catch (err) {
-        setIsProcessing(false);
-        setKhaltiError(err instanceof Error ? err.message : "Something went wrong starting Khalti payment");
-      }
-      return;
-    }
-
-    // Pay at Property — still simulated for now; a real "reserve now, pay
-    // later" flow would call createBooking here too and leave it "unpaid".
+    setPayError(null);
     setIsProcessing(true);
-    await new Promise((r) => setTimeout(r, 2000));
-    setIsProcessing(false);
-    router.push("/dashboard/bookings");
+    try {
+      // Create the real, unpaid booking in MongoDB first. The server checks the
+      // dates are free and works out the total from the villa's own price.
+      const booking = await createBooking({
+        villaId: currentVilla._id,
+        checkIn,
+        checkOut,
+        guests,
+        ...(selected === "cash" && { paymentMethod: "cash" as const }),
+      });
+
+      if (selected === "cash") {
+        router.push("/dashboard/bookings");
+        return;
+      }
+
+      // booking._id becomes Khalti's purchase_order_id, so it's handed
+      // straight back to us on return — no sessionStorage juggling needed.
+      const khaltiResult = await initiateKhaltiPayment(booking._id);
+      window.location.href = khaltiResult.payment_url;
+    } catch (err) {
+      setIsProcessing(false);
+      setPayError(err instanceof Error ? err.message : "Something went wrong. Please try again");
+    }
   }
 
   const card: React.CSSProperties = {
@@ -173,9 +165,9 @@ function PaymentPageContent() {
           <span style={{ fontSize: "1.1rem", fontWeight: 700, color: BRAND_RED }}>{totalPrice}</span>
         </div>
 
-        {khaltiError && (
+        {payError && (
           <div style={{ marginTop: 12, borderRadius: 12, padding: "0.85rem 1rem", background: "#FEF2F2", border: "1px solid #FECACA" }}>
-            <p style={{ fontSize: "0.8rem", color: "#B91C1C" }}>{khaltiError}</p>
+            <p style={{ fontSize: "0.8rem", color: "#B91C1C" }}>{payError}</p>
           </div>
         )}
       </div>

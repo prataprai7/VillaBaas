@@ -5,8 +5,8 @@ const resend = new Resend(process.env.RESEND_API_KEY);
 
 // Resend's test sender only works if you haven't verified your own domain yet.
 // Once you verify a domain in the Resend dashboard, change this to
-// something like "VillaBaas <noreply@yourdomain.com>".
-const FROM_ADDRESS = "VillaBaas <onboarding@resend.dev>";
+// something like "VillaKhoj <noreply@yourdomain.com>".
+const FROM_ADDRESS = "VillaKhoj <onboarding@resend.dev>";
 
 function formatDate(date: Date): string {
     const months = [
@@ -81,7 +81,7 @@ export async function sendBookingConfirmationEmail(
     <!-- Header -->
     <div class="header">
       <div class="logo-row">
-        <span class="logo-text">VillaBaas</span>
+        <span class="logo-text">VillaKhoj</span>
       </div>
       <h1>Booking Confirmed</h1>
       <p>Your villa reservation is confirmed and ready</p>
@@ -92,7 +92,7 @@ export async function sendBookingConfirmationEmail(
 
       <p class="greeting">
         Dear <strong>${userName}</strong>,<br/><br/>
-        Thank you for choosing VillaBaas. Your booking has been confirmed and payment has been received successfully. Please find your booking details below.
+        Thank you for choosing VillaKhoj. Your booking has been confirmed and payment has been received successfully. Please find your booking details below.
       </p>
 
       <!-- Success badge -->
@@ -167,11 +167,11 @@ export async function sendBookingConfirmationEmail(
 
     <!-- Footer -->
     <div class="footer">
-      <p class="brand">VillaBaas</p>
+      <p class="brand">VillaKhoj</p>
       <p>
         Luxury Villa Booking Platform — Nepal<br/>
         This is an automated confirmation email. Please do not reply to this email.<br/>
-        &copy; ${new Date().getFullYear()} VillaBaas. All rights reserved.
+        &copy; ${new Date().getFullYear()} VillaKhoj. All rights reserved.
       </p>
     </div>
 
@@ -183,7 +183,7 @@ export async function sendBookingConfirmationEmail(
     await resend.emails.send({
         from: FROM_ADDRESS,
         to: toEmail,
-        subject: `Booking Confirmed — ${booking.villaName} | VillaBaas`,
+        subject: `Booking Confirmed — ${booking.villaName} | VillaKhoj`,
         html,
     });
 }
@@ -222,14 +222,14 @@ export async function sendBookingCancellationEmail(
 <body>
   <div class="wrapper">
     <div class="header">
-      <span class="logo-text">VillaBaas</span>
+      <span class="logo-text">VillaKhoj</span>
       <h1>Booking Cancelled</h1>
       <p>Your booking has been cancelled as requested</p>
     </div>
     <div class="body">
       <p class="greeting">
         Dear <strong>${userName}</strong>,<br/><br/>
-        Your booking has been successfully cancelled. We hope to welcome you to VillaBaas in the future.
+        Your booking has been successfully cancelled. We hope to welcome you to VillaKhoj in the future.
       </p>
       <div class="cancel-badge">
         <p>Booking #${booking._id.toString().slice(-8).toUpperCase()} has been cancelled</p>
@@ -261,8 +261,8 @@ export async function sendBookingCancellationEmail(
       </p>
     </div>
     <div class="footer">
-      <p>VillaBaas — Luxury Villa Booking Platform, Nepal<br/>
-      &copy; ${new Date().getFullYear()} VillaBaas. All rights reserved.</p>
+      <p>VillaKhoj — Luxury Villa Booking Platform, Nepal<br/>
+      &copy; ${new Date().getFullYear()} VillaKhoj. All rights reserved.</p>
     </div>
   </div>
 </body>
@@ -272,7 +272,7 @@ export async function sendBookingCancellationEmail(
     await resend.emails.send({
         from: FROM_ADDRESS,
         to: toEmail,
-        subject: `Booking Cancelled — ${booking.villaName} | VillaBaas`,
+        subject: `Booking Cancelled — ${booking.villaName} | VillaKhoj`,
         html,
     });
 }

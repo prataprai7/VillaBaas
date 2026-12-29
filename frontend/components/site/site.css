@@ -1,0 +1,994 @@
+/* The look of the public pages. Everything sits inside .vk, so the older
+   pages (log in, bookings, admin) keep their own styles. */
+
+.vk {
+  --page: #f7f8f2;
+  --card: #ffffff;
+  --sage: #dfe6cd;
+  --sage-light: #edf1e3;
+  --sage-hover: #cfdab8;
+  --line: #d5dbc9;
+  --line-sage: #b4c29c;
+  --green: #a9c795;
+  --green-hover: #9dbd87;
+  --red: #b5122e;
+  --red-hover: #9a0e26;
+  --red-text: #b5122e;
+  --ink: #14211a;
+  --ink-button: #14211a;
+  --ink-hover: #24382d;
+  --body: #3e4a42;
+  --muted: #4f5a53;
+  --on-ink: #ffffff;
+  --logo-green: #7fa36b;
+  --veil: 247, 248, 242;
+  --map-tint: #ffffff;
+  --shadow: 0 18px 50px rgba(20, 33, 26, 0.1);
+  --gutter: clamp(20px, 5vw, 72px);
+  --gap-section: clamp(72px, 8vw, 116px);
+
+  position: relative;
+  overflow-x: clip;
+  min-height: 100vh;
+  background: var(--page);
+  color: var(--ink);
+  color-scheme: light;
+  font: 400 16px/1.5 var(--font-inter), var(--font-mukta), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.vk[data-theme="dark"] {
+  --page: #111814;
+  --card: #1d2821;
+  --sage: #22302a;
+  --sage-light: #253129;
+  --sage-hover: #2f4037;
+  --line: #34423a;
+  --line-sage: #41524a;
+  --green: #3f6246;
+  --green-hover: #4b7253;
+  --red-hover: #ce2443;
+  --red-text: #ff8496;
+  --ink: #edf1e3;
+  --ink-button: #567560;
+  --ink-hover: #648570;
+  --body: #bcc7b8;
+  --muted: #b0bcae;
+  --logo-green: #a9c795;
+  --veil: 17, 24, 20;
+  --map-tint: #4a5f55;
+  --shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
+}
+
+.vk[lang="ne"] {
+  font-family: var(--font-mukta), var(--font-inter), system-ui, sans-serif;
+  font-size: 17px;
+}
+
+.vk *,
+.vk *::before,
+.vk *::after {
+  box-sizing: border-box;
+}
+
+.vk :where(h1, h2, h3, p, ul, ol, dl, dd) {
+  margin: 0;
+  padding: 0;
+}
+
+.vk :where(ul, ol) {
+  list-style: none;
+}
+
+.vk :where(a) {
+  color: inherit;
+  text-decoration: none;
+}
+
+.vk :where(button, select, input) {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  padding: 0;
+}
+
+.vk :where(button) {
+  cursor: pointer;
+  text-align: inherit;
+}
+
+.vk :where(button:disabled) {
+  cursor: default;
+}
+
+.vk :where(b, strong) {
+  font-weight: 500;
+}
+
+.vk :where(small) {
+  font-size: 15px;
+}
+
+.vk svg {
+  flex: none;
+}
+
+.vk :where(img) {
+  object-fit: cover;
+}
+
+.vk :focus-visible {
+  outline: 3px solid var(--red-text);
+  outline-offset: 3px;
+}
+
+.vk [tabindex="-1"]:focus-visible {
+  outline: 0;
+}
+
+.vk h1,
+.vk h2,
+.vk h3 {
+  font-weight: 500;
+  text-wrap: balance;
+}
+
+.vk h1 {
+  font-size: clamp(52px, 7vw, 100px);
+  line-height: 0.99;
+  letter-spacing: -0.054em;
+}
+
+.vk h2 {
+  font-size: clamp(40px, 5vw, 72px);
+  line-height: 1.03;
+  letter-spacing: -0.044em;
+}
+
+.vk h3 {
+  font-size: clamp(22px, 2vw, 28px);
+  line-height: 1.22;
+  letter-spacing: -0.035em;
+}
+
+/* Nepali letters join along the top line, so they can't be pulled together, and they need more height. */
+.vk[lang="ne"] :is(h1, h2, h3, b, strong, dd, .vk-places-list strong) {
+  letter-spacing: 0;
+}
+
+.vk[lang="ne"] h1 {
+  font-size: clamp(44px, 5.6vw, 80px);
+  line-height: 1.18;
+}
+
+.vk[lang="ne"] h2 {
+  font-size: clamp(34px, 4.2vw, 60px);
+  line-height: 1.22;
+}
+
+.vk[lang="ne"] h3 {
+  line-height: 1.35;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vk :is(.vk-pill, .vk-kind, .vk-icon-button, .vk-round, .vk-field, .vk-lang) {
+    transition: background-color 0.18s;
+  }
+}
+
+/* Shared parts */
+
+.vk-skip {
+  position: absolute;
+  left: 12px;
+  top: -100px;
+  z-index: 100;
+  padding: 12px 20px;
+  border-radius: 24px;
+  background: var(--card);
+}
+
+.vk-skip:focus {
+  top: 12px;
+}
+
+.vk-section {
+  padding: var(--gap-section) var(--gutter);
+}
+
+.vk-section-white {
+  background: var(--card);
+}
+
+.vk-section > *,
+.vk-footer > * {
+  max-width: 1296px;
+  margin-inline: auto;
+}
+
+.vk-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 40px;
+  margin-bottom: 40px;
+}
+
+.vk-section-head p {
+  margin-top: 14px;
+  font-size: 18px;
+  color: var(--muted);
+}
+
+.vk-note {
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.vk-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 0 26px;
+  border-radius: 26px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.vk-pill-red {
+  background: var(--red);
+  color: #fff;
+}
+
+.vk-pill-red:hover {
+  background: var(--red-hover);
+}
+
+.vk-pill-green {
+  background: var(--green);
+}
+
+.vk-pill-green:hover {
+  background: var(--green-hover);
+}
+
+.vk-pill-ink {
+  background: var(--ink-button);
+  color: #fff;
+}
+
+.vk-pill-ink:hover {
+  background: var(--ink-hover);
+}
+
+.vk-pill-line {
+  border: 1px solid var(--ink);
+  min-height: 46px;
+  padding: 0 20px;
+  gap: 10px;
+}
+
+.vk-pill-line:hover {
+  background: var(--card);
+}
+
+.vk-round {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--card);
+}
+
+.vk-round:hover:not(:disabled) {
+  background: var(--sage-hover);
+}
+
+.vk-round:disabled svg {
+  opacity: 0.3;
+}
+
+.vk-badge {
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 14px 0 11px;
+  border-radius: 18px;
+  background: var(--card);
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.vk-star {
+  fill: var(--red-text);
+}
+
+.vk-label {
+  position: absolute;
+  left: 20px;
+  bottom: 20px;
+  padding: 11px 18px;
+  border-radius: 22px;
+  background: var(--card);
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 500;
+}
+
+.vk-card {
+  position: relative;
+}
+
+.vk-card-photo {
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+  background: var(--sage);
+  margin-bottom: 18px;
+}
+
+.vk-card h3 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 28px;
+}
+
+.vk-card h3 a:focus-visible {
+  outline: 0;
+}
+
+.vk-card h3 a:focus-visible::after {
+  outline: 3px solid var(--red-text);
+  outline-offset: 3px;
+}
+
+.vk-card:hover h3 {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+}
+
+.vk-card-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 4px;
+}
+
+.vk-card-title span {
+  white-space: nowrap;
+}
+
+.vk-card :is(p, .vk-card-title span) {
+  color: var(--muted);
+}
+
+.vk-card p b {
+  color: var(--ink);
+}
+
+/* Kinds of villa */
+
+.vk-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: 40px var(--gutter) 0;
+}
+
+.vk-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 48px;
+  padding: 0 12px 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--card);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.vk .vk-kind:hover {
+  background: var(--sage-light);
+}
+
+.vk .vk-kind-on,
+.vk .vk-kind-on:hover {
+  border-color: var(--ink-button);
+  background: var(--ink-button);
+  color: #fff;
+}
+
+/* Header */
+
+.vk-header {
+  position: relative;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  max-width: 1440px;
+  height: 104px;
+  margin-inline: auto;
+  padding: 0 var(--gutter);
+}
+
+.vk-header-home {
+  position: absolute;
+  inset: 0 0 auto;
+}
+
+.vk-logo {
+  display: block;
+  width: 165px;
+  height: 42px;
+}
+
+.vk-header-nav {
+  display: flex;
+  gap: clamp(20px, 3.5vw, 52px);
+}
+
+.vk-header-nav a {
+  padding: 10px 0;
+}
+
+.vk-header-nav a:hover,
+.vk-header-login:hover {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+
+.vk-header-nav a[aria-current] {
+  box-shadow: 0 2px var(--ink);
+  text-decoration: none;
+}
+
+.vk-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.vk-header-login {
+  padding: 10px 16px 10px 8px;
+  white-space: nowrap;
+}
+
+.vk-header-find {
+  min-height: 46px;
+  padding: 0 22px;
+}
+
+.vk-lang {
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 22px;
+  font-size: 15px;
+}
+
+.vk-icon-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+
+.vk :is(.vk-lang, .vk-icon-button):hover {
+  background: rgba(var(--veil), 0.7);
+}
+
+.vk-menu {
+  position: relative;
+}
+
+.vk-menu:not(.vk-menu-user) {
+  display: none;
+}
+
+.vk-menu-user {
+  margin-left: 6px;
+}
+
+.vk-menu-user .vk-menu-lines {
+  display: none;
+}
+
+.vk-initials {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--card);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.vk-menu-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 10px);
+  min-width: 220px;
+  padding: 10px;
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.vk-menu-panel :is(a, button) {
+  display: block;
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 16px;
+}
+
+.vk-menu-panel :is(a, button):hover {
+  background: var(--sage-light);
+}
+
+.vk-menu-pages {
+  display: none;
+}
+
+@media (max-width: 1080px) {
+  .vk-header {
+    height: 84px;
+  }
+
+  .vk-header-nav,
+  .vk-header-login {
+    display: none;
+  }
+
+  .vk-menu:not(.vk-menu-user),
+  .vk-menu-pages {
+    display: block;
+  }
+}
+
+@media (max-width: 760px) {
+  .vk-header {
+    height: 72px;
+  }
+
+  .vk-header-find {
+    display: none;
+  }
+
+  .vk-logo {
+    width: 142px;
+    height: 36px;
+  }
+
+  .vk-header-actions {
+    gap: 0;
+    margin-right: -10px;
+  }
+}
+
+/* Footer */
+
+.vk-footer {
+  background: var(--sage);
+  padding: 72px var(--gutter) 40px;
+  color: var(--body);
+}
+
+.vk-footer-top {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 40px 24px;
+}
+
+.vk-footer .vk-logo {
+  color: var(--ink);
+  margin-bottom: 18px;
+}
+
+.vk-footer nav {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.vk-footer nav b {
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+
+.vk-footer nav a {
+  padding: 7px 0;
+}
+
+.vk-footer nav a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.vk-footer-credit {
+  margin-top: 56px;
+  font-size: 15px;
+}
+
+@media (max-width: 760px) {
+  .vk-footer {
+    padding-top: 56px;
+  }
+
+  .vk-footer-top {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .vk-footer-brand {
+    grid-column: 1 / -1;
+  }
+
+  .vk-footer nav a {
+    padding: 10px 0;
+  }
+}
+
+/* A search bar and its panels */
+
+.vk-search {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  max-width: 1296px;
+  margin-inline: auto;
+  padding: 14px 14px 14px 12px;
+  border-radius: 50px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.vk-popover {
+  position: relative;
+}
+
+.vk-search .vk-popover {
+  flex: 1;
+  min-width: 0;
+}
+
+.vk-field {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  height: 72px;
+  padding: 0 20px;
+  border-radius: 36px;
+}
+
+.vk-field:hover,
+.vk-field[aria-expanded="true"] {
+  background: var(--sage-light);
+}
+
+.vk-field > span {
+  min-width: 0;
+}
+
+.vk-field b,
+.vk-field span span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vk-field b {
+  font-size: 15px;
+}
+
+.vk-field span span {
+  color: var(--muted);
+}
+
+.vk-field-set span span {
+  color: var(--ink);
+}
+
+.vk-panel {
+  position: absolute;
+  top: calc(100% + 14px);
+  z-index: 50;
+  min-width: 340px;
+  padding: 14px;
+  border-radius: 28px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+  outline: 0;
+}
+
+.vk-panel-left {
+  left: 0;
+}
+
+.vk-panel-right {
+  right: 0;
+}
+
+.vk-panel-wide {
+  width: 860px;
+  padding: 28px;
+  left: 50%;
+  translate: -50% 0;
+}
+
+/* The calendar is centred under the whole bar, not under its own field */
+.vk-popover:has(> .vk-panel-wide) {
+  position: static;
+}
+
+.vk-sheet-shade,
+.vk-sheet-done {
+  display: none;
+}
+
+.vk-options {
+  display: grid;
+  max-height: 440px;
+  overflow-y: auto;
+}
+
+.vk-options button {
+  padding: 11px 16px;
+  border-radius: 16px;
+}
+
+.vk-options button:hover {
+  background: var(--sage-light);
+}
+
+.vk-options button[aria-pressed="true"] {
+  background: var(--sage);
+}
+
+.vk-options :is(span, small) {
+  display: block;
+}
+
+.vk-options small {
+  color: var(--muted);
+}
+
+.vk-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.vk-panel .vk-stepper {
+  padding: 8px;
+}
+
+.vk-panel .vk-stepper .vk-round {
+  background: var(--sage-light);
+}
+
+@media (max-width: 960px) {
+  .vk-search {
+    flex-wrap: wrap;
+    border-radius: 32px;
+    padding: 10px;
+  }
+
+  .vk-search .vk-popover {
+    flex: 1 0 50%;
+  }
+
+  .vk-search-go {
+    width: 100%;
+    margin-top: 8px;
+  }
+
+  .vk-field {
+    height: 66px;
+    padding: 0 14px;
+    gap: 12px;
+    border-radius: 24px;
+  }
+
+  /* Panels come up from the bottom of the screen */
+  /* The search bar is a layer of its own, so it has to rise above the assistant too */
+  .vk-search:has(.vk-panel) {
+    z-index: 600;
+  }
+
+  .vk-sheet-shade {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 600;
+    background: rgba(10, 18, 14, 0.45);
+  }
+
+  .vk-panel {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 601;
+    width: auto;
+    min-width: 0;
+    max-height: 88dvh;
+    overflow-y: auto;
+    padding: 24px 20px calc(20px + env(safe-area-inset-bottom));
+    border-radius: 28px 28px 0 0;
+    translate: none;
+  }
+
+  .vk-sheet-done {
+    display: flex;
+    width: 100%;
+    margin-top: 16px;
+  }
+
+  .vk-options {
+    max-height: none;
+  }
+}
+
+/* Calendar */
+
+.vk-calendar-help {
+  font-size: 18px;
+  color: var(--body);
+}
+
+.vk-months {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  margin-top: 20px;
+}
+
+.vk-months > .vk-round {
+  position: absolute;
+  top: -8px;
+}
+
+.vk-months-back {
+  left: 0;
+}
+
+.vk-months-on {
+  right: 0;
+}
+
+.vk-month-title {
+  margin-bottom: 18px;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.vk-weekdays,
+.vk-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+
+.vk-weekdays span {
+  padding-bottom: 8px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.vk-days {
+  row-gap: 4px;
+}
+
+.vk-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 52px;
+  border-radius: 14px;
+}
+
+.vk-day span {
+  font-weight: 500;
+  line-height: 22px;
+}
+
+.vk-day small {
+  height: 16px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted);
+}
+
+.vk-day:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+.vk-day:disabled span {
+  font-weight: 400;
+  color: var(--muted);
+  opacity: 0.75;
+}
+
+.vk-day-booked span {
+  text-decoration: line-through;
+}
+
+.vk-day-in {
+  border-radius: 0;
+  background: var(--sage);
+}
+
+.vk-day-end,
+.vk .vk-day-end :is(span, small) {
+  background: var(--ink-button);
+  color: #fff;
+  opacity: 1;
+}
+
+@media (max-width: 760px) {
+  .vk-months {
+    grid-template-columns: 1fr;
+  }
+
+  .vk-month + .vk-month {
+    display: none;
+  }
+}
+
+/* Short messages: not found, error */
+
+.vk-message {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24px;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: 60px var(--gutter) 140px;
+}
+
+.vk-message p {
+  font-size: 19px;
+  color: var(--body);
+}
+
+/* Each word has a window of its own to rise into, with room for tall and low letters */
+.vk-words > span {
+  display: inline-block;
+  clip-path: inset(-0.25em -1em -0.2em);
+  white-space: pre-wrap;
+}
+
+.vk-words-lines > span {
+  display: block;
+}
+
+.vk-words > span > span {
+  display: inline-block;
+}
