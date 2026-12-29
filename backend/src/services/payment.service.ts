@@ -11,6 +11,12 @@ const FAILED = ["Expired", "User canceled", "Refunded", "Partially Refunded", "F
 const bookingRepository = new BookingMongoRepository();
 const bookingService = new BookingService();
 
+/** Khalti fills this in on its page, and only takes Nepali mobile numbers. */
+function nepaliMobile(phone = ""): string | undefined {
+    const digits = phone.replace(/\D/g, "").replace(/^977/, "");
+    return /^9[678]\d{8}$/.test(digits) ? digits : undefined;
+}
+
 export type PaymentCheck = { paid: true; booking: BookingView } | { paid: false; status: string };
 
 /** Payments with Khalti, from the first click until Khalti says how they ended. */
@@ -23,7 +29,7 @@ export class PaymentService {
             amountNPR: amount,
             purchaseOrderId: booking._id.toString(),
             purchaseOrderName: `${booking.villaName} booking`,
-            customerInfo: customer,
+            customerInfo: { ...customer, phone: nepaliMobile(booking.request?.phone) ?? customer.phone },
         });
         await bookingService.recordKhaltiPayment(booking, payment.pidx, amount, payment.expires_in);
         return payment;

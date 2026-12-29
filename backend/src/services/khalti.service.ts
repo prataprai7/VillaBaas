@@ -1,8 +1,8 @@
 const KHALTI_SECRET_KEY   = process.env.KHALTI_SECRET_KEY || "";
 const KHALTI_INITIATE_URL = process.env.KHALTI_PAYMENT_INITIATE_URL || "https://dev.khalti.com/api/v2/epayment/initiate/";
 const KHALTI_LOOKUP_URL   = process.env.KHALTI_PAYMENT_STATUS_CHECK_URL || "https://dev.khalti.com/api/v2/epayment/lookup/";
-const KHALTI_RETURN_URL   = process.env.KHALTI_RETURN_URL || "http://localhost:3000/dashboard/bookings/payment/khalti/return";
 const FRONTEND_URL        = process.env.FRONTEND_URL || "http://localhost:3000";
+const KHALTI_RETURN_URL   = process.env.KHALTI_RETURN_URL || `${FRONTEND_URL}/trips/payment`;
 
 export interface KhaltiCustomerInfo {
     name: string;
