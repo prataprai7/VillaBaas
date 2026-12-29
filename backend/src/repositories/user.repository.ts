@@ -10,7 +10,7 @@ export interface IUserRepository {
     update(id: string, user: Partial<IUser>): Promise<IUser | null>;
     delete(id: string): Promise<boolean>;
     findByResetToken(hashedToken: string): Promise<IUser | null>;
-    resetPasswordAndClearToken(id: string, hashedPassword: string): Promise<void>;
+    resetPasswordAndClearToken(id: string, hashedPassword: string, email: string): Promise<void>;
 }
 
 export class UserMongoRepository implements IUserRepository {
@@ -68,10 +68,19 @@ export class UserMongoRepository implements IUserRepository {
     }).select("+resetPasswordToken +resetPasswordExpires");
 }
 
-    async resetPasswordAndClearToken(id: string, hashedPassword: string): Promise<void> {
+    /** Whoever opened the link reads this email. Anyone else who was logged in no longer is. */
+    async resetPasswordAndClearToken(id: string, hashedPassword: string, email: string): Promise<void> {
     await UserModel.findByIdAndUpdate(id, {
-        $set: { password: hashedPassword },
+        $set: { password: hashedPassword, confirmedEmail: email, sessionsFrom: new Date() },
         $unset: { resetPasswordToken: "", resetPasswordExpires: "" },
     });
 }
+
+    async clearResetToken(id: string): Promise<void> {
+        await UserModel.updateOne({ _id: id }, { $unset: { resetPasswordToken: "", resetPasswordExpires: "" } });
+    }
+
+    async setHostSince(id: string, hostSince: Date | null): Promise<void> {
+        await UserModel.updateOne({ _id: id }, hostSince ? { $set: { hostSince } } : { $unset: { hostSince: "" } });
+    }
 }

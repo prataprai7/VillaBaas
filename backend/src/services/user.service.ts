@@ -1,4 +1,5 @@
 import { UserMongoRepository } from "../repositories/user.repository";
+import { VillaMongoRepository } from "../repositories/villa.repository";
 import { RegisterUserDTO, LoginUserDTO, UpdateUserDTO, CreateUserDTOAdmin } from "../dtos/user.dto";
 import { IUser } from "../models/user.model";
 import { HttpException } from "../exceptions/http-exception";
@@ -9,6 +10,7 @@ import crypto from "crypto";
 import { sendPasswordResetEmail } from "./email.service";
 
 const userRepository = new UserMongoRepository();
+const villaRepository = new VillaMongoRepository();
 
 export class UserService {
     async registerUser(userData: RegisterUserDTO): Promise<IUser> {
@@ -56,6 +58,7 @@ export class UserService {
         if (userData.email && userData.email !== existingUser.email) {
             const emailTaken = await userRepository.getUserByEmail(userData.email);
             if (emailTaken) throw new HttpException(400, "This email is already in use");
+            await this.forgetEmailProof(existingUser);
         }
 
         if (userData.username && userData.username !== existingUser.username) {
@@ -72,13 +75,28 @@ export class UserService {
         return updatedUser;
     }
 
+    // A link sent to the old email says nothing about the new one, and a villa
+    // that is waiting for its host was linked to the old one.
+    private async forgetEmailProof(user: IUser): Promise<void> {
+        const id = user._id.toString();
+        await userRepository.clearResetToken(id);
+        if (!user.hostSince) await villaRepository.clearOwner({ ownerId: id });
+    }
+
     async deleteUser(id: string): Promise<boolean> {
         const existingUser = await userRepository.getUserById(id);
         if (!existingUser) throw new HttpException(404, "User not found");
 
         const deleted = await userRepository.delete(id);
         if (!deleted) throw new HttpException(500, "Failed to delete user");
+        await villaRepository.clearOwner({ ownerId: id });
         return deleted;
+    }
+
+    /** The user as the website and the app get it. `isHost` opens the host pages. */
+    async withHosting(user: IUser) {
+        const isHost = Boolean(user.hostSince) && (await villaRepository.ownsAny(user._id.toString()));
+        return { ...user.toJSON(), isHost };
     }
 
     async getUserById(id: string): Promise<IUser | null> {
@@ -134,6 +152,9 @@ export class UserService {
         if (!user) throw new HttpException(400, "This reset link is invalid or has expired");
 
         const hashedPassword = await bcryptjs.hash(newPassword, 10);
-        await userRepository.resetPasswordAndClearToken(user._id.toString(), hashedPassword);
+        const id = user._id.toString();
+        await userRepository.resetPasswordAndClearToken(id, hashedPassword, user.email);
+        // A host's account opens once we know that its email is really theirs.
+        if (!user.hostSince && (await villaRepository.ownsAny(id))) await userRepository.setHostSince(id, new Date());
     }
 }

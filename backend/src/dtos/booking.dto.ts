@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { ARRIVALS } from "../models/booking.model";
 
-const phoneNumber = z
+export const phoneNumber = z
     .string()
     .trim()
     .regex(/^\+?[\d\s()-]{7,20}$/, "Enter a phone number with digits only")
