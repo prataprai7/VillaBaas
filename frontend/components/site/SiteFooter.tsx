@@ -6,7 +6,7 @@ export default async function SiteFooter() {
   const { t } = await getI18n();
   const columns = [
     { title: t("footer.stay"), links: [["/villas", t("footer.allVillas")], ["/#places", t("nav.places")]] },
-    { title: t("footer.help"), links: [["/#how", t("nav.how")]] },
+    { title: t("footer.help"), links: [["/#how", t("nav.how")], ["/terms", t("terms.title")], ["/privacy", t("privacy.title")]] },
     {
       title: t("footer.account"),
       links: [["/trips", t("nav.trips")], ["/login", t("nav.login")], ["/signup", t("footer.signup")]],

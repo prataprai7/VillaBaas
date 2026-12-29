@@ -1,3 +1,4 @@
+import { AUTH_MESSAGES } from "./messages-auth";
 import { BOOKING_MESSAGES } from "./messages-booking";
 
 /**
@@ -7,6 +8,7 @@ import { BOOKING_MESSAGES } from "./messages-booking";
  */
 export const MESSAGES = {
   ...BOOKING_MESSAGES,
+  ...AUTH_MESSAGES,
 
   // Header, footer, shared
   "nav.villas": ["Villas", "भिल्ला"],
