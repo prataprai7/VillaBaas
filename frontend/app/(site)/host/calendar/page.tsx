@@ -12,7 +12,6 @@ interface Props {
 
 export default async function CalendarPage({ searchParams }: Props) {
   const [host, query, i18n] = await Promise.all([requireHost("/host/calendar"), searchParams, getI18n()]);
-  if (!host) return null;
   const { t } = i18n;
   const text = (value?: string | string[]) => (typeof value === "string" ? value : "");
   const villa = host.villas.find((v) => v._id === query.villa) ?? host.villas[0];

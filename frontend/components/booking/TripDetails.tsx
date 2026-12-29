@@ -41,7 +41,8 @@ export default async function TripDetails({ booking, villa, photo, justBooked }:
   const today = todayInNepal();
   const summary = villa && summarize(villa);
   const name = i18n.villa(booking.villaName);
-  const address = villa?.address || booking.location;
+  // The host gives the exact one to guests who booked.
+  const address = booking.host?.address || villa?.address || booking.location;
   const checkIn = dayOf(booking.checkIn);
   const checkOut = dayOf(booking.checkOut);
   const until = refundUntil(booking);

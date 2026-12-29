@@ -1,0 +1,387 @@
+/* Earnings: a bar for each month, and every stay in a table. */
+
+.vk {
+  --earn-finished: #3f6b34;
+  --earn-coming: #8fb37a;
+}
+
+.vk[data-theme="dark"] {
+  --earn-finished: #a9c795;
+  --earn-coming: #5d8a63;
+}
+
+.vk .vk-earn-finished {
+  background: var(--earn-finished);
+}
+
+.vk .vk-earn-coming {
+  background: var(--earn-coming);
+}
+
+.vk-earn-chart {
+  margin: 0;
+}
+
+.vk-earn-chart figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-bottom: 32px;
+}
+
+.vk .vk-earn-chart h2 {
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.vk-earn-chart ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  color: var(--body);
+  font-size: 15px;
+}
+
+.vk-earn-chart ul li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vk-earn-chart :is(ul, dl) i {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+}
+
+.vk-earn-plot {
+  position: relative;
+  padding-left: 52px;
+}
+
+.vk-earn-lines {
+  position: absolute;
+  inset: 0 0 34px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.vk-earn-lines li {
+  position: relative;
+  height: 0;
+  margin-left: 52px;
+  border-top: 1px solid var(--line);
+}
+
+.vk-earn-lines span {
+  position: absolute;
+  top: -11px;
+  left: -52px;
+}
+
+.vk-earn-months {
+  position: relative;
+  display: flex;
+  height: 274px;
+}
+
+.vk-earn-months > li {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+  border-radius: 10px;
+}
+
+.vk-earn-months > li > span {
+  height: 34px;
+  padding-top: 10px;
+  color: var(--muted);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.vk .vk-earn-now > span {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.vk-earn-months > li > div {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: min(40px, 60%);
+}
+
+.vk-earn-months > li > div > i {
+  min-height: 3px;
+  border-radius: 2px;
+}
+
+.vk-earn-months > li > div > i:first-of-type {
+  border-radius: 4px 4px 0 0;
+}
+
+.vk-earn-months > li:hover {
+  background: linear-gradient(var(--soft), var(--soft)) 0 0 / 100% calc(100% - 34px) no-repeat;
+}
+
+.vk-earn-months > li > div > b {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  font-size: 15px;
+  white-space: nowrap;
+  translate: -50% 0;
+}
+
+.vk-earn-tip {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  z-index: 3;
+  width: max-content;
+  padding: 14px 18px;
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: var(--shadow), 0 0 0 1px var(--line);
+  font-size: 15px;
+  pointer-events: none;
+  translate: -50% 0;
+}
+
+.vk-earn-tip-left {
+  left: 0;
+  translate: 0 0;
+}
+
+.vk-earn-tip-right {
+  right: 0;
+  left: auto;
+  translate: 0 0;
+}
+
+.vk-earn-tip dt {
+  margin-bottom: 4px;
+  font-weight: 500;
+}
+
+.vk-earn-tip dd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vk-earn-tip b {
+  margin-left: auto;
+  padding-left: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.vk-earn-next {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.vk .vk-earn-next h3 {
+  color: var(--muted);
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.vk-earn-next p {
+  margin-bottom: 12px;
+}
+
+.vk-earn-next p > * {
+  display: flex;
+}
+
+.vk-earn-next .vk-link {
+  font-size: 20px;
+}
+
+.vk-earn-next p span {
+  color: var(--body);
+}
+
+.vk-earn-filter {
+  display: flex;
+  gap: 6px;
+}
+
+.vk-earn-filter button {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 22px;
+  background: var(--soft);
+  font-weight: 500;
+}
+
+.vk-earn-filter button:hover {
+  background: var(--sage-light);
+}
+
+.vk .vk-earn-filter button[aria-pressed="true"] {
+  background: var(--green);
+}
+
+.vk-earn-filter span {
+  margin-left: 4px;
+  font-weight: 400;
+}
+
+.vk-earn-table {
+  width: 100%;
+  margin-top: 22px;
+  border-collapse: collapse;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+.vk-earn-table :is(th, td) {
+  padding: 16px 16px 16px 0;
+  border-top: 1px solid var(--line);
+  font-weight: 400;
+  vertical-align: top;
+}
+
+.vk-earn-table :is(th, td):nth-last-child(-n + 3) {
+  padding-right: 0;
+  padding-left: 16px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.vk-earn-table thead th {
+  padding-block: 0 10px;
+  border-top: 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.vk-earn-table tbody th a {
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.vk-earn-table a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.vk-earn-table small {
+  display: block;
+  color: var(--muted);
+}
+
+.vk-earn-table tfoot :is(th, td) {
+  border-top-color: var(--ink);
+  font-weight: 500;
+}
+
+.vk-earn-note {
+  margin-top: 16px;
+}
+
+@media (max-width: 760px) {
+  .vk-earn-plot {
+    padding-left: 0;
+    padding-top: 22px;
+  }
+
+  .vk-earn-lines {
+    top: 22px;
+  }
+
+  .vk-earn-lines li {
+    margin-left: 0;
+  }
+
+  .vk-earn-lines span {
+    top: -20px;
+    left: 0;
+    font-size: 12px;
+  }
+
+  .vk-earn-months > li > span {
+    font-size: 12px;
+  }
+
+  /* Each stay becomes a small list of its own */
+  .vk-earn-table thead {
+    display: none;
+  }
+
+  .vk-earn-table :is(tbody, tfoot, tr, th, td) {
+    display: block;
+  }
+
+  .vk-earn-table tr {
+    padding: 16px 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .vk-earn-table tfoot tr {
+    border-top-color: var(--ink);
+  }
+
+  .vk-earn-table :is(th, td),
+  .vk-earn-table :is(th, td):nth-last-child(-n + 3) {
+    padding: 3px 0;
+    border: 0;
+    text-align: left;
+    white-space: normal;
+  }
+
+  .vk-earn-table td {
+    display: flex !important;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 16px;
+  }
+
+  .vk-earn-table td::before {
+    content: attr(data-label);
+    color: var(--muted);
+  }
+
+  .vk-earn-table td small {
+    flex-basis: 100%;
+    text-align: right;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vk-earn-months > li > div > i {
+    animation: vk-bar-up 0.8s 0.25s var(--ease) backwards;
+    transform-origin: bottom;
+  }
+
+  .vk-earn-tip {
+    animation: vk-tip 0.15s;
+  }
+}
+
+@keyframes vk-bar-up {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes vk-tip {
+  from {
+    opacity: 0;
+  }
+}

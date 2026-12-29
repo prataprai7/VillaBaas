@@ -7,6 +7,8 @@ import { sortForHost } from "@/lib/host";
 import { getI18n } from "@/lib/i18n/server";
 import "@/components/booking/booking.css";
 import "@/components/host/host.css";
+import "@/components/host/earnings.css";
+import "@/components/host/villa-form/villa-form.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
@@ -17,21 +19,12 @@ export default async function HostLayout({ children }: { children: ReactNode }) 
   const host = await fetchHost();
   if (host === "login") return children; // the page sends the visitor to log in
 
-  if (host === "none") {
-    const { t } = await getI18n();
-    const contact = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
-    return (
-      <section className="vk-message">
-        <h1>{t("host.none")}</h1>
-        <p>{t("host.noneText")}</p>
-        {contact && <a className="vk-pill vk-pill-red" href={`mailto:${contact}`}>{contact}</a>}
-      </section>
-    );
-  }
+  // Without a villa on the site there is only the one they are adding.
+  const isHost = host !== "none";
   return (
     <div className="vk-host">
       <KeepFresh />
-      <HostTabs waiting={sortForHost(host.bookings).waiting.length} />
+      <HostTabs isHost={isHost} waiting={isHost ? sortForHost(host.bookings).waiting.length : 0} />
       {children}
     </div>
   );

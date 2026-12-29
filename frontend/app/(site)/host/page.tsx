@@ -18,7 +18,6 @@ const sum = (bookings: HostBooking[], what: "total" | "net" | "paid" | "fee") =>
 
 export default async function TodayPage() {
   const [host, i18n] = await Promise.all([requireHost("/host"), getI18n()]);
-  if (!host) return null;
 
   const { t, money, dates } = i18n;
   const { villas, bookings, feePercent } = host;

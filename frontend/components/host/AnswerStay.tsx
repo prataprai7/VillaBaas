@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useRef, useState, useTransition } from "react";
 import Icon from "@/components/site/Icon";
-import { acceptStay, declineStay, HostAnswer } from "@/lib/actions/host-action";
+import { acceptStay, declineStay } from "@/lib/actions/host-action";
+import type { HostAnswer } from "@/lib/api/host-server";
 import { DECLINE_REASONS, DeclineReason } from "@/lib/api/bookings-api";
 import { readAmount } from "@/lib/host";
 import { useI18n } from "@/lib/i18n/PreferencesProvider";

@@ -886,19 +886,22 @@ button.vk-cal-day:hover:not(:disabled) {
   }
 
   .vk-host-tabs {
-    gap: 4px;
+    gap: 24px;
+    margin-inline: 0;
     margin-bottom: 18px;
+    padding-inline: var(--gutter);
+    overflow-x: auto;
+    scrollbar-width: none;
   }
 
   .vk-host-tabs > * {
-    flex: 1 1 auto;
-    justify-content: center;
+    flex: none;
     gap: 7px;
     min-height: 52px;
-    font-size: 15px;
-    white-space: normal;
-    text-align: center;
-    line-height: 1.2;
+  }
+
+  .vk-host-tabs [aria-current]::after {
+    bottom: 0;
   }
 
   /* It is in the menu above too */

@@ -1,15 +1,12 @@
 "use client";
 
 import { FormEvent, useState, useTransition } from "react";
-import { blockNights, HostAnswer, openNights } from "@/lib/actions/host-action";
-import { BLOCK_REASONS, BlockReason, hostGets, HostVilla, readAmount } from "@/lib/host";
+import { blockNights, openNights } from "@/lib/actions/host-action";
+import type { HostAnswer } from "@/lib/api/host-server";
+import { BLOCK_REASONS, BlockReason, hostGets, HostVilla, isPrice, readAmount } from "@/lib/host";
 import { useI18n } from "@/lib/i18n/PreferencesProvider";
 import { guestCount } from "@/lib/villas";
 import HostField from "./HostField";
-
-export const LOWEST_PRICE = 1000;
-export const HIGHEST_PRICE = 1_000_000;
-export const isPrice = (amount: number | null): amount is number => amount !== null && amount >= LOWEST_PRICE && amount <= HIGHEST_PRICE;
 
 interface Props {
   title: string;
