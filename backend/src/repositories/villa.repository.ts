@@ -1,4 +1,5 @@
 import { VillaModel, IVilla } from "../models/villa.model";
+import { VillaHost } from "../models/booking.model";
 import { VillaType } from "../types/villa.type";
 
 export class VillaMongoRepository {
@@ -50,5 +51,13 @@ export class VillaMongoRepository {
             .limit(limit);
 
         return { data, total };
+    }
+
+    async getHost(id: string): Promise<VillaHost | undefined> {
+        return (await VillaModel.findById(id).select("+host"))?.host;
+    }
+
+    async setHost(id: string, host: VillaHost): Promise<void> {
+        await VillaModel.updateOne({ _id: id }, { $set: { host } });
     }
 }

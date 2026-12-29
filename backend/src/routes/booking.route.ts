@@ -9,6 +9,7 @@ const bookingController = new BookingController();
 router.use(authorizedMiddleware);
 
 router.post("/",             bookingController.createBooking);
+router.post("/requests",     bookingController.sendRequest);
 router.get("/my",            bookingController.getMyBookings);
 router.get("/:id",           bookingController.getBookingById);
 router.patch("/:id/pay",     bookingController.payBooking);
