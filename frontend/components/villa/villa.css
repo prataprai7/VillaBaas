@@ -137,10 +137,19 @@
   border-radius: 28px;
   background: var(--sage-light);
   scroll-snap-type: x mandatory;
+  overscroll-behavior-x: none; /* the photo stretches instead, see lib/use-stretch.ts */
+  cursor: grab;
   scrollbar-width: none;
 }
 
+.vk-gallery-strip[data-drag] {
+  scroll-snap-type: none;
+  cursor: grabbing;
+  user-select: none;
+}
+
 .vk-gallery-strip > div {
+  overflow: hidden;
   position: relative;
   flex: none;
   width: 100%;
