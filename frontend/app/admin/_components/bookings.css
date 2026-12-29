@@ -239,3 +239,44 @@
   color: #b3261e;
   font-weight: 500;
 }
+
+.ab .ab-note {
+  margin-top: 18px;
+  color: #555;
+}
+
+/* The host of a villa, on its edit page */
+
+.ab-host {
+  margin-bottom: 24px;
+}
+
+.ab-host .ab-form {
+  margin-top: 18px;
+}
+
+.ab-sent {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 18px;
+  border-radius: 8px;
+  background: #eef4e8;
+}
+
+.ab-link {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ab-link input {
+  flex: 1 1 280px;
+  min-width: 0;
+  height: 44px;
+  padding: 0 14px;
+  border: 1.5px solid #8d8778;
+  border-radius: 8px;
+  background: #fff;
+  font: 400 0.95rem "DM Sans", sans-serif;
+}

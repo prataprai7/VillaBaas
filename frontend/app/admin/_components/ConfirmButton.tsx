@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import type { Result } from "@/lib/actions/admin/booking-action";
+import type { Result } from "@/lib/api/admin-server";
 
 interface Props {
   label: string;

@@ -101,6 +101,9 @@ function BookingItem({ booking }: { booking: TeamBooking }) {
           </div>
         ))}
       </dl>
+      {booking.stage === "requested" && booking.hostAnswers && (
+        <p className="ab-note">The host got this request too and can answer it themselves. Only answer here if they ask you to.</p>
+      )}
       {request?.message && <blockquote>{request.message}</blockquote>}
       <Refunds booking={booking} />
       {booking.stage === "requested" && <AnswerRequest booking={booking} />}
@@ -119,7 +122,7 @@ export default function BookingList({ bookings }: { bookings: TeamBooking[] }) {
   return (
     <div className="ab">
       <h2>Bookings</h2>
-      <p className="ab-lead">Call the host about each request, then answer it here within 24 hours. The guest gets an email.</p>
+      <p className="ab-lead">Hosts with an account answer their own requests. For the others, call the host, then answer here within 24 hours. The guest gets an email.</p>
       <div className="ab-filters" role="group" aria-label="Which bookings to show">
         {FILTERS.map((name) => (
           <button key={name} type="button" aria-pressed={filter === name} onClick={() => setFilter(name)}>

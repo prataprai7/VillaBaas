@@ -5,7 +5,7 @@ import { acceptRequest, declineRequest, findHost } from "@/lib/actions/admin/boo
 import type { TeamBooking } from "@/lib/api/admin-bookings";
 import ConfirmButton from "./ConfirmButton";
 
-/** The team writes down what the host said, until hosts have their own pages. */
+/** The team writes down what a host without an account said. */
 export default function AnswerRequest({ booking }: { booking: TeamBooking }) {
   const [host, setHost] = useState<{ name: string; phone: string } | null>(null);
   const [error, setError] = useState("");
