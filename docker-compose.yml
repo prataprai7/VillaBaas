@@ -24,6 +24,9 @@ services:
       - "3000:3000"
     env_file:
       - ./frontend/.env.local
+    environment:
+      # The website's server reaches the API inside Docker, not through localhost
+      - API_INTERNAL_URL=http://backend:8089
     depends_on:
       - backend
 

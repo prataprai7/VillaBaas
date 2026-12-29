@@ -36,7 +36,7 @@ const ASSISTANT_UNAVAILABLE_MESSAGE =
  * of throwing a 500/429 up to the frontend.
  */
 export async function extractFilters(message: string): Promise<ExtractedFilters> {
-  const prompt = `You are a filter-extraction engine for a Nepal villa booking site called VillaBaas.
+  const prompt = `You are a filter-extraction engine for a Nepal villa booking site called VillaKhoj.
 Given a user's message, extract search filters as strict JSON only — no markdown, no explanation, no code fences.
 
 Schema:
@@ -97,21 +97,21 @@ export async function generateReply(
   let prompt: string;
 
   if (matchedVillas === null) {
-    prompt = `You are Hari-style friendly assistant for VillaBaas, a luxury villa booking platform in Nepal.
+    prompt = `You are Hari-style friendly assistant for VillaKhoj, a luxury villa booking platform in Nepal.
 Answer this general question helpfully and briefly (2-4 sentences, no markdown headers).
 If it's about booking/payment/cancellation and you don't know specifics, give general guidance and suggest checking the Bookings page.
 
 User: "${userMessage}"`;
   } else if (matchedVillas.length === 0) {
-    prompt = `You are a friendly assistant for VillaBaas, a villa booking platform in Nepal.
+    prompt = `You are a friendly assistant for VillaKhoj, a villa booking platform in Nepal.
 The user searched for villas matching: "${userMessage}"
 No villas matched those filters in our database. Write a brief (1-2 sentence), friendly reply letting them know, and suggest they try a broader search (e.g. different location or budget). Do not invent any villa names.`;
   } else {
     const villaList = matchedVillas
-      .map((v) => `- ${v.name} in ${v.location}, NPR ${v.price.toLocaleString()}/night, sleeps ${v.guests}, ${v.type} type, rated ${v.rating}`)
+      .map((v) => `- ${v.name} in ${v.location}, ${v.price > 0 ? `from NPR ${v.price.toLocaleString()}/night` : "price on request"}, sleeps ${v.guests}, ${v.type} type, rated ${v.rating}`)
       .join("\n");
 
-    prompt = `You are a friendly assistant for VillaBaas, a villa booking platform in Nepal.
+    prompt = `You are a friendly assistant for VillaKhoj, a villa booking platform in Nepal.
 The user asked: "${userMessage}"
 
 Here are the ONLY real villas that matched their search (do not mention any villa not in this list):
