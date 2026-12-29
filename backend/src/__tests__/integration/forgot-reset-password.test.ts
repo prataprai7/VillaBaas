@@ -4,12 +4,12 @@ import app from "../../app";
 const API = "/api/v1/auth";
 
 // Mock the email module so forgotPassword doesn't hit the real Resend API.
-// We capture the resetUrl argument to extract the raw token for reset tests.
-jest.mock("../../configs/email", () => ({
+// We capture the path argument to extract the raw token for reset tests.
+jest.mock("../../services/email.service", () => ({
   sendPasswordResetEmail: jest.fn(),
 }));
 
-import { sendPasswordResetEmail } from "../../configs/email";
+import { sendPasswordResetEmail } from "../../services/email.service";
 
 const mockedSendEmail = sendPasswordResetEmail as jest.Mock;
 
@@ -51,6 +51,24 @@ describe("Auth - Forgot Password", () => {
     expect(mockedSendEmail).not.toHaveBeenCalled();
   });
 
+  it("answers the same when the email can't be sent", async () => {
+    const log = jest.spyOn(console, "error").mockImplementation(() => undefined);
+    mockedSendEmail.mockRejectedValueOnce(new Error("refused by Resend"));
+    const res = await request(app)
+      .post(`${API}/forgot-password`)
+      .send({ email: testUser.email });
+
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(log).toHaveBeenCalledTimes(1);
+    log.mockRestore();
+  });
+
+  it("finds the account whatever the capitals in the email", async () => {
+    await request(app).post(`${API}/forgot-password`).send({ email: "ResetTest@Example.com" });
+    expect(mockedSendEmail).toHaveBeenCalledTimes(1);
+  });
+
   it("rejects an invalid email format", async () => {
     const res = await request(app)
       .post(`${API}/forgot-password`)
@@ -70,8 +88,8 @@ describe("Auth - Reset Password", () => {
     await request(app).post(`${API}/register`).send(testUser);
     await request(app).post(`${API}/forgot-password`).send({ email: testUser.email });
 
-    const resetUrl = mockedSendEmail.mock.calls[0][1]; // (to, resetUrl, firstName)
-    rawToken = extractTokenFromUrl(resetUrl);
+    const path = mockedSendEmail.mock.calls[0][2]; // (to, name, path)
+    rawToken = extractTokenFromUrl(path);
   });
 
   it("resets the password successfully with a valid token", async () => {

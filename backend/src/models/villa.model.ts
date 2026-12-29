@@ -1,8 +1,38 @@
 import mongoose, { Schema, Document } from "mongoose";
 import { VillaType } from "../types/villa.type";
+import { VillaPricing } from "../utils/pricing.util";
+import { VillaTerms } from "../utils/terms.util";
+import type { VillaHost } from "./booking.model";
+
+// A score from another booking site, shown with the site's name.
+export interface ExternalRating {
+    score: number;
+    outOf: number;
+    source: string;
+    reviews?: number;
+}
+
+export interface VillaPhoto {
+    url: string;
+    caption: string;
+}
 
 export interface IVilla extends VillaType, Document {
     _id: mongoose.Types.ObjectId;
+    slug?: string;
+    place?: string;
+    area?: string;
+    categories: string[];
+    pricing?: VillaPricing;
+    terms?: VillaTerms;
+    host?: VillaHost; // private: never part of a villa sent to visitors
+    externalRating?: ExternalRating;
+    photos: VillaPhoto[];
+    checkIn?: string;
+    checkOut?: string;
+    road?: string;
+    parking?: string;
+    notIncluded: string[];
     rating: number;
     reviews: number;
     img: string;
@@ -32,8 +62,66 @@ const VillaMongoSchema: Schema = new Schema<IVilla>(
         description:       { type: String, required: true },
         houseRules:        { type: [String], default: [] },
         isActive:          { type: Boolean, default: true },
+
+        // Used by the VillaKhoj pages. All optional, because older villas and
+        // villas added in the admin panel don't have them.
+        slug:              { type: String, trim: true },
+        place:             { type: String },              // key of the place page, e.g. "pokhara"
+        area:              { type: String },              // e.g. "Methlang, Pokhara"
+        categories:        { type: [String], default: [] },
+        // Without this, `price` is the price of every night for any group.
+        pricing: {
+            type: new Schema(
+                {
+                    guestsFrom:      { type: Number, default: 1 },
+                    guestsIncluded:  { type: Number, required: true },
+                    days:            { type: [Number], default: undefined },
+                    otherDaysPrice:  { type: Number },
+                    extraGuestPrice: { type: Number },
+                    approximate:     { type: Boolean, default: false },
+                },
+                { _id: false }
+            ),
+            default: undefined,
+        },
+        // What the host asks for first and until when a guest can cancel for free.
+        // What is missing here, the team fills in when it accepts a request.
+        terms: {
+            type: new Schema(
+                {
+                    advancePercent: { type: Number, min: 1, max: 100 },
+                    advanceAmount:  { type: Number, min: 1 },
+                    refundDays:     { type: Number, min: 0 },
+                },
+                { _id: false }
+            ),
+            default: undefined,
+        },
+        host: {
+            type: new Schema({ name: String, phone: String }, { _id: false }),
+            default: undefined,
+            select: false,
+        },
+        externalRating: {
+            type: new Schema(
+                { score: Number, outOf: Number, source: String, reviews: Number },
+                { _id: false }
+            ),
+            default: undefined,
+        },
+        photos: {
+            type: [new Schema({ url: String, caption: String }, { _id: false })],
+            default: [],
+        },
+        checkIn:           { type: String },              // 24-hour clock, e.g. "14:00"
+        checkOut:          { type: String },
+        road:              { type: String },
+        parking:           { type: String },
+        notIncluded:       { type: [String], default: [] },
     },
     { timestamps: true }
 );
+
+VillaMongoSchema.index({ slug: 1 }, { unique: true, sparse: true });
 
 export const VillaModel = mongoose.model<IVilla>("Villa", VillaMongoSchema);

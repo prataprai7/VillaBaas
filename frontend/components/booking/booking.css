@@ -1,0 +1,1192 @@
+/* Asking for a stay, paying for it, and My trips. Colours come from site.css. */
+
+.vk {
+  --soft: #f3f4ef;
+  --problem: #fbe9ec;
+}
+
+.vk[data-theme="dark"] {
+  --soft: #26332b;
+  --problem: #43222a;
+}
+
+/* Title on the sage ground */
+
+.vk-bk-head {
+  position: relative;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: 20px var(--gutter) 44px;
+}
+
+/* The ground runs up behind the header, and down behind the top of the cards */
+.vk-bk-head::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -104px calc(50% - 50vw) -78px;
+  border-radius: 0 0 40px 40px;
+  background: var(--sage);
+}
+
+.vk main:has(.vk-bk-head) {
+  position: relative;
+  z-index: 0;
+}
+
+.vk-bk-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 40px;
+}
+
+.vk .vk-bk-title h1 {
+  font-size: clamp(42px, 5.4vw, 76px);
+  line-height: 1.04;
+}
+
+.vk[lang="ne"] .vk-bk-title h1 {
+  font-size: clamp(36px, 4.6vw, 64px);
+  line-height: 1.25;
+}
+
+.vk-bk-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0 0 6px -4px;
+}
+
+.vk-bk-back:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+.vk-bk-done {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  font-weight: 500;
+}
+
+.vk .vk-bk-lead {
+  margin-top: 12px;
+  font-size: 18px;
+  color: var(--body);
+}
+
+.vk-bk-code :is(b, span) {
+  display: block;
+}
+
+.vk-bk-code b {
+  font-size: 24px;
+  letter-spacing: 0.01em;
+}
+
+.vk-bk-code span {
+  color: var(--body);
+}
+
+.vk-bk-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-top: 34px;
+}
+
+.vk-bk-steps li {
+  position: relative;
+  padding-top: 14px;
+  color: var(--body);
+}
+
+.vk-bk-steps li::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line-sage);
+}
+
+.vk-bk-steps .vk-bk-step-on::before {
+  background: var(--ink);
+}
+
+.vk-bk-steps [aria-current] {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* Cards beside a price card */
+
+.vk-bk {
+  display: grid;
+  grid-template-columns: minmax(0, 860fr) minmax(0, 400fr);
+  align-items: start;
+  gap: 24px 36px;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: 0 var(--gutter) 120px;
+}
+
+.vk-bk-below {
+  padding-top: 64px;
+}
+
+.vk-bk-main {
+  display: grid;
+  gap: 24px;
+}
+
+.vk-bk-card {
+  padding: clamp(24px, 2.8vw, 36px);
+  border-radius: 28px;
+  background: var(--card);
+}
+
+.vk-bk-side {
+  position: sticky;
+  top: 24px;
+}
+
+.vk-bk-raised {
+  padding: 28px;
+  box-shadow: var(--shadow);
+}
+
+.vk .vk-bk-card > h2,
+.vk .vk-trips section > h2 {
+  margin-bottom: 22px;
+  font-size: 28px;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+
+.vk[lang="ne"] :is(.vk-bk-card, .vk-trips section) > h2 {
+  font-size: 27px;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+
+.vk-bk-text {
+  color: var(--body);
+}
+
+.vk-bk-box {
+  margin-top: 18px;
+  padding: 16px 20px;
+  border-radius: 20px;
+  background: var(--soft);
+}
+
+.vk .vk-bk-box {
+  padding: 16px 20px;
+}
+
+.vk-bk-go {
+  width: 100%;
+  min-height: 60px;
+  margin-top: 20px;
+  border-radius: 30px;
+}
+
+.vk-pill:disabled {
+  opacity: 0.7;
+}
+
+.vk-bk-under {
+  margin-top: 14px;
+  text-align: center;
+}
+
+.vk .vk-bk-small {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.vk-bk-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 0 32px;
+}
+
+.vk-bk-list li {
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  color: var(--body);
+}
+
+.vk-sum > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 5px 0;
+}
+
+.vk-sum dt {
+  color: var(--body);
+}
+
+.vk-sum dd {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.vk-sum .vk-sum-total {
+  margin-top: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--ink);
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.vk-sum-total dt {
+  color: inherit;
+}
+
+.vk-error {
+  margin-top: 18px;
+  padding: 16px 20px;
+  border-radius: 20px;
+  background: var(--problem);
+}
+
+.vk-error a {
+  display: inline-block;
+  padding: 10px 0 4px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Review */
+
+.vk-review-stay {
+  display: grid;
+  grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
+  gap: 32px;
+}
+
+.vk-review-photo {
+  position: relative;
+  overflow: hidden;
+  min-height: 212px;
+  border-radius: 22px;
+  background: var(--sage);
+}
+
+.vk-review-facts > * {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 72px;
+  padding: 12px 0;
+}
+
+.vk-review-facts > p {
+  display: block;
+  padding-top: 0;
+}
+
+.vk-review-facts > div {
+  border-top: 1px solid var(--line);
+}
+
+.vk-review-facts p :is(b, span) {
+  display: block;
+}
+
+.vk-review-facts p > span {
+  color: var(--muted);
+}
+
+.vk-review-facts .vk-text-button {
+  display: inline-flex;
+  align-items: center;
+}
+
+.vk-review-facts .vk-stepper {
+  gap: 10px;
+}
+
+.vk-review-facts .vk-stepper > span {
+  min-width: 78px;
+  text-align: center;
+}
+
+.vk-review-facts .vk-round {
+  background: var(--sage-light);
+}
+
+.vk-review-facts .vk-round:hover:not(:disabled) {
+  background: var(--sage-hover);
+}
+
+.vk-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.vk-input {
+  display: block;
+  padding: 13px 22px;
+  border: 1px solid var(--line-sage);
+  border-radius: 22px;
+  background: var(--soft);
+}
+
+.vk-input:focus-within {
+  outline: 3px solid var(--ink);
+  outline-offset: -1px;
+}
+
+.vk-input:has([aria-invalid="true"]) {
+  border-color: var(--red-text);
+}
+
+.vk-input label {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.vk .vk-input :is(input, textarea) {
+  display: block;
+  width: 100%;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  resize: vertical;
+}
+
+.vk-input ::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.vk .vk-input input:-webkit-autofill {
+  -webkit-text-fill-color: var(--ink);
+  transition: background-color 9999s;
+}
+
+.vk-input-note,
+.vk-input-problem {
+  padding: 8px 22px 0;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.vk .vk-input-problem {
+  color: var(--red-text);
+}
+
+.vk-arrive {
+  margin: 26px 0;
+  padding: 0;
+  border: 0;
+}
+
+.vk-arrive legend {
+  margin-bottom: 12px;
+  padding: 0;
+  font-weight: 500;
+}
+
+.vk-arrive > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.vk-arrive label {
+  position: relative;
+}
+
+.vk-arrive input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.vk-arrive span {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 20px;
+  border-radius: 23px;
+  background: var(--soft);
+}
+
+.vk-arrive input:hover + span {
+  background: var(--sage-light);
+}
+
+.vk-arrive input:checked + span {
+  background: var(--green);
+  font-weight: 500;
+}
+
+.vk-arrive input:focus-visible + span {
+  outline: 3px solid var(--red-text);
+  outline-offset: 3px;
+}
+
+.vk-refund {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 8px;
+}
+
+.vk-refund p {
+  padding: 18px 24px;
+  border-radius: 10px 22px 22px 10px;
+  background: var(--soft);
+  color: var(--body);
+}
+
+.vk-refund p:first-child {
+  border-radius: 22px 10px 10px 22px;
+  background: var(--sage);
+}
+
+.vk-refund b {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 18px;
+  color: var(--ink);
+}
+
+/* What has happened, what comes next */
+
+.vk-timeline li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  gap: 18px;
+  padding-bottom: 24px;
+}
+
+.vk-timeline li:last-child {
+  padding-bottom: 0;
+}
+
+.vk-timeline li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 17px;
+  top: 42px;
+  bottom: 6px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--line);
+}
+
+.vk-timeline i {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--soft);
+  font-style: normal;
+  font-weight: 500;
+}
+
+.vk-timeline-done i {
+  background: var(--green);
+}
+
+.vk-timeline-now i,
+.vk-timeline-numbers i {
+  background: var(--sage);
+}
+
+.vk-timeline :is(b, span) {
+  display: block;
+}
+
+.vk-timeline span {
+  color: var(--muted);
+}
+
+.vk-timeline + .vk-sum .vk-sum-total {
+  margin-top: 22px;
+}
+
+/* The villa's photo behind one card */
+
+.vk-scene {
+  position: relative;
+  display: flex;
+  min-height: min(960px, 100vh);
+  margin-top: -104px;
+}
+
+.vk-scene-photo,
+.vk-booked-photo {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--sage);
+}
+
+/* Keeps the header readable over any photo */
+.vk-scene-photo::after,
+.vk-booked-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 220px;
+  background: linear-gradient(rgba(var(--veil), 0.94) 30%, rgba(var(--veil), 0));
+}
+
+.vk-scene-inner {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 500px);
+  gap: 40px;
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: 128px var(--gutter) 40px;
+}
+
+.vk-scene-card,
+.vk-scene-stay {
+  border-radius: 32px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.vk-scene-card {
+  align-self: start;
+  padding: clamp(26px, 3vw, 40px);
+}
+
+.vk .vk-scene-card h1 {
+  margin-bottom: 14px;
+  font-size: clamp(36px, 3.4vw, 46px);
+  line-height: 1.1;
+}
+
+.vk[lang="ne"] .vk-scene-card h1 {
+  font-size: 36px;
+  line-height: 1.3;
+}
+
+.vk-scene-card > p {
+  color: var(--body);
+}
+
+.vk-scene-card > p b {
+  color: var(--ink);
+}
+
+.vk-scene-card .vk-timeline {
+  margin-top: 28px;
+}
+
+.vk-scene-card hr {
+  margin: 24px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.vk-scene-card > .vk-pill {
+  width: 100%;
+  margin-top: 20px;
+}
+
+.vk-scene-card > .vk-pill + .vk-pill {
+  margin-top: 10px;
+}
+
+.vk-scene-stay {
+  align-self: end;
+  justify-self: start;
+  padding: 28px 32px;
+}
+
+.vk .vk-scene-stay h2 {
+  margin-bottom: 14px;
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.vk-scene-stay dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 40px;
+}
+
+.vk-scene-stay dt,
+.vk-next-facts dt {
+  font-weight: 500;
+}
+
+.vk-scene-stay dd,
+.vk-next-facts dd {
+  color: var(--muted);
+}
+
+/* Cancel */
+
+.vk-cancel-open {
+  margin: 14px 0 0 -10px;
+}
+
+.vk-cancel {
+  margin-top: 20px;
+  padding: 22px;
+  border-radius: 22px;
+  background: var(--soft);
+}
+
+.vk-cancel > div:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.vk-cancel .vk-pill {
+  min-height: 46px;
+  padding: 0 22px;
+}
+
+/* Pay */
+
+.vk-ways {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px 32px;
+  margin-top: 24px;
+}
+
+.vk-ways li,
+.vk-trip-host {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.vk-ways i,
+.vk-trip-host i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--sage);
+}
+
+.vk-ways :is(b, span),
+.vk-trip-host p > *,
+.vk-trip-way p > *,
+.vk-pay-villa p > * {
+  display: block;
+}
+
+.vk-ways span,
+.vk-trip-host span,
+.vk-trip-way span,
+.vk-pay-villa span {
+  color: var(--muted);
+}
+
+.vk-ways-note {
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.vk-pay-villa {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.vk-pay-villa > div {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  width: 88px;
+  height: 70px;
+  border-radius: 16px;
+  background: var(--sage);
+}
+
+.vk-pay-due {
+  margin: 20px 0 12px;
+}
+
+.vk-pay-due :is(b, span) {
+  display: block;
+}
+
+.vk-pay-due span {
+  color: var(--body);
+}
+
+.vk-pay-due b {
+  font-size: 44px;
+  line-height: 1.15;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+}
+
+.vk-bk-note {
+  padding: 22px 28px;
+  border-radius: 28px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.vk-bk-note b {
+  font-size: 18px;
+}
+
+/* Booked */
+
+.vk-booked {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: min(760px, 86vh);
+  margin-top: -104px;
+  padding: 150px max(var(--gutter), calc(50% - 648px)) 36px;
+}
+
+.vk-booked-card {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 48px;
+  width: 100%;
+  padding: clamp(26px, 3vw, 42px);
+  border-radius: 32px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.vk .vk-booked-card h1 {
+  font-size: clamp(42px, 5.6vw, 80px);
+  line-height: 1.04;
+}
+
+.vk[lang="ne"] .vk-booked-card h1 {
+  font-size: clamp(34px, 4.4vw, 60px);
+  line-height: 1.3;
+}
+
+.vk-trip-when {
+  overflow: hidden;
+}
+
+.vk-trip-cover {
+  position: relative;
+  height: clamp(220px, 27vw, 380px);
+  margin: calc(-1 * clamp(24px, 2.8vw, 36px)) calc(-1 * clamp(24px, 2.8vw, 36px)) 28px;
+  background: var(--sage);
+}
+
+.vk-trip-when dl {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px 24px;
+}
+
+.vk-trip-when dt {
+  font-size: clamp(20px, 2vw, 26px);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+
+.vk[lang="ne"] .vk-trip-when dt {
+  letter-spacing: 0;
+}
+
+.vk-trip-when dd {
+  color: var(--muted);
+}
+
+.vk-trip-host p {
+  flex: 1;
+}
+
+.vk-trip-way {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 32px;
+}
+
+.vk-bk-card .vk-villa-map + .vk-note {
+  margin: 12px 0 20px;
+}
+
+.vk-bk-buttons {
+  display: grid;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.vk-bk-buttons .vk-pill {
+  margin: 0;
+  min-height: 52px;
+}
+
+/* My trips */
+
+.vk-trips {
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: 0 var(--gutter) 120px;
+}
+
+.vk-trips section {
+  margin-top: 56px;
+}
+
+.vk-trips > section:first-child {
+  margin-top: 0;
+}
+
+.vk-next {
+  display: grid;
+  grid-template-columns: 7fr 6fr;
+  overflow: hidden;
+  border-radius: 32px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.vk-next-photo {
+  position: relative;
+  min-height: 460px;
+  background: var(--sage);
+}
+
+.vk-next-text {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(24px, 3vw, 44px);
+}
+
+.vk .vk-next-text h2 {
+  margin: 8px 0 4px;
+  font-size: clamp(34px, 3.4vw, 48px);
+  line-height: 1.1;
+}
+
+.vk[lang="ne"] .vk-next-text h2 {
+  line-height: 1.3;
+}
+
+.vk-next-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 48px;
+  margin: 26px 0;
+}
+
+.vk-next-text .vk-bk-box {
+  margin-top: auto;
+}
+
+.vk-next-text .vk-bk-box > * {
+  display: block;
+}
+
+.vk-next-text .vk-bk-box span {
+  color: var(--muted);
+}
+
+.vk-next-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.vk-next-actions .vk-pill {
+  flex: 1;
+  min-height: 56px;
+  border-radius: 28px;
+}
+
+.vk-trip-rows {
+  padding: 8px 28px;
+  border-radius: 28px;
+  background: var(--card);
+}
+
+.vk-trip-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 20px 0;
+}
+
+.vk-trip-row + .vk-trip-row {
+  border-top: 1px solid var(--line);
+}
+
+.vk-trip-photo {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  width: 150px;
+  height: 104px;
+  border-radius: 18px;
+  background: var(--sage);
+}
+
+.vk-trip-facts {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 1fr 1.15fr 1.15fr;
+  gap: 4px 24px;
+}
+
+.vk-trip-facts p > :is(a, b, span) {
+  display: block;
+}
+
+.vk-trip-facts a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.vk-trip-facts span {
+  color: var(--muted);
+}
+
+@media (max-width: 1080px) {
+  .vk-bk,
+  .vk-scene-inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .vk-bk-side {
+    position: static;
+  }
+
+  /* On the payment page the amount and the button come first */
+  .vk-bk-pay .vk-bk-side {
+    order: -1;
+  }
+
+  .vk-scene,
+  .vk-booked {
+    margin-top: -84px;
+  }
+
+  .vk-scene-inner {
+    align-content: end;
+    gap: 16px;
+    padding-top: 42vh;
+  }
+
+  .vk-scene-stay {
+    order: 1;
+    justify-self: stretch;
+  }
+
+  .vk-trip-row {
+    flex-wrap: wrap;
+  }
+
+  .vk-trip-facts {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 960px) {
+  .vk-next {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .vk-next-photo {
+    min-height: 0;
+    aspect-ratio: 16 / 10;
+  }
+}
+
+@media (max-width: 760px) {
+  .vk-bk-head {
+    padding-top: 8px;
+  }
+
+  .vk-scene,
+  .vk-booked {
+    margin-top: -72px;
+  }
+
+  .vk-review-stay,
+  .vk-inputs,
+  .vk-ways,
+  .vk-refund {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .vk-review-stay {
+    gap: 20px;
+  }
+
+  .vk-refund p,
+  .vk-refund p:first-child {
+    border-radius: 22px;
+  }
+
+  .vk-bk-steps {
+    gap: 6px;
+  }
+
+  .vk-bk-steps li {
+    font-size: 14px;
+    line-height: 1.3;
+  }
+
+  .vk-trip-when dl {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .vk-trip-way,
+  .vk-trip-host {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .vk-trip-host p {
+    flex: 1 0 60%;
+  }
+
+  .vk-trip-way .vk-pill,
+  .vk-trip-host .vk-pill,
+  .vk-trip-row > .vk-pill {
+    width: 100%;
+  }
+
+  .vk-trip-rows {
+    padding: 4px 20px;
+  }
+
+  .vk-trip-row {
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .vk-trip-photo {
+    width: 96px;
+    height: 96px;
+  }
+}
+
+/* Movement, in step with motion.css */
+
+@media (prefers-reduced-motion: no-preference) {
+  .vk-bk-title > *,
+  .vk-bk-main > *,
+  .vk-bk-side,
+  .vk-scene-card,
+  .vk-scene-stay,
+  .vk-booked-card,
+  .vk-next {
+    animation: vk-rise 0.8s var(--ease) backwards;
+  }
+
+  .vk-bk-main > :nth-child(1),
+  .vk-next {
+    animation-delay: 0.1s;
+  }
+
+  .vk-bk-main > :nth-child(n + 2),
+  .vk-bk-side,
+  .vk-scene-stay {
+    animation-delay: 0.2s;
+  }
+
+  .vk-bk-steps .vk-bk-step-on::before {
+    animation: vk-draw 0.7s 0.2s var(--ease) backwards;
+    transform-origin: left;
+  }
+
+  .vk-scene-photo > img,
+  .vk-booked-photo > img {
+    animation: vk-settle 2.4s var(--ease) backwards;
+  }
+
+  .vk-scene-card .vk-timeline li {
+    animation: vk-rise-little 0.6s var(--ease) backwards;
+  }
+
+  .vk-scene-card .vk-timeline li:nth-child(1) { animation-delay: 0.35s; }
+  .vk-scene-card .vk-timeline li:nth-child(2) { animation-delay: 0.45s; }
+  .vk-scene-card .vk-timeline li:nth-child(3) { animation-delay: 0.55s; }
+  .vk-scene-card .vk-timeline li:nth-child(4) { animation-delay: 0.65s; }
+
+  .vk-timeline-now i svg {
+    animation: vk-tick 4s 1.2s ease-in-out infinite;
+  }
+
+  .vk-booked-card {
+    animation-delay: 0.35s;
+  }
+
+  .vk-booked-card .vk-bk-done svg {
+    animation: vk-pop 0.6s 0.9s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+  }
+
+  .vk-cancel,
+  .vk-error,
+  .vk-input-problem {
+    animation: vk-rise-little 0.3s var(--ease);
+  }
+
+  .vk-arrive span {
+    transition: background-color 0.18s;
+  }
+}
+
+@keyframes vk-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes vk-tick {
+  0%, 70% {
+    rotate: 0deg;
+  }
+
+  100% {
+    rotate: 360deg;
+  }
+}

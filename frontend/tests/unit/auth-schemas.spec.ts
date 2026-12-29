@@ -6,55 +6,42 @@ import {
   ChangePasswordSchema,
   ForgotPasswordSchema,
   ResetPasswordSchema,
+  splitName,
 } from "../../lib/validations/auth-schemas";
 
 const validUser = {
-  firstName: "Pratap",
-  lastName: "Rai",
+  name: "Pratap Rai",
   email: "pratap@example.com",
   password: "Password123",
 };
 
+/** The text key of what is wrong with one field. */
+const problemOf = (field: "name" | "email" | "password", value: string) => {
+  const result = RegisterSchema.safeParse({ ...validUser, [field]: value });
+  return result.success ? null : result.error.issues[0].message;
+};
+
 test.describe("RegisterSchema", () => {
-  test("accepts valid registration data", () => {
-    const result = RegisterSchema.safeParse(validUser);
-    expect(result.success).toBe(true);
+  test("accepts valid registration data and trims it", () => {
+    const result = RegisterSchema.safeParse({ ...validUser, name: "  Pratap Rai ", email: " pratap@example.com " });
+    expect(result.data).toEqual(validUser);
   });
 
-  test("rejects an empty first name", () => {
-    const result = RegisterSchema.safeParse({ ...validUser, firstName: "" });
-    expect(result.success).toBe(false);
+  test("asks for a first and a last name", () => {
+    expect(problemOf("name", "  ")).toBe("auth.nameMissing");
+    expect(problemOf("name", "Pratap ")).toBe("auth.nameShort");
+    expect(splitName(" Ram  Bahadur Thapa ")).toEqual({ firstName: "Ram Bahadur", lastName: "Thapa" });
   });
 
-  test("rejects an invalid email format", () => {
-    const result = RegisterSchema.safeParse({ ...validUser, email: "not-an-email" });
-    expect(result.success).toBe(false);
+  test("tells an empty email from a wrong one", () => {
+    expect(problemOf("email", "")).toBe("auth.emailMissing");
+    expect(problemOf("email", "not-an-email")).toBe("auth.emailWrong");
   });
 
-  test("rejects a password under 6 characters", () => {
-    const result = RegisterSchema.safeParse({ ...validUser, password: "Ab1" });
-    expect(result.success).toBe(false);
-  });
-
-  test("rejects a password without an uppercase letter", () => {
-    const result = RegisterSchema.safeParse({ ...validUser, password: "password123" });
-    expect(result.success).toBe(false);
-    if (!result.success) {
-      expect(result.error.issues.some(i => i.message.includes("uppercase"))).toBe(true);
-    }
-  });
-
-  test("rejects a password without a number", () => {
-    const result = RegisterSchema.safeParse({ ...validUser, password: "PasswordOnly" });
-    expect(result.success).toBe(false);
-    if (!result.success) {
-      expect(result.error.issues.some(i => i.message.includes("number"))).toBe(true);
-    }
-  });
-
-  test("accepts a password with exactly the minimum requirements", () => {
-    const result = RegisterSchema.safeParse({ ...validUser, password: "Abcde1" });
-    expect(result.success).toBe(true);
+  test("asks for 8 characters, a capital letter and a number", () => {
+    expect(problemOf("password", "")).toBe("auth.newPasswordMissing");
+    for (const weak of ["Abcdef1", "password123", "PasswordOnly"]) expect(problemOf("password", weak)).toBe("auth.passwordWeak");
+    expect(problemOf("password", "Abcdefg1")).toBeNull();
   });
 });
 
@@ -134,19 +121,8 @@ test.describe("ForgotPasswordSchema", () => {
 });
 
 test.describe("ResetPasswordSchema", () => {
-  test("accepts matching strong passwords", () => {
-    const result = ResetPasswordSchema.safeParse({
-      password: "ResetPass1",
-      confirmPassword: "ResetPass1",
-    });
-    expect(result.success).toBe(true);
-  });
-
-  test("rejects mismatched confirmation", () => {
-    const result = ResetPasswordSchema.safeParse({
-      password: "ResetPass1",
-      confirmPassword: "WrongOne1",
-    });
-    expect(result.success).toBe(false);
+  test("asks for the same as a new account", () => {
+    expect(ResetPasswordSchema.safeParse({ password: "ResetPass1" }).success).toBe(true);
+    expect(ResetPasswordSchema.safeParse({ password: "resetpass" }).success).toBe(false);
   });
 });

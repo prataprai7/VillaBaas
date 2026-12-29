@@ -1,10 +1,12 @@
 import { Request, Response } from "express";
 import { z } from "zod";
-import { CreateBookingDTO } from "../dtos/booking.dto";
+import { CreateBookingDTO, StayRequestDTO } from "../dtos/booking.dto";
 import { BookingService } from "../services/booking.service";
+import { StayRequestService } from "../services/stay-request.service";
 import { ApiResponseHelper } from "../utils/apihelper.util";
 
 const bookingService = new BookingService();
+const stayRequestService = new StayRequestService();
 
 export class BookingController {
     async createBooking(req: Request, res: Response) {
@@ -16,6 +18,20 @@ export class BookingController {
             const userId  = (req.user as any)._id.toString();
             const booking = await bookingService.createBooking(userId, parsed.data);
             return ApiResponseHelper.success(res, booking, "Booking created successfully", 201);
+        } catch (error: any) {
+            return ApiResponseHelper.error(res, error.message || "Internal Server Error", error.status || 500);
+        }
+    }
+
+    async sendRequest(req: Request, res: Response) {
+        try {
+            const parsed = StayRequestDTO.safeParse(req.body);
+            if (!parsed.success) {
+                return ApiResponseHelper.error(res, parsed.error.issues[0].message, 400);
+            }
+            const userId  = (req.user as any)._id.toString();
+            const booking = await stayRequestService.send(userId, parsed.data);
+            return ApiResponseHelper.success(res, booking, "Request sent", 201);
         } catch (error: any) {
             return ApiResponseHelper.error(res, error.message || "Internal Server Error", error.status || 500);
         }

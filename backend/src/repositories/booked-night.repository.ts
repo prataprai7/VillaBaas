@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { BookedNightModel } from "../models/booked-night.model";
+import { BookedNightModel, IBookedNight } from "../models/booked-night.model";
 import { listNights } from "../utils/date.util";
 
 const MAX_CLAIM_ATTEMPTS = 5;
@@ -65,6 +65,15 @@ export class BookedNightMongoRepository {
 
         await this.release(bookingId);
         return false;
+    }
+
+    // Nights from `from` up to, not including, `to` that are booked or being paid for.
+    async findTaken(from: Date, to: Date, villaId?: mongoose.Types.ObjectId): Promise<IBookedNight[]> {
+        return BookedNightModel.find({
+            ...(villaId && { villaId }),
+            night: { $gte: from, $lt: to },
+            $or: [{ expiresAt: null }, { expiresAt: { $gt: new Date() } }],
+        });
     }
 
     async release(bookingId: mongoose.Types.ObjectId): Promise<void> {

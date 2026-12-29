@@ -28,7 +28,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </div>
 
             <style>{`
-                @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600;700&display=swap');
+                @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Cormorant+Garamond:wght@600&family=DM+Sans:wght@300;400;500;600;700&display=swap');
             `}</style>
         </div>
     );
@@ -50,6 +50,15 @@ function AdminSidebar() {
                 <rect x="14" y="3" width="7" height="5" rx="1.5"/>
                 <rect x="14" y="12" width="7" height="9" rx="1.5"/>
                 <rect x="3" y="16" width="7" height="5" rx="1.5"/>
+            </svg>
+        ),
+    },
+    {
+        href: "/admin/bookings", label: "Bookings",
+        icon: (
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8">
+                <rect x="4" y="5.5" width="16" height="15" rx="1.5"/>
+                <path d="M4 10.5h16M8.5 3v4M15.5 3v4"/>
             </svg>
         ),
     },
@@ -108,7 +117,7 @@ function AdminSidebar() {
                 </div>
                 <div>
                     <p style={{ fontFamily: "'Playfair Display', serif", fontSize: "1.1rem", fontWeight: 700, letterSpacing: "0.01em", lineHeight: 1.1, color: "#1C1C1C" }}>
-                        VillaBaas
+                        VillaKhoj
                     </p>
                     <p style={{ fontSize: "0.6rem", color: BRAND_RED, letterSpacing: "0.16em", textTransform: "uppercase", fontWeight: 700, marginTop: 2 }}>
                         Admin Panel
@@ -225,6 +234,7 @@ function AdminHeader() {
     const RESOURCE_LABELS: Record<string, string> = {
         users: "User",
         villas: "Villa",
+        bookings: "Booking",
     };
 
     const last = segments[segments.length - 1] ?? "admin";
@@ -235,6 +245,7 @@ function AdminHeader() {
         admin: "Overview",
         users: "Users",
         villas: "Villas",
+        bookings: "Bookings",
         create: `Create ${resourceLabel}`.trim(),
         edit: `Edit ${resourceLabel}`.trim(),
     };
@@ -264,7 +275,7 @@ function AdminHeader() {
                 </h1>
             </div>
 
-            <a href="/dashboard" style={{
+            <a href="/" style={{
                 display: "flex", alignItems: "center", gap: 7,
                 padding: "9px 16px",
                 borderRadius: 8,
@@ -305,7 +316,7 @@ function AdminFooter() {
             flexShrink: 0,
         }}>
             <p style={{ fontSize: "0.7rem", color: "#bbb" }}>
-                © {new Date().getFullYear()} VillaBaas Admin
+                © {new Date().getFullYear()} VillaKhoj Admin
             </p>
             <p style={{ fontSize: "0.7rem", color: "#bbb" }}>Sprint 4</p>
         </footer>

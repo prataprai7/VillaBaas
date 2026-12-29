@@ -1,0 +1,466 @@
+/* Log in, create an account and the password pages. Colours come from site.css. */
+
+.vk-auth {
+  position: relative;
+  display: flex;
+  min-height: max(820px, 100svh);
+  margin-top: -104px;
+}
+
+.vk-auth-photo {
+  position: absolute;
+  inset: 0;
+  isolation: isolate; /* keeps the haze under the form */
+  overflow: hidden;
+  background: var(--sage);
+}
+
+.vk-auth-pipal img {
+  object-position: 62% 40%;
+}
+
+.vk-auth-pahad img {
+  object-position: 70% 50%;
+}
+
+/* A haze for the form to stand on, and one that keeps the header readable */
+.vk-auth-photo::before,
+.vk-auth-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.vk-auth-photo::before {
+  background: linear-gradient(90deg, rgba(var(--veil), 0.95), rgba(var(--veil), 0.94) 32%, rgba(var(--veil), 0.82) 41%, rgba(var(--veil), 0.36) 51%, rgba(var(--veil), 0) 62%);
+}
+
+.vk-auth-photo::after {
+  background: linear-gradient(180deg, rgba(var(--veil), 0.86), rgba(var(--veil), 0.5) 85px, rgba(var(--veil), 0) 170px);
+}
+
+.vk-auth-inner {
+  position: relative;
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: 164px var(--gutter) 72px;
+}
+
+.vk-auth-form {
+  width: min(440px, 100%);
+}
+
+/* Wider than the form, so that a title fits on one line */
+.vk .vk-auth-form h1 {
+  width: min(600px, 100vw - 2 * var(--gutter));
+  margin-bottom: 12px;
+  font-size: clamp(42px, 4.2vw, 60px);
+  line-height: 1.05;
+}
+
+.vk[lang="ne"] .vk-auth-form h1 {
+  font-size: clamp(36px, 3.6vw, 50px);
+  line-height: 1.3;
+}
+
+.vk .vk-auth-reason,
+.vk .vk-auth-lead {
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--body);
+}
+
+.vk .vk-auth-reason {
+  color: var(--ink);
+}
+
+.vk-auth-form form {
+  margin-top: 28px;
+}
+
+.vk-auth-link {
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.vk-auth-link:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* Fields */
+
+.vk-auth-field {
+  margin-bottom: 12px;
+}
+
+.vk-auth-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 68px;
+  padding: 8px 12px 8px 30px;
+  border: 1px solid transparent;
+  border-radius: 34px;
+  background: var(--card);
+  box-shadow: 0 8px 28px rgba(20, 33, 26, 0.07);
+}
+
+.vk[data-theme="dark"] .vk-auth-box {
+  border-color: var(--line-sage);
+}
+
+.vk-auth-box > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.vk-auth-box label {
+  display: block;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+/* The whole pill belongs to the label, so a press anywhere starts typing */
+.vk-auth-box label::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  cursor: text;
+}
+
+.vk .vk-auth-box input {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 28px;
+  outline: 0;
+  text-overflow: ellipsis;
+}
+
+.vk-auth-box ::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.vk .vk-auth-box input:-webkit-autofill {
+  -webkit-text-fill-color: var(--ink);
+  transition: background-color 9999s;
+}
+
+.vk-auth-box:has(input:focus) {
+  outline: 2px solid var(--ink);
+}
+
+.vk-auth-box:has([aria-invalid="true"]) {
+  border-color: var(--red-text);
+}
+
+.vk-auth-box:has([aria-invalid="true"]:focus) {
+  outline-color: var(--red-text);
+}
+
+.vk .vk-auth-box .vk-icon-button {
+  position: relative;
+  flex: none;
+}
+
+.vk .vk-auth-box .vk-icon-button:hover {
+  background: var(--sage);
+}
+
+.vk .vk-auth-problem {
+  padding: 8px 12px 2px 30px;
+  font-size: 15px;
+  color: var(--red-text);
+}
+
+.vk-auth-rules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  padding: 10px 12px 4px 30px;
+  font-size: 15px;
+  color: var(--body);
+}
+
+.vk-auth-rules li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vk-auth-rules i {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--muted);
+  border-radius: 50%;
+}
+
+.vk-auth-met {
+  color: var(--ink);
+}
+
+.vk-auth-met i {
+  border-color: var(--green);
+  background: var(--green);
+}
+
+.vk-auth-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 20px;
+}
+
+.vk-auth-row .vk-auth-link {
+  padding: 10px 4px;
+}
+
+.vk-auth-check {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding-left: 8px;
+  cursor: pointer;
+}
+
+.vk-auth-check input {
+  position: absolute;
+  z-index: 1;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  opacity: 0;
+}
+
+.vk-auth-check i {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--ink);
+  border-radius: 7px;
+  background: var(--card);
+}
+
+.vk-auth-check svg {
+  opacity: 0;
+}
+
+.vk-auth-check input:checked + i {
+  background: var(--green);
+}
+
+.vk-auth-check input:checked + i svg {
+  opacity: 1;
+}
+
+.vk-auth-check input:focus-visible + i {
+  outline: 3px solid var(--red-text);
+  outline-offset: 3px;
+}
+
+.vk-auth-failure {
+  margin-top: 12px;
+  padding: 16px 24px;
+  border: 1px solid var(--red-text);
+  border-radius: 24px;
+  background: var(--card);
+}
+
+.vk-auth-failure .vk-auth-link {
+  display: inline-block;
+  padding: 10px 0 4px;
+}
+
+.vk .vk-auth-go {
+  width: 100%;
+  min-height: 60px;
+  margin-top: 16px;
+  border-radius: 30px;
+}
+
+.vk .vk-auth-agree {
+  margin-top: 16px;
+  padding-inline: 8px;
+  font-size: 15px;
+  text-align: center;
+  color: var(--body);
+}
+
+.vk-auth-back {
+  margin-top: 16px;
+}
+
+.vk-auth-back .vk-auth-link {
+  display: inline-block;
+  padding: 10px 0;
+}
+
+/* After sending */
+
+.vk-auth-message {
+  margin-top: 28px;
+  padding: 28px 30px;
+  border-radius: 32px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.vk-auth-message > i {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 18px;
+  border-radius: 50%;
+  background: var(--green);
+}
+
+.vk .vk-auth-message h2 {
+  margin-bottom: 8px;
+  font-size: 26px;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+}
+
+.vk[lang="ne"] .vk-auth-message h2 {
+  letter-spacing: 0;
+}
+
+.vk-auth-message p {
+  color: var(--body);
+  overflow-wrap: anywhere;
+}
+
+.vk .vk-auth-message p + p {
+  margin-top: 10px;
+}
+
+.vk-auth-message .vk-auth-row {
+  margin: 14px -4px -8px;
+}
+
+/* The villa on the photo. Leaves room for the assistant's button below it */
+
+.vk-auth-villa {
+  position: absolute;
+  right: max(var(--gutter), 5vw);
+  bottom: 112px;
+  max-width: 420px;
+  padding: 18px 24px;
+  border-radius: 28px;
+  background: var(--card);
+}
+
+.vk-auth-villa :is(b, span) {
+  display: block;
+}
+
+.vk-auth-villa b {
+  font-size: 18px;
+}
+
+.vk-auth-villa span {
+  font-size: 15px;
+  color: var(--muted);
+}
+
+/* For screen readers only */
+.vk-unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 1080px) {
+  .vk-auth {
+    margin-top: -84px;
+  }
+
+  .vk-auth-photo::before {
+    background: linear-gradient(90deg, rgba(var(--veil), 0.95), rgba(var(--veil), 0.93) 50%, rgba(var(--veil), 0.6) 66%, rgba(var(--veil), 0.1) 90%);
+  }
+
+  .vk-auth-villa {
+    display: none;
+  }
+}
+
+/* On a phone the photo is a band on top, and the form stands on the page */
+@media (max-width: 760px) {
+  .vk-auth {
+    min-height: 100svh;
+    margin-top: -72px;
+  }
+
+  .vk-auth-photo {
+    bottom: auto;
+    height: 300px;
+    background: none;
+  }
+
+  .vk-auth-photo::before {
+    background: linear-gradient(180deg, rgba(var(--veil), 0) 38%, rgba(var(--veil), 0.8) 72%, rgb(var(--veil)) 96%);
+  }
+
+  .vk-auth-photo::after {
+    background: linear-gradient(180deg, rgba(var(--veil), 0.92) 30px, rgba(var(--veil), 0) 130px);
+  }
+
+  .vk-auth-inner {
+    padding-top: 216px;
+  }
+
+  .vk-auth-form {
+    margin-inline: auto;
+  }
+
+  /* The assistant's button would lie on the form's own button. Its display is set inline */
+  .vk:has(.vk-auth) .vk-assistant-button {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vk-auth-photo > img {
+    animation: vk-settle 2.4s var(--ease) backwards;
+  }
+
+  .vk-auth-form > :not(h1),
+  .vk-auth-villa {
+    animation: vk-rise-little 0.7s 0.25s var(--ease) backwards;
+  }
+
+  .vk-auth-villa {
+    animation-delay: 0.7s;
+  }
+
+  .vk-auth-problem,
+  .vk-auth-failure {
+    animation: vk-rise-little 0.3s var(--ease);
+  }
+
+  .vk-auth-rules i {
+    transition: background-color 0.18s, border-color 0.18s;
+  }
+
+  .vk-auth-met svg {
+    animation: vk-pop 0.35s var(--ease);
+  }
+}
