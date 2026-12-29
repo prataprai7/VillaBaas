@@ -221,13 +221,13 @@ export default function ProfilePage() {
       {/* Top bar */}
       <div style={{ borderBottom: "1px solid #f0f0f0", background: "#fff" }}>
         <div style={{ maxWidth: 860, margin: "0 auto", padding: "0 2rem", display: "flex", alignItems: "center", justifyContent: "space-between", height: 58 }}>
-          <Link href="/dashboard" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.8rem", color: "#888", textDecoration: "none", transition: "color 0.15s" }}
+          <Link href="/villas" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.8rem", color: "#888", textDecoration: "none", transition: "color 0.15s" }}
             onMouseEnter={e => (e.currentTarget.style.color = BRAND_RED)}
             onMouseLeave={e => (e.currentTarget.style.color = "#888")}
           >
-            <IconArrowLeft /> Back to dashboard
+            <IconArrowLeft /> Back to the villas
           </Link>
-          <span style={{ fontFamily: "'Playfair Display', serif", fontSize: "1.15rem", fontWeight: 700, color: "#1C1C1C", letterSpacing: "0.01em" }}>VillaBaas</span>
+          <span style={{ fontFamily: "'Playfair Display', serif", fontSize: "1.15rem", fontWeight: 700, color: "#1C1C1C", letterSpacing: "0.01em" }}>VillaKhoj</span>
         </div>
       </div>
 

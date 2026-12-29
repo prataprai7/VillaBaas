@@ -1,3 +1,4 @@
+import { ApiError } from "./bookings-api";
 import { AUTH_ENDPOINTS } from "./endpoint";
 
 export interface AuthUser {
@@ -6,6 +7,8 @@ export interface AuthUser {
   lastName: string;
   email: string;
   role: string;
+  /** Has a villa on VillaKhoj, and may use the pages under /host. */
+  isHost?: boolean;
   profileImage?: string;
   createdAt: string;
 }
@@ -20,7 +23,7 @@ export interface ApiResponse<T = unknown> {
 async function handleResponse<T>(res: Response): Promise<ApiResponse<T>> {
   const data = await res.json();
   if (!res.ok || !data.success) {
-    throw new Error(data.message || "Something went wrong");
+    throw new ApiError(data.message || "Something went wrong", res.status);
   }
   return data as ApiResponse<T>;
 }
@@ -58,6 +61,7 @@ export async function apiWhoami(token: string): Promise<ApiResponse<AuthUser>> {
       "Content-Type": "application/json",
       "Authorization": `Bearer ${token}`,
     },
+    cache: "no-store",
   });
   return handleResponse<AuthUser>(res);
 }

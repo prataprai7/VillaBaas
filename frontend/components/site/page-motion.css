@@ -1,0 +1,373 @@
+/* Moving between pages: grey shapes, the page slide, the growing card and the
+   curtain. lib/page-motion.ts says when. */
+
+.vk {
+  --grey: #dcdfd6;
+  --grey-light: #e9ebe4;
+}
+
+.vk[data-theme="dark"] {
+  --grey: #2b3630;
+  --grey-light: #38453d;
+}
+
+/* Grey shapes */
+
+.vk-shapes {
+  position: fixed;
+  inset: 0;
+  z-index: 499; /* over the page, under the assistant */
+  overflow: hidden;
+  background: var(--page);
+}
+
+.vk-shapes > .vk-header {
+  width: 100%;
+}
+
+/* The sage ground of the pages that have one */
+.vk-shapes:has(> :is(.vk-shapes-list, .vk-shapes-villa, .vk-shapes-panels))::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 326px;
+  border-radius: 0 0 40px 40px;
+  background: var(--sage);
+}
+
+.vk-shapes:has(> .vk-shapes-villa)::before {
+  height: 560px;
+}
+
+.vk-shapes > div {
+  position: relative;
+}
+
+.vk-shape {
+  display: block;
+  max-width: 100%;
+  border-radius: 14px;
+  background: var(--grey);
+}
+
+:is(.vk-shapes-home, .vk-shapes-list, .vk-shapes-villa, .vk-shapes-panels, .vk-shapes-form) {
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: 28px var(--gutter);
+}
+
+:is(.vk-shapes-home, .vk-shapes-list, .vk-shapes-villa, .vk-shapes-panels, .vk-shapes-form) > .vk-shape + .vk-shape {
+  margin-top: 14px;
+}
+
+.vk-shapes-home {
+  padding-top: clamp(170px, 17vw, 250px);
+}
+
+.vk .vk-shape-search {
+  height: 100px;
+  margin-top: 36px !important;
+  border-radius: 50px;
+}
+
+.vk-shapes-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 60px 33px;
+  margin-top: 150px;
+}
+
+.vk-shapes-cards > :first-child {
+  grid-column: span 2;
+}
+
+.vk-shapes-cards .vk-shape + .vk-shape {
+  margin-top: 12px;
+}
+
+.vk-shape-photo {
+  height: clamp(280px, 29vw, 420px);
+  border-radius: 28px;
+}
+
+.vk-shapes-villa {
+  padding-top: 18px;
+}
+
+.vk-shapes-villa > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  gap: 36px;
+  margin-top: 42px;
+}
+
+.vk-shape-gallery {
+  position: relative;
+  height: clamp(280px, 36vw, 520px);
+  overflow: hidden;
+  border-radius: 28px;
+}
+
+.vk-shape-gallery img {
+  width: 100%;
+  height: 100%;
+}
+
+.vk-shapes-thumbs {
+  display: flex;
+  gap: 12px;
+  margin-top: 15px;
+}
+
+.vk-shapes-thumbs .vk-shape {
+  flex: 1 0 84px;
+  max-width: 110px;
+  height: 76px;
+  border-radius: 16px;
+}
+
+.vk-shape-book {
+  height: 440px;
+  border-radius: 32px;
+}
+
+.vk-shapes-form {
+  padding-top: 60px;
+}
+
+.vk-shapes-form > .vk-shape {
+  width: min(440px, 100%);
+  border-radius: 34px;
+}
+
+.vk-shapes-panels > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  gap: 28px;
+  margin-top: 44px;
+}
+
+.vk-shape-panel {
+  height: 420px;
+  border-radius: 32px;
+}
+
+/* Between two host pages the tabs stay, and only the part below them waits */
+.vk-host-page {
+  position: relative;
+}
+
+.vk-host-shapes {
+  position: absolute;
+  inset: 0;
+  z-index: 80;
+  min-height: 80vh;
+  overflow: hidden;
+  background: var(--page);
+}
+
+.vk-host-shapes::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 210px;
+  border-radius: 0 0 40px 40px;
+  background: var(--sage);
+}
+
+.vk-host-shapes > div {
+  position: relative;
+}
+
+@media (max-width: 1080px) {
+  .vk-shapes-villa > div,
+  .vk-shapes-panels > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 960px) {
+  .vk-shapes-cards {
+    grid-template-columns: 1fr 1fr;
+    gap: 44px 24px;
+    margin-top: 110px;
+  }
+
+  .vk-shapes-cards > :first-child {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 760px) {
+  .vk-shapes-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .vk-shape-photo {
+    height: 74vw;
+  }
+
+  .vk-shape-gallery {
+    height: 78vw;
+    border-radius: 24px;
+  }
+
+  .vk-shapes-villa > div {
+    margin-top: 68px; /* the share button has a row of its own */
+  }
+
+  .vk-shapes:has(> .vk-shapes-villa)::before {
+    height: 380px;
+    border-radius: 0 0 28px 28px;
+  }
+}
+
+/* The curtain. Without it in motion the page is simply open. */
+
+.vk-curtain {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vk-shape:not(:has(img)) {
+    background: linear-gradient(100deg, var(--grey) 35%, var(--grey-light) 50%, var(--grey) 65%) 0 0 / 300% 100%;
+    animation: vk-shimmer 1.5s linear infinite;
+  }
+
+  .vk-list-waiting .vk-card-photo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, transparent 35%, rgba(var(--veil), 0.65) 50%, transparent 65%) 0 0 / 300% 100%;
+    animation: vk-shimmer 1.5s linear infinite;
+  }
+
+  .vk-curtain {
+    display: grid;
+    place-items: center;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: #14211a;
+    color: #fff;
+    pointer-events: none;
+    animation: vk-curtain 0.95s 0.5s cubic-bezier(0.7, 0, 0.2, 1) both;
+  }
+
+  .vk .vk-curtain .vk-logo {
+    width: clamp(200px, 22vw, 300px);
+    height: auto;
+    animation: vk-rise-little 0.45s var(--ease) backwards;
+  }
+
+  /* What the curtain hides waits for it */
+  .vk:has(.vk-curtain) {
+    --curtain: 0.8s;
+  }
+
+  /* The photo grew out of its card, so it doesn't open a second time */
+  .vk-grown .vk-gallery-frame {
+    animation: none;
+  }
+}
+
+@keyframes vk-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: 0 0;
+  }
+}
+
+@keyframes vk-curtain {
+  from {
+    translate: 0 0;
+    border-radius: 0;
+  }
+
+  40% {
+    border-radius: 0 0 50% 50% / 0 0 14vh 14vh;
+  }
+
+  to {
+    translate: 0 -101%;
+    border-radius: 0;
+    visibility: hidden;
+  }
+}
+
+/* The page slide and the growing card. Names are only given on the way, so
+   that changing the look (lib/motion.ts) still moves everything as one. */
+
+.vk-going .vk-assistant-button {
+  view-transition-name: vk-assistant;
+}
+
+.vk-going .vk-shape-gallery:has(img) {
+  view-transition-name: vk-photo;
+}
+
+.vk-going-header :is(.vk:not(:has(.vk-shapes)) > .vk-header, .vk-shapes > .vk-header) {
+  view-transition-name: vk-header;
+}
+
+.vk-going-header :is(.vk:not(:has(.vk-shapes)) > .vk-header, .vk-shapes > .vk-header) .vk-mark[data-on] {
+  view-transition-name: vk-mark;
+}
+
+.vk-going::view-transition-group(*) {
+  animation-duration: 0.52s;
+  animation-timing-function: cubic-bezier(0.3, 0.75, 0.15, 1);
+}
+
+.vk-going::view-transition-old(*),
+.vk-going::view-transition-new(*) {
+  animation-duration: 0.52s;
+  animation-timing-function: cubic-bezier(0.3, 0.75, 0.15, 1);
+}
+
+.vk-going-slide::view-transition-old(root) {
+  animation-name: vk-page-out;
+}
+
+.vk-going-slide::view-transition-new(root) {
+  animation-name: vk-page-in;
+  mix-blend-mode: normal;
+}
+
+.vk-going::view-transition-group(vk-photo) {
+  z-index: 1;
+  overflow: clip;
+  border-radius: 28px;
+}
+
+.vk-going::view-transition-old(vk-photo),
+.vk-going::view-transition-new(vk-photo) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.vk-going::view-transition-group(vk-header) {
+  z-index: 2;
+}
+
+.vk-going::view-transition-group(vk-mark),
+.vk-going::view-transition-group(vk-assistant) {
+  z-index: 3;
+}
+
+@keyframes vk-page-out {
+  to {
+    transform: translateX(-28%);
+    opacity: 0.4;
+  }
+}
+
+@keyframes vk-page-in {
+  from {
+    transform: translateX(100%);
+  }
+}

@@ -1,0 +1,528 @@
+/* All movement on the public pages. Visitors who ask for less movement get none of it. */
+
+@media (prefers-reduced-motion: no-preference) {
+  .vk {
+    --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  /* When a page opens */
+
+  .vk :is(.vk-hero-text p, .vk-hero-card, .vk-search, .vk-list-band > *, .vk-villa-head > *, .vk-message > *) {
+    animation: vk-rise 0.9s var(--ease) backwards;
+  }
+
+  .vk-hero-text p {
+    animation-delay: calc(0.45s + var(--curtain, 0s));
+  }
+
+  .vk .vk-hero-card {
+    animation-delay: calc(0.75s + var(--curtain, 0s));
+  }
+
+  .vk .vk-hero + .vk-search {
+    animation-delay: calc(0.6s + var(--curtain, 0s));
+  }
+
+  .vk .vk-list-search,
+  .vk .vk-list-band > :nth-child(2),
+  .vk .vk-villa-head > :nth-child(2) {
+    animation-delay: 0.12s;
+  }
+
+  .vk-kinds > * {
+    animation: vk-rise-little 0.6s var(--ease) backwards;
+    animation-delay: calc(0.3s + var(--i, 0) * 45ms);
+  }
+
+  .vk-hero-photo > img {
+    animation: vk-settle 2.4s var(--curtain, 0s) var(--ease) backwards;
+  }
+
+  .vk-words > span > span {
+    animation: vk-word 1s var(--ease) backwards;
+    animation-delay: calc(0.08s + var(--i) * 0.11s + var(--curtain, 0s));
+  }
+
+  .vk-gallery-frame,
+  .vk-thumbs button {
+    animation: vk-open 1s var(--ease) backwards;
+  }
+
+  .vk-thumbs button {
+    animation-name: vk-rise-little;
+    animation-delay: calc(0.35s + var(--i) * 50ms);
+  }
+
+  .vk-book-card {
+    animation: vk-rise 0.9s 0.25s var(--ease) backwards;
+  }
+
+  .vk-book-bar {
+    animation: vk-from-below 0.6s 0.5s var(--ease) backwards;
+  }
+
+  /* On scrolling to it. Motion.tsx sets data-motion. */
+
+  [data-motion="wait"] {
+    opacity: 0;
+    translate: 0 44px;
+  }
+
+  [data-motion="in"] {
+    transition: opacity 0.8s var(--wait, 0ms) var(--ease), translate 0.95s var(--wait, 0ms) var(--ease);
+  }
+
+  .vk-card[data-motion="wait"] .vk-card-photo img {
+    scale: 1.18;
+  }
+
+  .vk-card[data-motion="in"] .vk-card-photo img {
+    transition: scale 1.6s var(--wait, 0ms) var(--ease);
+  }
+
+  :is(.vk-places-photo, .vk-inside > div, .vk-villa-map)[data-motion="wait"]:not(.vk-inside-text) {
+    opacity: 1;
+    translate: none;
+    clip-path: inset(100% 0 0 round 28px);
+  }
+
+  :is(.vk-places-photo, .vk-inside > div, .vk-villa-map)[data-motion="in"]:not(.vk-inside-text) {
+    clip-path: inset(0 0 0 round 28px);
+    transition: clip-path 1.2s var(--wait, 0ms) var(--ease);
+  }
+
+  .vk-steps li[data-motion="wait"] i {
+    scale: 0;
+  }
+
+  .vk-steps li[data-motion="in"] i {
+    transition: scale 0.7s calc(var(--wait, 0ms) + 0.3s) cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+
+  .vk-closing-head[data-motion] {
+    opacity: 1;
+    translate: none;
+  }
+
+  .vk-closing-head[data-motion="wait"] .vk-words > span > span {
+    animation: none;
+    translate: 0 115%;
+  }
+
+  .vk-closing-head[data-motion="in"] .vk-words > span > span {
+    animation-duration: 1.2s;
+  }
+
+  .vk-villa-map > span {
+    transition: opacity 0.3s, translate 0.7s cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+
+  .vk-villa-map[data-motion="wait"] > span {
+    opacity: 0;
+    translate: 0 -60px;
+  }
+
+  .vk-villa-map[data-motion="in"] > span {
+    transition-delay: 0.8s;
+  }
+
+  /* The floor plan draws its walls, then the furniture comes in */
+  .vk-plans [data-motion] [pathLength] {
+    stroke-dasharray: 1;
+  }
+
+  .vk-plans [data-motion="wait"] [pathLength] {
+    stroke-dashoffset: 1;
+    fill-opacity: 0;
+  }
+
+  .vk-plans [data-motion="in"] [pathLength] {
+    transition: stroke-dashoffset 1.5s 0.2s ease-in-out, fill-opacity 0.6s 1.3s;
+  }
+
+  .vk-plans [data-motion="wait"] :is(text, .vk-plan-furniture, .vk-plan-bed, .vk-plan-pool) {
+    opacity: 0;
+  }
+
+  .vk-plans [data-motion="in"] :is(text, .vk-plan-furniture, .vk-plan-bed, .vk-plan-pool) {
+    transition: opacity 0.6s 1.4s;
+  }
+
+  /* While scrolling: large photos move a little slower than the page */
+
+  @supports (animation-timeline: view()) {
+    .vk-hero-photo > img {
+      animation: vk-settle 2.4s var(--curtain, 0s) var(--ease) backwards, vk-sink linear both;
+      animation-timeline: auto, scroll();
+      animation-range: normal, 0 900px;
+    }
+
+    :is(.vk-places-photo, .vk-inside > div, .vk-closing-photo, .vk-quote-photo) img {
+      animation: vk-drift linear both;
+      animation-timeline: view();
+    }
+
+    .vk-closing-photo {
+      animation: vk-widen linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+  }
+
+  /* Large titles get smaller as the page scrolls */
+
+  @supports (animation-timeline: scroll()) {
+    .vk :is(.vk-hero-text, .vk-villa-head, .vk-bk-title) h1 {
+      transform-origin: left bottom;
+      animation: vk-shrink linear both;
+      animation-timeline: scroll();
+      animation-range: 0 420px;
+    }
+
+    .vk .vk-hero-text h1 {
+      --small: 0.5;
+      animation-range: 0 620px;
+    }
+
+    .vk .vk-list-band > h1 {
+      transform-origin: left bottom;
+      animation: vk-rise 0.9s var(--ease) backwards, vk-shrink linear both;
+      animation-timeline: auto, scroll();
+      animation-range: normal, 0 420px;
+    }
+
+    /* On wide screens the landing title also stays in sight for longer */
+    @media (min-width: 961px) {
+      .vk-hero-text {
+        animation: vk-follow linear both;
+        animation-timeline: scroll();
+        animation-range: 0 620px;
+      }
+    }
+  }
+
+  /* Lines that draw themselves */
+
+  .vk-underline path {
+    stroke-dasharray: 1;
+    animation: vk-line 0.9s calc(0.95s + var(--curtain, 0s)) cubic-bezier(0.6, 0, 0.2, 1) backwards;
+  }
+
+  .vk-closing-head[data-motion="wait"] .vk-underline path {
+    animation: none;
+    stroke-dashoffset: 1;
+  }
+
+  .vk :is(.vk-header-nav a, .vk-header-login, .vk-footer nav a, .vk-bk-back, .vk-card h3 a) {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat;
+    transition: background-size 0.45s var(--ease);
+  }
+
+  .vk .vk-bk-title .vk-bk-back {
+    background-position: 0 calc(100% - 8px);
+  }
+
+  .vk .vk-header-actions .vk-header-login {
+    background-origin: content-box;
+    background-position: 0 calc(100% + 10px);
+  }
+
+  @media (hover: hover) {
+    .vk :is(.vk-header-nav a:not([aria-current]), .vk-header-login:not([aria-current]), .vk-footer nav a, .vk-bk-back):hover,
+    .vk .vk-card:hover h3 a {
+      background-size: 100% 1.5px;
+      text-decoration: none;
+    }
+  }
+
+  .vk .vk-card:hover h3 {
+    text-decoration: none;
+  }
+
+  /* Tabs, ticks and shapes */
+
+  .vk-mark {
+    transition: translate 0.5s var(--ease), width 0.5s var(--ease), height 0.5s var(--ease);
+  }
+
+  .vk-kind > span {
+    transition: color 0.3s;
+  }
+
+  .vk .vk-tick-button {
+    clip-path: inset(-8px round 34px); /* leaves room for the outline */
+    transition: clip-path 0.45s cubic-bezier(0.6, 0, 0.2, 1), background-color 0.3s, color 0.3s, scale 0.2s var(--ease);
+  }
+
+  .vk-tick-button > span {
+    transition: opacity 0.2s;
+  }
+
+  .vk-tick-mark path {
+    stroke-dasharray: 1;
+    animation: vk-line 0.4s 0.3s ease-out backwards;
+  }
+
+  .vk-shapes-in {
+    animation: vk-appear-slowly 0.2s;
+  }
+
+  /* Under the pointer */
+
+  .vk-card-photo img,
+  .vk-row-photo img {
+    transition: scale 1s var(--ease);
+  }
+
+  @media (hover: hover) {
+    .vk-card:hover .vk-card-photo img,
+    .vk-rows li:hover .vk-row-photo img {
+      scale: 1.06;
+    }
+
+    .vk a.vk-pill:hover > svg:last-child,
+    .vk-hero-card:hover i svg {
+      translate: 5px 0;
+    }
+
+    .vk-places-list a:hover span {
+      translate: 12px 0;
+    }
+
+    .vk-kind:hover svg {
+      rotate: -8deg;
+      scale: 1.12;
+    }
+
+    .vk-thumbs button:hover img {
+      scale: 1.08;
+    }
+  }
+
+  .vk a.vk-pill > svg:last-child,
+  .vk-hero-card i svg,
+  .vk-places-list a span,
+  .vk-thumbs img {
+    transition: translate 0.35s var(--ease), scale 0.6s var(--ease);
+  }
+
+  .vk-kind svg {
+    transition: rotate 0.35s var(--ease), scale 0.35s var(--ease);
+  }
+
+  .vk :is(.vk-pill, .vk-kind, .vk-round, .vk-icon-button) {
+    transition: background-color 0.18s, border-color 0.18s, color 0.18s, scale 0.2s var(--ease);
+  }
+
+  .vk :is(.vk-pill, .vk-kind, .vk-round, .vk-icon-button):active:not(:disabled) {
+    scale: 0.95;
+  }
+
+  /* When something changes */
+
+  .vk-group-thumb {
+    transition: translate 0.45s var(--ease);
+  }
+
+  .vk-group-size button {
+    transition: color 0.25s;
+  }
+
+  .vk-row-photo {
+    transition: opacity 0.4s;
+  }
+
+  .vk-pop {
+    animation: vk-pop 0.45s var(--ease);
+  }
+
+  span.vk-pop {
+    display: inline-block;
+  }
+
+  .vk-places-photo > .vk-places-view {
+    animation: vk-appear-slowly 0.7s ease-out;
+  }
+
+  .vk-panel,
+  .vk-menu-panel {
+    animation: vk-unfold 0.32s var(--ease);
+    transform-origin: top;
+  }
+
+  .vk-months[data-way] .vk-month {
+    animation: vk-month 0.4s var(--ease);
+  }
+
+  .vk-months[data-way="back"] .vk-month {
+    --from: -36px;
+  }
+
+  .vk-day {
+    transition: background-color 0.25s, border-radius 0.25s;
+  }
+
+  .vk-day-end {
+    animation: vk-pop 0.35s var(--ease);
+  }
+
+  .vk-relief {
+    animation: vk-open 0.8s var(--ease);
+  }
+
+  .vk-relief-picture img {
+    animation: vk-appear-slowly 0.6s ease-out;
+  }
+
+  .vk-relief-pin {
+    animation: vk-drop 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+    animation-delay: calc(0.35s + var(--i, 0) * 70ms);
+  }
+
+  .vk-list-grid {
+    transition: opacity 0.25s;
+  }
+
+  .vk-book-sum,
+  .vk-book-problem {
+    animation: vk-rise-little 0.45s var(--ease);
+  }
+
+  @media (max-width: 760px) {
+    .vk-panel {
+      animation: vk-from-below 0.42s var(--ease);
+    }
+
+    .vk-sheet-shade {
+      animation: vk-appear-slowly 0.3s;
+    }
+  }
+}
+
+/* The look changes in a growing circle, see lib/motion.ts */
+.vk-spreading::view-transition-old(root),
+.vk-spreading::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@keyframes vk-rise {
+  from {
+    opacity: 0;
+    translate: 0 36px;
+  }
+}
+
+@keyframes vk-rise-little {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+
+@keyframes vk-settle {
+  from {
+    scale: 1.14;
+  }
+}
+
+@keyframes vk-word {
+  from {
+    translate: 0 115%;
+  }
+}
+
+@keyframes vk-open {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 45% round 28px);
+  }
+
+  to {
+    clip-path: inset(0 0 0 round 28px);
+  }
+}
+
+@keyframes vk-sink {
+  to {
+    translate: 0 14%;
+  }
+}
+
+@keyframes vk-drift {
+  from {
+    transform: translateY(-6%) scale(1.13);
+  }
+
+  to {
+    transform: translateY(6%) scale(1.13);
+  }
+}
+
+@keyframes vk-widen {
+  from {
+    clip-path: inset(0 16% round 32px);
+  }
+
+  to {
+    clip-path: inset(0 0% round 32px);
+  }
+}
+
+@keyframes vk-pop {
+  from {
+    opacity: 0;
+    scale: 0.85;
+  }
+}
+
+@keyframes vk-unfold {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.98);
+  }
+}
+
+@keyframes vk-from-below {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes vk-month {
+  from {
+    opacity: 0;
+    translate: var(--from, 36px) 0;
+  }
+}
+
+@keyframes vk-drop {
+  from {
+    opacity: 0;
+    translate: 0 -40px;
+  }
+}
+
+@keyframes vk-appear-slowly {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes vk-shrink {
+  to {
+    scale: var(--small, 0.7);
+  }
+}
+
+@keyframes vk-follow {
+  to {
+    translate: 0 210px;
+  }
+}
+
+@keyframes vk-line {
+  from {
+    stroke-dashoffset: 1;
+  }
+}

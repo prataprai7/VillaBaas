@@ -1,0 +1,71 @@
+/* Terms and privacy policy: a title beside each text. */
+
+.vk-legal {
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: 72px var(--gutter) 120px;
+}
+
+/* The ground of the title ends below it here, as there are no cards to run behind */
+.vk main:has(.vk-legal) .vk-bk-head::before {
+  bottom: 0;
+}
+
+.vk-legal section {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 60ch);
+  gap: 8px 40px;
+  max-width: 1040px;
+  padding: 28px 0;
+  border-top: 1px solid var(--line);
+}
+
+.vk-legal section:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.vk .vk-legal h2 {
+  font-size: 22px;
+  line-height: 1.3;
+  letter-spacing: -0.03em;
+}
+
+.vk[lang="ne"] .vk-legal h2 {
+  letter-spacing: 0;
+}
+
+.vk-legal section p {
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--body);
+}
+
+.vk-legal-end {
+  display: grid;
+  justify-items: start;
+  gap: 20px;
+  margin-top: 28px;
+  color: var(--muted);
+}
+
+.vk-legal-mail {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.vk-legal-end .vk-pill {
+  color: var(--ink);
+}
+
+@media (max-width: 760px) {
+  .vk-legal {
+    padding-block: 48px 88px;
+  }
+
+  .vk-legal section {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 24px 0;
+  }
+}

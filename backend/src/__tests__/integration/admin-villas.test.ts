@@ -98,6 +98,15 @@ describe("Admin Villa CRUD - Create", () => {
     expect(res.body.data.img).toMatch(/^\/uploads\//);
   });
 
+  it("gives each villa its own web address, also when two share a name", async () => {
+    const token = await createAdminAndToken();
+    const create = () =>
+      buildVillaFormRequest(request(app).post(API).set("Authorization", `Bearer ${token}`), { name: "Café Himāl" });
+
+    expect((await create()).body.data.slug).toBe("cafe-himal");
+    expect((await create()).body.data.slug).toBe("cafe-himal-2");
+  });
+
   it("rejects creating a villa without a main image", async () => {
     const token = await createAdminAndToken();
 

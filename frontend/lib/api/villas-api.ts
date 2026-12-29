@@ -1,3 +1,6 @@
+import type { NightPrice, VillaPricing } from "../pricing";
+import type { VillaTerms } from "../terms";
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8089";
 
 export interface Villa {
@@ -10,6 +13,7 @@ export interface Villa {
   reviews: number;
   guests: number;
   rooms: number;
+  beds?: number;
   baths: number;
   tag: "popular" | "new" | "immediate";
   type: string;
@@ -23,6 +27,22 @@ export interface Villa {
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
+
+  // Only on villas that have been filled in for the VillaKhoj pages.
+  slug?: string;
+  place?: string;
+  area?: string;
+  categories?: string[];
+  pricing?: VillaPricing;
+  nightPrices?: NightPrice[];
+  terms?: VillaTerms;
+  externalRating?: { score: number; outOf: number; source: string; reviews?: number };
+  photos?: { url: string; caption: string }[];
+  checkIn?: string;
+  checkOut?: string;
+  road?: string;
+  parking?: string;
+  notIncluded?: string[];
 }
 
 interface ApiEnvelope<T> {
@@ -54,6 +74,18 @@ export async function getAllVillas(params?: { page?: number; limit?: number; sea
 export async function getVillaById(id: string): Promise<Villa> {
   const res = await fetch(`${API_URL}/api/v1/villas/${id}`);
   return unwrap<Villa>(res);
+}
+
+/** Nights from `from` up to, not including, `to` that are already booked. */
+export async function getTakenNights(id: string, from: string, to: string): Promise<string[]> {
+  const res = await fetch(`${API_URL}/api/v1/villas/${id}/taken-nights?from=${from}&to=${to}`);
+  return unwrap<string[]>(res);
+}
+
+/** Ids of the villas that are booked for at least one of these nights. */
+export async function getUnavailableVillaIds(from: string, to: string, signal?: AbortSignal): Promise<string[]> {
+  const res = await fetch(`${API_URL}/api/v1/villas/unavailable?from=${from}&to=${to}`, { signal });
+  return unwrap<string[]>(res);
 }
 
 // Villa images are stored as relative paths like "/uploads/xyz.jpg" — these

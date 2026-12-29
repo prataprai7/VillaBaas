@@ -1,0 +1,553 @@
+/* Adding and changing a villa. Cards, inputs and chips come from booking.css, the rest of the host pages from host.css. */
+
+.vk-form-part {
+  scroll-margin-top: 20px;
+}
+
+.vk .vk-form-part > h2:has(+ .vk-bk-text) {
+  margin-bottom: 6px;
+}
+
+.vk-form-part > .vk-bk-text {
+  margin-bottom: 22px;
+}
+
+.vk-form-part > .vk-input-problem {
+  padding-inline: 0;
+}
+
+.vk-form-fields {
+  display: grid;
+  gap: 16px;
+}
+
+.vk .vk-form-part .vk-arrive {
+  margin: 22px 0 0;
+}
+
+.vk .vk-form-part > h2 + .vk-arrive {
+  margin-top: 0;
+}
+
+.vk .vk-form-part .vk-usual .vk-arrive {
+  margin: 0;
+}
+
+.vk .vk-form-part .vk-week > div {
+  max-width: 480px;
+}
+
+.vk-form-part .vk-usual .vk-round,
+.vk-form-counts .vk-round {
+  background: var(--sage-light);
+}
+
+.vk-form-part .vk-usual {
+  margin-top: 0;
+}
+
+/* A native list of choices, so phones show their own */
+
+.vk-select {
+  position: relative;
+  display: block;
+}
+
+.vk .vk-select select {
+  display: block;
+  width: 100%;
+  min-height: 28px;
+  padding: 0 28px 0 0;
+  outline: 0;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.vk-select option {
+  background: var(--card);
+}
+
+.vk-select svg {
+  position: absolute;
+  top: 4px;
+  right: 0;
+  pointer-events: none;
+}
+
+/* Photos: the cover takes the room of four */
+
+.vk-form-photos {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.vk-form-photos li {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border-radius: 18px;
+  background: var(--sage);
+}
+
+.vk-form-photos li:first-child {
+  grid-area: span 2 / span 2;
+  border-radius: 22px;
+}
+
+.vk-form-photos li > button:not(.vk-round) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border-radius: inherit;
+}
+
+.vk-form-photos li > button:not(.vk-round):focus-visible {
+  outline-offset: -4px;
+}
+
+.vk-form-photos .vk-round {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+
+.vk-form-photos .vk-label {
+  left: 14px;
+  bottom: 14px;
+  padding: 6px 14px;
+}
+
+.vk .vk-form-photos .vk-form-add {
+  overflow: visible;
+  background: none;
+}
+
+.vk-form-add input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.vk-form-add input:disabled {
+  cursor: progress;
+}
+
+.vk-form-add > span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 100%;
+  padding: 8px;
+  border: 1.5px dashed var(--line-sage);
+  border-radius: inherit;
+  background: var(--soft);
+  text-align: center;
+  line-height: 1.3;
+}
+
+.vk-form-add small {
+  color: var(--muted);
+}
+
+.vk-form-add input:hover:not(:disabled) + span {
+  border-color: var(--ink);
+  background: var(--sage-light);
+}
+
+.vk-form-add input:focus-visible + span {
+  outline: 3px solid var(--red-text);
+  outline-offset: 3px;
+}
+
+.vk-form-add progress {
+  width: 80%;
+  height: 6px;
+  margin-top: 6px;
+  border: 0;
+  border-radius: 3px;
+  overflow: hidden;
+  appearance: none;
+  background: var(--line);
+}
+
+.vk-form-add progress::-webkit-progress-bar {
+  background: var(--line);
+}
+
+.vk-form-add progress::-webkit-progress-value {
+  background: var(--ink);
+  transition: width 0.4s;
+}
+
+.vk-form-add progress::-moz-progress-bar {
+  background: var(--ink);
+}
+
+.vk-form-locked {
+  padding: 18px 22px;
+  border-radius: 22px;
+  background: var(--soft);
+}
+
+.vk-form-locked dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 24px;
+  margin-bottom: 12px;
+}
+
+.vk-form-locked dt {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.vk-form-locked dd {
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.vk-form-counts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 44px;
+}
+
+.vk-form-counts li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+
+.vk-form-counts li:nth-child(-n + 2) {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.vk-form-counts p {
+  flex: 1;
+}
+
+.vk-form-counts p > *,
+.vk-form-rules span > *,
+.vk-form-refund span > * {
+  display: block;
+}
+
+.vk-form-counts p b,
+.vk-form-rules b,
+.vk-form-refund b {
+  font-size: 18px;
+}
+
+.vk-form-counts p span,
+.vk-form-rules span span,
+.vk-form-refund span span {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.vk-form-counts output {
+  min-width: 32px;
+  font-size: 20px;
+  font-weight: 500;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.vk-form-rules li + li {
+  border-top: 1px solid var(--line);
+}
+
+.vk-form-rules label,
+.vk-form-refund label {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-height: 76px;
+  padding: 12px 0;
+  cursor: pointer;
+}
+
+.vk-form-rules label > span {
+  flex: 1;
+}
+
+.vk .vk-switch {
+  position: relative;
+  flex: none;
+  width: 56px;
+  height: 32px;
+  margin: 0;
+  border-radius: 16px;
+  appearance: none;
+  background: var(--muted);
+  cursor: pointer;
+}
+
+.vk-switch::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--card);
+}
+
+.vk .vk-switch:checked {
+  background: var(--ink-button);
+}
+
+.vk-switch:checked::before {
+  translate: 24px 0;
+  background: #fff;
+}
+
+.vk .vk-form-refund {
+  margin: 30px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.vk-form-refund legend {
+  padding: 0;
+  font-weight: 500;
+}
+
+.vk-form-refund label + label {
+  border-top: 1px solid var(--line);
+}
+
+.vk .vk-form-refund input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--ink);
+}
+
+.vk .vk-form-part fieldset .vk-input-problem {
+  display: block;
+  padding-inline: 0;
+}
+
+/* Beside the form */
+
+.vk-form-todo li + li {
+  border-top: 1px solid var(--line);
+}
+
+.vk .vk-form-todo > h2 {
+  margin-bottom: 8px;
+}
+
+.vk-form-todo a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 44px;
+}
+
+.vk-form-todo a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.vk-form-todo i {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid var(--line-sage);
+  border-radius: 50%;
+}
+
+.vk-form-done i {
+  border-color: var(--green);
+  background: var(--green);
+}
+
+.vk-form-done a {
+  color: var(--muted);
+}
+
+.vk-form-todo small {
+  margin-left: auto;
+  color: var(--muted);
+}
+
+.vk-form-preview > .vk-note {
+  margin-bottom: 10px;
+}
+
+.vk .vk-form-preview .vk-today-photo {
+  margin-bottom: 14px;
+  border-radius: 22px;
+}
+
+.vk-form-preview h3 {
+  overflow-wrap: anywhere;
+}
+
+.vk-form-preview p {
+  color: var(--muted);
+}
+
+.vk-form-preview b {
+  color: var(--ink);
+}
+
+.vk-form-delete {
+  justify-self: center;
+}
+
+.vk .vk-host-side > .vk-cancel {
+  margin-top: 0;
+  background: var(--card);
+}
+
+.vk-form-save > .vk-pill {
+  width: 100%;
+  min-height: 56px;
+  margin-top: 20px;
+  border-radius: 28px;
+}
+
+.vk-form-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  margin-top: 10px;
+}
+
+.vk .vk-form-note h2 {
+  margin-bottom: 8px;
+  font-size: 24px;
+  line-height: 1.3;
+}
+
+.vk-form-note p:not(.vk-note) {
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.vk-form-status {
+  position: fixed;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 150px);
+  min-height: 44px;
+  padding: 8px 20px;
+  border-radius: 22px;
+  background: var(--ink-button);
+  color: #fff;
+  font-size: 15px;
+  pointer-events: none;
+  translate: -50% 0;
+}
+
+.vk-form-status:empty {
+  display: none;
+}
+
+.vk-form-status-failed {
+  background: var(--red);
+}
+
+.vk-form-checks li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0;
+}
+
+.vk-form-checks i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--sage);
+}
+
+.vk-form-back {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  margin-top: 20px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 760px) {
+  /* Beside the assistant's button */
+  .vk-form-status:not(.vk-form-status-failed) {
+    left: 20px;
+    white-space: nowrap;
+    translate: 0 0;
+  }
+
+  .vk-form-photos {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .vk-form-counts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .vk-form-counts li:nth-child(2) {
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+
+  .vk-form-bar {
+    gap: 12px;
+  }
+
+  .vk-form-bar .vk-pill {
+    padding: 0 20px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vk-switch,
+  .vk-switch::before {
+    transition: translate 0.25s var(--ease), background-color 0.2s;
+  }
+
+  .vk-form-photos li {
+    animation: vk-rise-little 0.4s var(--ease) backwards;
+  }
+
+  .vk-form-done i svg {
+    animation: vk-pop 0.4s var(--ease);
+  }
+
+  .vk-form-status {
+    animation: vk-status 0.3s var(--ease);
+  }
+}
+
+@keyframes vk-status {
+  from {
+    opacity: 0;
+  }
+}

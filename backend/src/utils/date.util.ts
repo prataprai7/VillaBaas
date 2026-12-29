@@ -22,3 +22,13 @@ export function listNights(checkIn: Date, checkOut: Date): Date[] {
         (_, index) => new Date(checkIn.getTime() + index * DAY_MS)
     );
 }
+
+/** Reads "2027-01-08" as midnight UTC, the way nights are stored. Null if it isn't a real date. */
+export function parseIsoDay(value: unknown): Date | null {
+    if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+    const date = new Date(`${value}T00:00:00Z`);
+    return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value) ? date : null;
+}
+
+/** The other way round: a stored night as "2027-01-08". */
+export const isoDay = (date: Date): string => date.toISOString().slice(0, 10);

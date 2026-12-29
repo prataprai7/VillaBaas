@@ -1,9 +1,8 @@
 import { Request, Response } from "express";
-import { initiateKhaltiPayment, lookupKhaltiPayment } from "../services/khalti.service";
-import { BookingService } from "../services/booking.service";
+import { PaymentService } from "../services/payment.service";
 import { ApiResponseHelper } from "../utils/apihelper.util";
 
-const bookingService = new BookingService();
+const paymentService = new PaymentService();
 
 export class KhaltiController {
     /**
@@ -11,7 +10,8 @@ export class KhaltiController {
      * body: { bookingId }
      * The booking must already exist (status "unpaid") — created via your
      * normal POST /bookings endpoint before this is ever called.
-     * Uses the booking's real totalPrice from MongoDB, never a client value.
+     * Asks for what is due now (the advance, the rest or the full price), worked
+     * out from the booking in MongoDB, never a client value.
      */
     async initiate(req: Request, res: Response) {
         try {
@@ -19,22 +19,13 @@ export class KhaltiController {
             const { bookingId } = req.body as { bookingId?: string };
             if (!bookingId) return ApiResponseHelper.error(res, "bookingId is required", 400);
 
-            const booking = await bookingService.prepareKhaltiPayment(bookingId, userId);
-
             const user = req.user as any;
-            const result = await initiateKhaltiPayment({
-                amountNPR: booking.totalPrice,
-                purchaseOrderId: booking._id.toString(),
-                purchaseOrderName: `${booking.villaName} booking`,
-                customerInfo: {
-                    name: `${user.firstName} ${user.lastName}`,
-                    email: user.email,
-                    // Khalti sandbox needs a 10-digit number; swap in a real profile field once you collect one.
-                    phone: user.phone || "9800000000",
-                },
+            const result = await paymentService.start(bookingId, userId, {
+                name: `${user.firstName} ${user.lastName}`,
+                email: user.email,
+                // Khalti sandbox needs a 10-digit number; swap in a real profile field once you collect one.
+                phone: user.phone || "9800000000",
             });
-
-            await bookingService.recordKhaltiPayment(booking, result.pidx, result.expires_in);
 
             return ApiResponseHelper.success(res, result, "Khalti payment initiated");
         } catch (error: any) {
@@ -56,27 +47,10 @@ export class KhaltiController {
                 return ApiResponseHelper.error(res, "pidx and bookingId are required", 400);
             }
 
-            await bookingService.assertKhaltiPaymentBelongsTo(bookingId, userId, pidx);
-            const lookup = await lookupKhaltiPayment(pidx);
-
-            if (lookup.status !== "Completed" || lookup.refunded) {
-                return ApiResponseHelper.success(
-                    res,
-                    { status: lookup.refunded ? "Refunded" : lookup.status },
-                    "Payment not completed",
-                    200
-                );
-            }
-
-            const paidAmountNPR = lookup.total_amount / 100;
-            const booking = await bookingService.confirmKhaltiPayment(
-                bookingId,
-                userId,
-                pidx,
-                paidAmountNPR
-            );
-
-            return ApiResponseHelper.success(res, booking, "Payment verified and booking paid");
+            const result = await paymentService.check(bookingId, userId, pidx);
+            return result.paid
+                ? ApiResponseHelper.success(res, result.booking, "Payment verified and booking paid")
+                : ApiResponseHelper.success(res, { status: result.status }, "Payment not completed");
         } catch (error: any) {
             return ApiResponseHelper.error(res, error.message || "Internal Server Error", error.status || 500);
         }

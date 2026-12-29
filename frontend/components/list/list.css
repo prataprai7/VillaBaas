@@ -1,0 +1,345 @@
+/* List your villa. Hero, steps photo and ending come from landing.css, cards and sums from booking.css. */
+
+.vk-list-hero .vk-hero-text p {
+  max-width: 420px;
+}
+
+.vk-list-go {
+  min-height: 60px;
+  padding: 0 32px;
+  border-radius: 30px;
+}
+
+.vk-hero-text .vk-list-go {
+  margin-top: 32px;
+}
+
+.vk .vk-list-login {
+  margin-top: 14px;
+  font-size: 16px;
+}
+
+.vk-list-where {
+  right: max(var(--gutter), calc(50% - 648px));
+  left: auto;
+  bottom: 40px;
+  padding: 14px 22px;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.vk-list-where b {
+  display: block;
+  color: var(--ink);
+}
+
+/* From listing to the first guest */
+
+.vk-list-how {
+  display: grid;
+  grid-template-columns: 636fr 600fr;
+  align-items: center;
+  gap: clamp(32px, 5vw, 80px);
+  max-width: 1440px;
+  margin-inline: auto;
+}
+
+.vk-list-how > * {
+  width: 100%;
+}
+
+.vk-list-ask {
+  position: absolute;
+  inset: auto 24px 24px;
+  max-width: 420px;
+  margin: 0;
+  padding: 24px 28px;
+  border-radius: 26px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.vk-list-ask figcaption {
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.vk-list-ask-head,
+.vk-list-ask-pay {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+
+.vk-list-ask-head {
+  margin-bottom: 10px;
+}
+
+.vk-list-ask-head b {
+  font-size: 20px;
+}
+
+.vk-list-ask-head span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+}
+
+.vk-list-ask-pay {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.vk-list-how ol {
+  margin-top: 36px;
+}
+
+.vk-list-how li {
+  padding: 22px 0;
+  border-top: 1px solid var(--line);
+}
+
+.vk-list-how li span {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.vk-list-how h3 {
+  margin: 2px 0 4px;
+}
+
+.vk-list-how li p {
+  max-width: 460px;
+  color: var(--body);
+}
+
+/* What would you get? */
+
+.vk-list-calc {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(32px, 6vw, 96px);
+  padding-inline: max(var(--gutter), calc(50% - 648px));
+  background: var(--sage);
+}
+
+.vk-list-calc > * {
+  width: 100%;
+}
+
+.vk-list-calc .vk-lead {
+  margin-top: 14px;
+}
+
+.vk-list-slider {
+  margin-top: 40px;
+}
+
+.vk-list-slider p {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.vk-list-slider b {
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.vk .vk-list-slider input {
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  appearance: none;
+  cursor: pointer;
+}
+
+.vk-list-slider input::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--ink) var(--filled), var(--line-sage) var(--filled));
+}
+
+.vk-list-slider input::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--ink) var(--filled), var(--line-sage) var(--filled));
+}
+
+.vk-list-slider input::-webkit-slider-thumb {
+  width: 32px;
+  height: 32px;
+  margin-top: -13px;
+  border: 8px solid var(--ink);
+  border-radius: 50%;
+  appearance: none;
+  background: var(--card);
+}
+
+.vk-list-slider input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  border: 8px solid var(--ink);
+  border-radius: 50%;
+  background: var(--card);
+}
+
+.vk-list-result output {
+  display: block;
+  margin: 4px 0 20px;
+  font-size: clamp(44px, 5.4vw, 76px);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+}
+
+.vk[lang="ne"] .vk-list-result output {
+  letter-spacing: -0.02em;
+}
+
+/* What to have ready, and what owners ask */
+
+.vk-list-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: clamp(56px, 6vw, 96px);
+  padding-inline: max(var(--gutter), calc(50% - 648px));
+}
+
+.vk-list-two > * {
+  width: 100%;
+}
+
+.vk .vk-list-two h2 {
+  margin-bottom: 28px;
+  font-size: clamp(34px, 3.6vw, 52px);
+  line-height: 1.12;
+}
+
+.vk[lang="ne"] .vk-list-two h2 {
+  line-height: 1.3;
+}
+
+.vk-list-two dl > div {
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
+}
+
+.vk-list-two :is(dt, summary) {
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.vk[lang="ne"] .vk-list-two :is(dt, summary) {
+  letter-spacing: 0;
+}
+
+.vk-list-two dd {
+  margin-top: 2px;
+  color: var(--body);
+}
+
+.vk-list-two details {
+  border-top: 1px solid var(--line);
+}
+
+.vk-list-two summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 68px;
+  padding: 16px 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.vk-list-two summary::-webkit-details-marker {
+  display: none;
+}
+
+.vk-list-two [open] summary svg {
+  rotate: 180deg;
+}
+
+.vk-list-two details p {
+  max-width: 540px;
+  padding-bottom: 24px;
+  color: var(--body);
+}
+
+.vk .vk-list-end h2 {
+  font-size: clamp(44px, 7.6vw, 112px);
+  line-height: 0.98;
+}
+
+.vk[lang="ne"] .vk-list-end h2 {
+  font-size: clamp(38px, 6vw, 88px);
+  line-height: 1.2;
+}
+
+@media (max-width: 960px) {
+  .vk-list-how,
+  .vk-list-calc,
+  .vk-list-two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .vk-list-how > .vk-places-photo {
+    order: 1;
+    height: clamp(480px, 90vw, 640px);
+  }
+}
+
+@media (max-width: 760px) {
+  .vk-list-where {
+    right: auto;
+    left: 20px;
+    bottom: 20px;
+  }
+
+  .vk-list-ask {
+    inset: auto 12px 12px;
+    padding: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vk .vk-hero-text .vk-list-go {
+    animation: vk-rise 0.9s 0.6s var(--ease) backwards;
+  }
+
+  .vk-list-where {
+    animation: vk-rise 0.9s 0.75s var(--ease) backwards;
+  }
+
+  .vk-list-two summary svg {
+    transition: rotate 0.3s var(--ease);
+  }
+
+  .vk-list-two [open] p {
+    animation: vk-rise-little 0.35s var(--ease);
+  }
+
+  .vk-places-photo[data-motion="wait"] .vk-list-ask {
+    opacity: 0;
+    translate: 0 40px;
+  }
+
+  .vk-places-photo[data-motion="in"] .vk-list-ask {
+    transition: opacity 0.6s 0.7s, translate 0.8s 0.7s var(--ease);
+  }
+}
