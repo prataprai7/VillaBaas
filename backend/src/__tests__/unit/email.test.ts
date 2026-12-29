@@ -41,3 +41,9 @@ it("throws when Resend refuses", async () => {
   send.mockResolvedValueOnce({ data: null, error: { message: "no" } });
   await expect(mail.sendPaidInFullEmail("guest@example.com", "Test", booking)).rejects.toThrow("no");
 });
+
+it("links to the page for a new password on the website", async () => {
+  await mail.sendPasswordResetEmail("guest@example.com", "<b>Test</b>", "/reset-password/abc123");
+  expect(html()).toContain('href="http://localhost:3000/reset-password/abc123"');
+  expect(html()).not.toContain("<b>Test</b>");
+});

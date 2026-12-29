@@ -4,10 +4,9 @@ import { amountPaid } from "../utils/booking-view.util";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
-// Resend's test sender only works if you haven't verified your own domain yet.
-// Once you verify a domain in the Resend dashboard, change this to
-// something like "VillaKhoj <noreply@yourdomain.com>".
-const FROM_ADDRESS = "VillaKhoj <onboarding@resend.dev>";
+// Resend's test sender only delivers to the owner of the Resend account. Guests
+// get no email until EMAIL_FROM names an address on a domain verified there.
+const FROM_ADDRESS = process.env.EMAIL_FROM || "VillaKhoj <onboarding@resend.dev>";
 const SITE = process.env.FRONTEND_URL || "http://localhost:3000";
 
 const npr = (amount: number) => `NPR ${amount.toLocaleString("en-US")}`;
@@ -159,6 +158,17 @@ export async function sendBookingCancellationEmail(to: string, name: string, boo
             : `Hello ${name}. ${paid ? "This stay could no longer be refunded." : "You haven't been charged."}`,
         rows: [...stayRows(booking), ...(paid ? [["Paid", npr(paid)], ["You get back", npr(refund)]] as Letter["rows"] : [])],
         note: "Didn't you cancel this booking? Please contact us right away.",
+    });
+}
+
+/** `path` holds the secret of the link, so it must never be logged. */
+export async function sendPasswordResetEmail(to: string, name: string, path: string): Promise<void> {
+    await send(to, "Choose a new VillaKhoj password", {
+        title: "Choose a new password",
+        text: `Hello ${name}. Use this button within 15 minutes. After that the link stops working and you can ask for a new one.`,
+        rows: [],
+        button: { label: "Choose a new password", path },
+        note: "Didn't ask for this? Then you can ignore this email. Your password stays the same.",
     });
 }
 
