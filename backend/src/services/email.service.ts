@@ -305,6 +305,6 @@ export async function sendListingChangesEmail(to: string, name: string, villa: s
         title: "Please change something first",
         text: `Hello ${name}. We looked at ${villa}. Change what is below, then send it again.`,
         rows: [["From our team", note]],
-        button: { label: "Open your villa", path: `/host/listings/${id}` },
+        button: { label: "Open your villa", path: `/host/listing?id=${id}` },
     });
 }
