@@ -1,5 +1,5 @@
 import { expect, Page, test } from "@playwright/test";
-import { addDays, todayInNepal } from "../lib/dates";
+import { addDays, todayInNepal, weekday } from "../lib/dates";
 import { PASSWORD, signUp, uniqueEmail } from "./helpers";
 
 /**
@@ -20,7 +20,7 @@ async function logIn(page: Page, email: string, password: string, next: string) 
 
 const showNight = async (page: Page, night: string) => {
   const day = page.locator(`button[data-night="${night}"]`);
-  for (let i = 0; i < 3 && !(await day.isVisible()); i++) await page.getByRole("button", { name: "Later months" }).click();
+  for (let i = 0; i < 11 && !(await day.isVisible()); i++) await page.getByRole("button", { name: "Later months" }).click();
   return day;
 };
 
@@ -37,8 +37,13 @@ test("from invitation to answered requests", async ({ browser, page: team, reque
   test.setTimeout(90_000);
   const villa = (await (await request.get(`${API}/api/v1/villas/slug/${VILLA}`)).json()).data;
   const hostEmail = uniqueEmail();
-  // Far enough away for a refund, and new nights every time the test runs.
-  const start = addDays(todayInNepal(), 32 + Math.floor(Math.random() * 20));
+  // The first free week that is far enough away for a refund. The villa has no
+  // price for Fridays and Saturdays, so it starts on a Sunday.
+  const today = todayInNepal();
+  const from = addDays(today, 35 - weekday(today));
+  const taken: string[] = (await (await request.get(`${API}/api/v1/villas/${villa._id}/taken-nights?from=${from}&to=${addDays(from, 300)}`)).json()).data;
+  let start = from;
+  while (taken.some((day) => day >= start && day < addDays(start, 7))) start = addDays(start, 7);
   const night = (n: number) => addDays(start, n);
 
   await logIn(team, TEAM.email!, TEAM.password!, `/admin/villas/${villa._id}/edit`);
