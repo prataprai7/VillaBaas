@@ -55,9 +55,13 @@ Hosts see their requests, calendar and prices under /host. The team decides who 
 
 VillaKhoj keeps 10% of each booking, set in backend/src/utils/fee.util.ts. Money is not yet sent to hosts by the website. Nights that a host blocks are stored with the booked nights, so nobody can book them. The seed never changes the prices of a villa that has a host.
 
+Anybody with an account can add a villa at /list-your-villa. It is saved while they type and goes to the team, who find it under New villas in the admin panel (/admin/listings) and either put it on the site or ask for changes. BOOKINGS_EMAIL gets an email for each one. Hosts change the page of a villa that is on the site under /host/villa, right away, except its name and place. /host/earnings shows what each paid booking brings, minus the fee.
+
+Photos that hosts add are made smaller in the browser and kept in MongoDB, because the server's own disk is emptied at each deploy. A villa with 20 photos usually takes about 6 MB, and 30 MB at most. Photos added in the admin panel still go to backend/uploads.
+
 Accounts
 Log in, sign up and the password pages are in frontend/components/auth, their texts in frontend/lib/i18n/messages-auth.ts. Set EMAIL_FROM in backend/.env to a sender on a domain verified in Resend, or guests get no email. Set NEXT_PUBLIC_CONTACT_EMAIL for the website to show an address on the terms and privacy pages. Both texts are a draft that a lawyer has to check.
 
 Tests
 Backend: npm test in backend/
-Website: npx playwright test in frontend/, after "npm run seed:test" in backend/. The test of the host pages needs a team account in that database, in TEAM_EMAIL and TEAM_PASSWORD, and is skipped without one. The unit tests alone: npx playwright test tests/unit --project chromium
+Website: npx playwright test in frontend/, after "npm run seed:test" in backend/. The tests of the host pages and of new villas need a team account in that database, in TEAM_EMAIL and TEAM_PASSWORD, and are skipped without one. The unit tests alone: npx playwright test tests/unit --project chromium
