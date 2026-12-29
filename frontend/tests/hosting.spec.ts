@@ -1,22 +1,14 @@
 import { expect, Page, test } from "@playwright/test";
 import { addDays, todayInNepal, weekday } from "../lib/dates";
-import { PASSWORD, signUp, uniqueEmail } from "./helpers";
+import { logIn, PASSWORD, signUp, TEAM, uniqueEmail } from "./helpers";
 
 /**
  * The team invites a host, the host sets a price and blocks a night, a guest
  * asks for a stay and the host answers. Needs a team account in the test
  * database: TEAM_EMAIL and TEAM_PASSWORD.
  */
-const TEAM = { email: process.env.TEAM_EMAIL, password: process.env.TEAM_PASSWORD };
 const VILLA = "lavanya-villa";
 const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8089";
-
-async function logIn(page: Page, email: string, password: string, next: string) {
-  await page.goto(`/login?next=${encodeURIComponent(next)}`);
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password", { exact: true }).fill(password);
-  await page.getByRole("button", { name: "Log in" }).click();
-}
 
 const showNight = async (page: Page, night: string) => {
   const day = page.locator(`button[data-night="${night}"]`);
@@ -29,7 +21,7 @@ test("the host pages ask a visitor to log in, and explain when there is no villa
   await expect(page).toHaveURL(/\/login\?next=%2Fhost%2Fcalendar/);
   await page.getByRole("link", { name: "Create an account" }).first().click();
   await signUp(page);
-  await expect(page.getByRole("heading", { name: "No villa here yet" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Add your villa first" })).toBeVisible();
 });
 
 test("from invitation to answered requests", async ({ browser, page: team, request }) => {
