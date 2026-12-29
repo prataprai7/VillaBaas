@@ -1,0 +1,1050 @@
+/* The pages for hosts. Cards, sums, inputs and chips come from booking.css. */
+
+.vk {
+  --soon: #f6e3c5;
+}
+
+.vk[data-theme="dark"] {
+  --soon: #58431f;
+}
+
+.vk .vk-only-read {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Tabs, on the same ground as the title */
+
+.vk-host {
+  position: relative;
+  z-index: 0;
+}
+
+.vk-host .vk-bk-head::before {
+  top: -230px;
+}
+
+.vk-host-tabs {
+  display: flex;
+  gap: 38px;
+  max-width: calc(1440px - 2 * var(--gutter));
+  margin: 0 auto 28px;
+  border-bottom: 1px solid var(--line-sage);
+}
+
+@media (max-width: 1440px) {
+  .vk-host-tabs {
+    margin-inline: var(--gutter);
+  }
+}
+
+.vk-host-tabs > * {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 60px;
+  color: var(--body);
+  white-space: nowrap;
+}
+
+.vk-host-tabs > button {
+  margin-left: auto;
+}
+
+.vk-host-tabs > :hover {
+  color: var(--ink);
+}
+
+.vk-host-tabs [aria-current] {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.vk-host-tabs [aria-current]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -2px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--ink);
+}
+
+.vk-host-tabs i {
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 12px;
+  background: var(--ink-button);
+  color: #fff;
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 500;
+}
+
+/* Shared parts */
+
+.vk-host-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+}
+
+.vk .vk-host .vk-host-row h2 {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.3;
+  letter-spacing: -0.035em;
+}
+
+.vk[lang="ne"] .vk-host .vk-host-row h2 {
+  letter-spacing: 0;
+}
+
+.vk-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+.vk-link:hover {
+  text-decoration-thickness: 2px;
+}
+
+.vk-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 5px 14px;
+  border-radius: 17px;
+  background: var(--soft);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.vk-left-soon {
+  background: var(--soon);
+}
+
+.vk-stage-booked,
+.vk-stage-completed {
+  background: var(--green);
+}
+
+.vk-stage-confirmed {
+  background: var(--sage);
+}
+
+/* Stays over the days they take */
+
+.vk-bars {
+  --bar: 36px;
+  position: relative;
+  height: calc(var(--lines, 1) * (var(--bar) + 4px) + 4px);
+}
+
+.vk-bar {
+  position: absolute;
+  top: calc(4px + var(--line-no) * (var(--bar) + 4px));
+  height: var(--bar);
+  padding-inline: 1px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.vk-bar > span {
+  display: block;
+  overflow: hidden;
+  height: 100%;
+  padding: 0 12px;
+  border-radius: 10px;
+  line-height: var(--bar);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+a.vk-bar:hover > span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.vk-bar-booked > span,
+i.vk-bar-booked {
+  background: var(--ink-button);
+  color: #fff;
+}
+
+/* Dark on dark would be hard to tell from the green */
+.vk[data-theme="dark"] :is(.vk-bar-booked > span, i.vk-bar-booked) {
+  background: var(--ink);
+  color: #14211a;
+}
+
+.vk-bar-held > span,
+i.vk-bar-held {
+  background: var(--sage);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.vk-bar-asked > span,
+i.vk-bar-asked {
+  background: var(--green);
+}
+
+.vk-bar-blocked > span,
+i.vk-bar-blocked {
+  background: repeating-linear-gradient(-45deg, var(--line) 0 5px, var(--soft) 5px 10px);
+}
+
+.vk-bar-blocked > span {
+  color: transparent; /* the pattern and the legend say it */
+}
+
+.vk-strip {
+  overflow-x: auto;
+  margin-top: 22px;
+  border-radius: 12px;
+}
+
+.vk-strip > div {
+  min-width: 640px;
+}
+
+.vk-strip ol {
+  display: grid;
+  grid-template-columns: repeat(14, 1fr);
+  margin-bottom: 10px;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+}
+
+.vk-strip b {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: 0 auto;
+  border-radius: 50%;
+  color: var(--ink);
+  font-size: 18px;
+}
+
+.vk-strip-today b {
+  background: var(--ink-button);
+  color: #fff;
+}
+
+.vk-strip .vk-bars {
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--soft);
+}
+
+/* Today */
+
+.vk-today-wide {
+  grid-column: 1 / -1;
+}
+
+.vk-today > .vk-bk-card {
+  min-width: 0;
+}
+
+.vk-today > .vk-bk-card:nth-child(-n + 2) {
+  align-self: stretch;
+}
+
+.vk-asks li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px 20px;
+  padding: 22px 0;
+}
+
+.vk-asks li + li,
+.vk-guest + .vk-guest {
+  border-top: 1px solid var(--line);
+}
+
+.vk-asks li:first-child,
+.vk-guest:first-child {
+  padding-top: 0;
+}
+
+.vk-asks li:last-child,
+.vk-guest:last-child {
+  padding-bottom: 0;
+}
+
+.vk .vk-host :is(.vk-asks, .vk-guest, .vk-today-strip) h3 {
+  font-size: 20px;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+
+.vk[lang="ne"] .vk-host :is(.vk-asks, .vk-guest, .vk-today-strip) h3 {
+  letter-spacing: 0;
+}
+
+.vk-asks p,
+.vk-guest p {
+  color: var(--muted);
+}
+
+.vk-asks-money b,
+.vk-guest-paid b {
+  display: block;
+  color: var(--ink);
+  font-size: 20px;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+
+.vk .vk-asks-said {
+  grid-column: 1 / -1;
+  color: var(--body);
+}
+
+.vk-asks-said,
+.vk-guest-said,
+.vk-request blockquote {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.vk .vk-today-money {
+  margin-top: 0;
+}
+
+.vk-today-strip + .vk-today-strip {
+  margin-top: 28px;
+}
+
+.vk-guest {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) auto;
+  gap: 20px 28px;
+  padding: 24px 0;
+}
+
+.vk-guest-day {
+  align-self: start;
+  padding: 12px 4px;
+  border-radius: 18px;
+  background: var(--sage);
+  text-align: center;
+}
+
+.vk .vk-guest-day {
+  color: var(--ink);
+}
+
+.vk-guest-day b {
+  display: block;
+  font-size: 28px;
+  line-height: 1.15;
+}
+
+.vk-guest h3 a:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+.vk-guest-here {
+  margin-right: 10px;
+  padding: 2px 10px;
+  border-radius: 12px;
+  background: var(--green);
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.vk-guest-call {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.vk .vk-guest-said {
+  color: var(--body);
+}
+
+.vk-guest-paid {
+  text-align: right;
+}
+
+.vk-today-villas {
+  display: grid;
+  gap: 36px;
+}
+
+.vk-today-photo {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  margin-bottom: 18px;
+  border-radius: 28px;
+  background: var(--sage);
+}
+
+.vk .vk-today-villas h2 {
+  margin-bottom: 4px;
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.vk-today-villas p {
+  color: var(--muted);
+}
+
+.vk-today-villas .vk-pill {
+  min-height: 46px;
+  margin-top: 16px;
+}
+
+/* Requests: a list and one of them */
+
+.vk-requests-page,
+.vk-host-calendar {
+  position: relative;
+  max-width: 1440px;
+  margin-inline: auto;
+}
+
+.vk-requests-page {
+  padding: 0 var(--gutter) 120px;
+}
+
+.vk-requests {
+  display: grid;
+  grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
+  border-radius: 28px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.vk-requests-list {
+  padding: 24px 12px;
+  border-right: 1px solid var(--line);
+}
+
+.vk-requests-list section + section {
+  margin-top: 22px;
+}
+
+.vk .vk-requests-list h2 {
+  padding: 0 16px 8px;
+  color: var(--body);
+  font-size: 15px;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
+.vk-requests-list a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 12px;
+  padding: 14px 16px;
+  border-radius: 20px;
+}
+
+.vk-requests-list a:hover {
+  background: var(--soft);
+}
+
+.vk-requests-list a[aria-current] {
+  background: var(--sage-light);
+}
+
+.vk-requests-list a > b {
+  font-size: 18px;
+}
+
+.vk-requests-list a > span:not(.vk-left) {
+  grid-column: 1 / -1;
+  color: var(--muted);
+}
+
+.vk-requests-list .vk-left {
+  min-height: 0;
+  padding: 2px 10px;
+  font-size: 14px;
+}
+
+.vk-requests-list .vk-left svg {
+  display: none;
+}
+
+.vk-request {
+  min-width: 0;
+  padding: clamp(24px, 3vw, 40px) clamp(24px, 3.2vw, 44px);
+}
+
+.vk-request-back {
+  display: none;
+}
+
+.vk .vk-request h2 {
+  margin: 14px 0 8px;
+  font-size: clamp(32px, 3.1vw, 44px);
+  line-height: 1.12;
+}
+
+.vk[lang="ne"] .vk-request h2 {
+  line-height: 1.3;
+}
+
+.vk-request blockquote {
+  margin: 26px 0 0;
+  font-size: 18px;
+}
+
+.vk-request-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px 44px;
+  margin: 28px 0;
+}
+
+.vk-request-facts ul {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding-top: 16px;
+  border-top: 1px solid var(--ink);
+}
+
+.vk-request-facts li > :is(b, span) {
+  display: block;
+}
+
+.vk-request-facts li > span {
+  color: var(--muted);
+}
+
+.vk-answer {
+  margin-top: 28px;
+}
+
+form.vk-answer {
+  display: grid;
+  gap: 16px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+form.vk-answer .vk-arrive {
+  margin: 0;
+}
+
+.vk-answer-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.vk-answer-buttons .vk-pill {
+  min-height: 56px;
+  padding: 0 30px;
+  border-radius: 28px;
+}
+
+.vk-answer-yes {
+  min-width: 220px;
+}
+
+/* Calendar and prices */
+
+.vk-which {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 var(--gutter) 20px;
+}
+
+.vk-which a {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 20px;
+  border-radius: 23px;
+  background: var(--card);
+  font-weight: 500;
+}
+
+.vk-which a:hover {
+  background: var(--sage-light);
+}
+
+.vk-which a[aria-current] {
+  background: var(--ink-button);
+  color: #fff;
+}
+
+.vk-cal {
+  padding: 28px 24px;
+}
+
+.vk-cal .vk-host-row {
+  padding: 0 12px;
+}
+
+.vk-cal-turn {
+  display: flex;
+  gap: 8px;
+}
+
+.vk-cal-turn .vk-round {
+  background: var(--soft);
+}
+
+.vk-cal-names,
+.vk-cal-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.vk-cal-names {
+  margin-top: 16px;
+  padding-bottom: 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.vk-cal-names span {
+  padding-left: 12px;
+}
+
+.vk-cal-week {
+  position: relative;
+  border-top: 1px solid var(--line);
+}
+
+.vk-cal-week:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.vk-cal-day {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: calc(68px + var(--lines) * 40px);
+  padding: 9px 12px;
+}
+
+.vk-cal-day b {
+  font-size: 18px;
+  line-height: 1.45;
+}
+
+.vk-cal-day small {
+  color: var(--body);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.vk-cal-out b,
+.vk-cal-day:disabled b {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.vk-cal-out b {
+  opacity: 0.65;
+}
+
+button.vk-cal-day:hover:not(:disabled) {
+  background: var(--soft);
+}
+
+.vk-cal-day.vk-cal-blocked {
+  background: repeating-linear-gradient(-45deg, var(--soft) 0 6px, transparent 6px 12px);
+}
+
+.vk-cal-own small {
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--green);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
+}
+
+.vk-cal-today b {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+.vk button.vk-cal-day[aria-pressed="true"] {
+  background: var(--sage);
+}
+
+.vk-cal-day:focus-visible {
+  z-index: 1;
+  outline-offset: -3px;
+}
+
+/* Over the days, but only the bars themselves can be pressed */
+.vk-cal-week .vk-bars {
+  position: absolute;
+  inset: auto 0 6px;
+  pointer-events: none;
+}
+
+.vk-cal-week .vk-bar {
+  pointer-events: auto;
+}
+
+.vk .vk-cal-short {
+  display: none;
+}
+
+.vk-cal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 26px;
+  padding: 18px 12px 0;
+  color: var(--body);
+  font-size: 15px;
+}
+
+.vk-cal-legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vk-cal-legend i {
+  width: 22px;
+  height: 14px;
+  border-radius: 5px;
+}
+
+.vk-host-side {
+  display: grid;
+  gap: 24px;
+}
+
+.vk .vk-host-side .vk-bk-card > h2,
+.vk .vk-nights form > h2 {
+  margin-bottom: 6px;
+  font-size: 26px;
+  line-height: 1.25;
+}
+
+.vk-nights .vk-arrive {
+  margin: 18px 0;
+}
+
+.vk-nights .vk-arrive .vk-note {
+  margin-top: 12px;
+}
+
+.vk-nights-get {
+  margin-top: 16px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-weight: 500;
+}
+
+.vk-usual {
+  display: grid;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.vk-usual .vk-arrive {
+  margin: 0;
+}
+
+.vk-usual .vk-note {
+  margin-top: 10px;
+}
+
+.vk .vk-week > div {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.vk .vk-week label > span {
+  justify-content: center;
+  padding: 0;
+  font-size: 15px;
+}
+
+.vk-arrive input:disabled {
+  cursor: default;
+}
+
+.vk-usual .vk-round {
+  background: var(--sage-light);
+}
+
+.vk-usual .vk-stepper {
+  margin-top: 8px;
+}
+
+.vk-usual > .vk-pill {
+  min-height: 56px;
+  border-radius: 28px;
+}
+
+.vk-saved {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+
+.vk-saved:not(:empty) {
+  margin-top: 12px;
+}
+
+.vk-nights-bar {
+  display: none;
+}
+
+@media (max-width: 1080px) {
+  .vk-requests {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .vk-requests-list {
+    border-right: 0;
+  }
+
+  .vk-requests-open .vk-requests-list,
+  .vk-requests:not(.vk-requests-open) .vk-request {
+    display: none;
+  }
+
+  /* Nothing is open beside the list */
+  .vk-requests-list a[aria-current]:not(:hover) {
+    background: none;
+  }
+
+  .vk-request-back {
+    display: flex;
+  }
+
+  .vk-nights {
+    scroll-margin-top: 20px;
+  }
+
+  .vk-nights-bar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 70;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px var(--gutter) calc(12px + env(safe-area-inset-bottom));
+    background: var(--card);
+    box-shadow: 0 -8px 30px rgba(20, 33, 26, 0.12);
+  }
+
+  .vk-nights-bar :is(b, span) {
+    display: block;
+  }
+
+  .vk-nights-bar span {
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .vk:has(.vk-nights-bar) {
+    --assistant-bottom: 100px;
+    padding-bottom: 80px;
+  }
+}
+
+@media (max-width: 760px) {
+  .vk-host .vk-bk-head::before {
+    top: -190px;
+  }
+
+  .vk-host-tabs {
+    gap: 4px;
+    margin-bottom: 18px;
+  }
+
+  .vk-host-tabs > * {
+    flex: 1 1 auto;
+    justify-content: center;
+    gap: 7px;
+    min-height: 52px;
+    font-size: 15px;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.2;
+  }
+
+  /* It is in the menu above too */
+  .vk-host-tabs > button,
+  .vk-host-tabs a > svg {
+    display: none;
+  }
+
+  .vk-asks li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .vk-asks li > .vk-left {
+    justify-self: start;
+  }
+
+  .vk-asks li > .vk-pill {
+    grid-column: 1 / -1;
+    grid-row: 4;
+    min-height: 52px;
+  }
+
+  .vk .vk-asks li > .vk-asks-said {
+    grid-row: 3;
+  }
+
+  .vk-asks li > div {
+    grid-column: 1 / -1;
+  }
+
+  .vk-asks-money {
+    grid-row: 2;
+  }
+
+  .vk-guest {
+    grid-template-columns: 60px minmax(0, 1fr);
+    gap: 14px 18px;
+  }
+
+  .vk-guest-paid {
+    grid-column: 2;
+    text-align: left;
+  }
+
+  .vk-request-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .vk-answer-buttons .vk-pill {
+    flex: 1 1 auto;
+  }
+
+  .vk-host-row {
+    flex-wrap: wrap;
+  }
+
+  .vk-cal {
+    padding: 22px 10px;
+  }
+
+  .vk-cal .vk-host-row {
+    flex-wrap: nowrap;
+  }
+
+  .vk-cal-names span {
+    padding-left: 0;
+    text-align: center;
+    font-size: 13px;
+  }
+
+  .vk-cal-day {
+    align-items: center;
+    min-height: calc(58px + var(--lines) * 30px);
+    padding: 6px 1px;
+  }
+
+  .vk-cal-day small {
+    overflow: hidden;
+    max-width: 100%;
+    font-size: 12px;
+  }
+
+  .vk-cal-week .vk-bars {
+    --bar: 26px;
+  }
+
+  .vk-cal-week .vk-bar {
+    font-size: 12px;
+  }
+
+  .vk-cal-week .vk-bar > span {
+    padding: 0 7px;
+    border-radius: 8px;
+  }
+
+  .vk .vk-cal-long {
+    display: none;
+  }
+
+  .vk .vk-cal-short {
+    display: inline;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vk-today > *,
+  .vk-requests,
+  .vk-which,
+  .vk-host-calendar .vk-bk > .vk-cal,
+  .vk-host-side > * {
+    animation: vk-rise 0.8s var(--ease) backwards;
+  }
+
+  .vk-today > :nth-child(1) { animation-delay: 0.1s; }
+  .vk-today > :nth-child(2) { animation-delay: 0.17s; }
+  .vk-today > :nth-child(3) { animation-delay: 0.24s; }
+  .vk-today > :nth-child(n + 4) { animation-delay: 0.31s; }
+  .vk-host-side > * { animation-delay: 0.15s; }
+
+  .vk-strip .vk-bar > span {
+    animation: vk-grow 0.7s 0.45s var(--ease) backwards;
+    transform-origin: left;
+  }
+
+  .vk-cal-weeks {
+    animation: vk-rise-little 0.4s var(--ease);
+  }
+
+  .vk-nights form,
+  form.vk-answer,
+  .vk-nights-bar {
+    animation: vk-rise-little 0.3s var(--ease);
+  }
+
+  .vk-cal-day,
+  .vk-requests-list a {
+    transition: background-color 0.18s;
+  }
+}
+
+@keyframes vk-grow {
+  from {
+    clip-path: inset(0 100% 0 0 round 10px);
+  }
+
+  to {
+    clip-path: inset(0 0 0 0 round 10px);
+  }
+}
