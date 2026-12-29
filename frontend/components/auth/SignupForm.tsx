@@ -11,7 +11,7 @@ import { useEnter } from "./use-enter";
 
 export default function SignupForm({ next }: { next: string | null }) {
   const { t } = useI18n();
-  const { form, field, failure, busy } = useAuthForm(RegisterSchema, (values) => registerAction(values, next), useEnter());
+  const { form, field, failure, busy, isDone } = useAuthForm(RegisterSchema, (values) => registerAction(values, next), useEnter());
 
   // A new tab, so that what is typed stays.
   const legal = (href: string, label: string) => (
@@ -27,7 +27,7 @@ export default function SignupForm({ next }: { next: string | null }) {
       <AuthField {...field("email")} type="email" label={t("auth.email")} placeholder={t("auth.emailHint")} autoComplete="email" />
       <NewPasswordField {...field("password")} label={t("auth.password")} />
       {failure && <p className="vk-auth-failure" role="alert">{t(failure)}</p>}
-      <AuthSubmit busy={busy} label={t("signup.go")} busyLabel={t("signup.going")} />
+      <AuthSubmit busy={busy} done={isDone} label={t("signup.go")} busyLabel={t("signup.going")} />
       <p className="vk-auth-agree">
         {t("signup.agree")} {legal("/terms", t("signup.terms"))} {t("signup.and")} {legal("/privacy", t("signup.privacy"))}
       </p>

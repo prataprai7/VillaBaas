@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useRef, useState } from "react";
 import GuestStepper from "@/components/site/GuestStepper";
-import Icon from "@/components/site/Icon";
 import Photo from "@/components/site/Photo";
+import TickButton from "@/components/site/TickButton";
 import type { BookableVilla } from "@/components/villa/BookingProvider";
 import { ApiError, Arrival, ARRIVALS, sendStayRequest } from "@/lib/api/bookings-api";
 import { countNights } from "@/lib/dates";
@@ -39,6 +39,7 @@ export default function ReviewForm({ villa, stay, initialGuests, guestName, toda
   // Fields the guest has filled in and left; only those can show a problem.
   const [left, setLeft] = useState({ name: false, phone: false });
   const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
   const nameRef = useRef<HTMLInputElement>(null);
   const phoneRef = useRef<HTMLInputElement>(null);
@@ -73,6 +74,7 @@ export default function ReviewForm({ villa, stay, initialGuests, guestName, toda
         arrival,
         message: message.trim() || undefined,
       });
+      setSent(true);
       router.push(`/trips/${booking._id}`);
     } catch (problem) {
       setError(problem instanceof ApiError && problem.status < 500 ? i18n.server(problem.message) : t("bk.failed"));
@@ -257,10 +259,7 @@ export default function ReviewForm({ villa, stay, initialGuests, guestName, toda
           )}
           {price.known && (
             <>
-              <button type="submit" className="vk-pill vk-pill-red vk-bk-go" disabled={busy} aria-busy={busy}>
-                {t(busy ? "review.sending" : "review.send")}
-                {!busy && <Icon name="arrow" size={18} strokeWidth={1.8} />}
-              </button>
+              <TickButton type="submit" className="vk-pill-red vk-bk-go" busy={busy} done={sent} stay arrow label={t("review.send")} busyLabel={t("review.sending")} />
               <p className="vk-bk-under">{t("review.nothingToday")}</p>
               {villa.rules.length > 0 && <p className="vk-bk-small">{t("review.agree")}</p>}
             </>

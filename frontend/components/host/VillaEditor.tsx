@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { FormEvent, useEffect, useRef, useState, useTransition } from "react";
 import Icon from "@/components/site/Icon";
+import TickButton from "@/components/site/TickButton";
 import { addPhoto, saveVilla } from "@/lib/actions/listing-action";
 import type { HostAnswer } from "@/lib/api/host-server";
 import { useI18n } from "@/lib/i18n/PreferencesProvider";
@@ -31,6 +32,7 @@ export default function VillaEditor({ villa, labels }: Props) {
   const [saved, setSaved] = useState(() => JSON.stringify(villaBody(draft)));
   const [showAll, setShowAll] = useState(false);
   const [isDone, setIsDone] = useState(false);
+  const [isTicking, setIsTicking] = useState(false);
   const [error, setError] = useState("");
   const [busy, startWork] = useTransition();
   const latest = useRef(draft);
@@ -69,14 +71,13 @@ export default function VillaEditor({ villa, labels }: Props) {
       if (answer.ok) {
         setSaved(text);
         setIsDone(true);
+        setIsTicking(true);
       } else setError(answer.message ? server(answer.message) : t("bk.failed"));
     });
   };
 
   const button = (
-    <button type="submit" className="vk-pill vk-pill-red" disabled={busy || !isChanged} aria-busy={busy}>
-      {t(busy ? "host.saving" : "edit.save")}
-    </button>
+    <TickButton type="submit" className="vk-pill-red" disabled={!isChanged} busy={busy} done={isTicking} onTicked={() => setIsTicking(false)} label={t("edit.save")} busyLabel={t("host.saving")} />
   );
   return (
     <form className="vk-bk" onSubmit={save} noValidate>
@@ -105,9 +106,9 @@ export default function VillaEditor({ villa, labels }: Props) {
         </div>
       </aside>
 
-      {isChanged && (
+      {(isChanged || isTicking) && (
         <div className="vk-nights-bar vk-form-bar">
-          <span>{t("edit.unsaved")}</span>
+          <span>{isChanged && t("edit.unsaved")}</span>
           {button}
         </div>
       )}

@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useRef, useState, useTransition } from "react";
-import Icon from "@/components/site/Icon";
+import TickButton from "@/components/site/TickButton";
 import { acceptStay, declineStay } from "@/lib/actions/host-action";
 import type { HostAnswer } from "@/lib/api/host-server";
 import { DECLINE_REASONS, DeclineReason } from "@/lib/api/bookings-api";
@@ -30,6 +30,7 @@ export default function AnswerStay(props: Props) {
   const [step, setStep] = useState<Step>("choose");
   const [error, setError] = useState("");
   const [problems, setProblems] = useState<{ advance?: string; refundDays?: string }>({});
+  const [done, setDone] = useState(false);
   const [busy, startWork] = useTransition();
 
   // The buttons go away with the answer, so the keyboard moves to what the page says now.
@@ -44,8 +45,10 @@ export default function AnswerStay(props: Props) {
       setError("");
       const answer = await work().catch((): HostAnswer => ({ ok: false }));
       // The list opens on the next request, so stay with this one to show how it stands.
-      if (answer.ok) router.replace(`/host/requests/${id}`, { scroll: false });
-      else setError(answer.message ? server(answer.message) : t("bk.failed"));
+      if (answer.ok) {
+        setDone(true);
+        router.replace(`/host/requests/${id}`, { scroll: false });
+      } else setError(answer.message ? server(answer.message) : t("bk.failed"));
     });
 
   const accept = () => (needsAdvance || needsRefundDays ? setStep("terms") : send(() => acceptStay(id, {})));
@@ -74,7 +77,8 @@ export default function AnswerStay(props: Props) {
   const problem = error && <p className="vk-error" role="alert">{error}</p>;
 
   // The host or the team answered, or the time ran out while the page was open.
-  if (!waiting) return problem || null;
+  if (!waiting && !done) return problem || null;
+  const tick = { busy, done, onTicked: () => setDone(false) };
 
   if (step === "terms") {
     return (
@@ -84,7 +88,7 @@ export default function AnswerStay(props: Props) {
         {needsRefundDays && <HostField id="answer-refundDays" name="refundDays" label={t("req.refundDays")} problem={problems.refundDays} />}
         {problem}
         <div className="vk-answer-buttons">
-          <button type="submit" className="vk-pill vk-pill-red" disabled={busy}>{t(busy ? "req.accepting" : "req.accept")}</button>
+          <TickButton type="submit" className="vk-pill-red" {...tick} label={t("req.accept")} busyLabel={t("req.accepting")} />
           <button type="button" className="vk-pill vk-pill-line" disabled={busy} onClick={() => setStep("choose")}>{t("req.back")}</button>
         </div>
       </form>
@@ -107,7 +111,7 @@ export default function AnswerStay(props: Props) {
         <p className="vk-note">{t("req.whyText")}</p>
         {problem}
         <div className="vk-answer-buttons">
-          <button type="submit" className="vk-pill vk-pill-ink" disabled={busy}>{t(busy ? "req.declining" : "req.declineSend")}</button>
+          <TickButton type="submit" className="vk-pill-ink" {...tick} label={t("req.declineSend")} busyLabel={t("req.declining")} />
           <button type="button" className="vk-pill vk-pill-line" disabled={busy} onClick={() => setStep("choose")}>{t("req.back")}</button>
         </div>
       </form>
@@ -118,10 +122,7 @@ export default function AnswerStay(props: Props) {
       {problem}
       <div className="vk-answer-buttons">
         {props.canAccept && (
-          <button type="button" className="vk-pill vk-pill-red vk-answer-yes" disabled={busy} aria-busy={busy} onClick={accept}>
-            {t(busy ? "req.accepting" : "req.accept")}
-            {!busy && <Icon name="arrow" size={18} strokeWidth={1.8} />}
-          </button>
+          <TickButton className="vk-pill-red vk-answer-yes" {...tick} arrow label={t("req.accept")} busyLabel={t("req.accepting")} onClick={accept} />
         )}
         <button type="button" className="vk-pill vk-pill-line" disabled={busy} onClick={() => setStep("decline")}>{t("req.decline")}</button>
       </div>

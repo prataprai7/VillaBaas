@@ -18,6 +18,7 @@ export function useAuthForm(
   const [problems, setProblems] = useState<Record<string, MessageKey | undefined>>({});
   const [failure, setFailure] = useState<MessageKey>();
   const [busy, setBusy] = useState(false);
+  const [isDone, setIsDone] = useState(false); // and the next page is on its way
 
   const check = (name: string, value: string) => {
     const result = schema.shape[name].safeParse(value);
@@ -48,7 +49,8 @@ export function useAuthForm(
     setBusy(true);
     const answer = await send(values).catch((): FormAnswer => ({ ok: false, failure: "bk.failed" }));
     if (answer.ok) {
-      if (!answer.to) setBusy(false); // otherwise stay busy until the next page is there
+      if (answer.to) setIsDone(true);
+      else setBusy(false);
       return done(answer, values);
     }
     setBusy(false);
@@ -64,5 +66,5 @@ export function useAuthForm(
     onType: (value: string) => problems[name] && check(name, value),
   });
 
-  return { form: { ref: formRef, onSubmit, noValidate: true, method: "post" as const }, field, failure, busy };
+  return { form: { ref: formRef, onSubmit, noValidate: true, method: "post" as const }, field, failure, busy, isDone };
 }

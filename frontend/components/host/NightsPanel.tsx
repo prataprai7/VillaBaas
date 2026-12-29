@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState, useTransition } from "react";
+import TickButton from "@/components/site/TickButton";
 import { blockNights, openNights } from "@/lib/actions/host-action";
 import type { HostAnswer } from "@/lib/api/host-server";
 import { BLOCK_REASONS, BlockReason, hostGets, HostVilla, isPrice, readAmount } from "@/lib/host";
@@ -35,6 +36,7 @@ export default function NightsPanel(props: Props) {
   const [price, setPrice] = useState(samePrice ? number(samePrice) : "");
   const [problem, setProblem] = useState("");
   const [error, setError] = useState("");
+  const [done, setDone] = useState(false);
   const [busy, startWork] = useTransition();
   const amount = readAmount(price);
 
@@ -42,7 +44,7 @@ export default function NightsPanel(props: Props) {
     startWork(async () => {
       setError("");
       const answer = await work().catch((): HostAnswer => ({ ok: false }));
-      if (answer.ok) props.onSaved();
+      if (answer.ok) setDone(true);
       else setError(answer.message ? server(answer.message) : t("bk.failed"));
     });
 
@@ -118,7 +120,7 @@ export default function NightsPanel(props: Props) {
         </fieldset>
       )}
       {error && <p className="vk-error" role="alert">{error}</p>}
-      <button type="submit" className="vk-pill vk-pill-red vk-bk-go" disabled={busy} aria-busy={busy}>{t(busy ? "host.saving" : "host.save")}</button>
+      <TickButton type="submit" className="vk-pill-red vk-bk-go" busy={busy} done={done} onTicked={props.onSaved} label={t("host.save")} busyLabel={t("host.saving")} />
       <p className="vk-bk-under">
         <button type="button" className="vk-text-button" disabled={busy} onClick={props.onClear}>{t("cal.clear")}</button>
       </p>

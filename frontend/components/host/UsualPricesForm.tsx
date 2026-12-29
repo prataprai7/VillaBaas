@@ -2,6 +2,7 @@
 
 import { FormEvent, useState, useTransition } from "react";
 import Icon from "@/components/site/Icon";
+import TickButton from "@/components/site/TickButton";
 import { savePrices } from "@/lib/actions/host-action";
 import type { HostAnswer } from "@/lib/api/host-server";
 import { HostVilla, isPrice, readAmount } from "@/lib/host";
@@ -71,7 +72,7 @@ export default function UsualPricesForm({ villa }: { villa: HostVilla }) {
       <form className="vk-usual" onSubmit={save} noValidate>
         <PriceFields id="usual" values={values} guests={villa.guests} problems={problems} onChange={change} />
         {error && <p className="vk-error" role="alert">{error}</p>}
-        <button type="submit" className="vk-pill vk-pill-line" disabled={busy} aria-busy={busy}>{t(busy ? "host.saving" : "cal.saveUsual")}</button>
+        <TickButton type="submit" className="vk-pill-line" busy={busy} done={saved && !busy} label={t("cal.saveUsual")} busyLabel={t("host.saving")} />
         <p className="vk-saved" role="status">{saved && <><Icon name="tick" size={18} />{t("cal.saved")}</>}</p>
       </form>
     </section>

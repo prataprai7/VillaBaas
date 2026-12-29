@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Icon from "@/components/site/Icon";
+import TickMark from "@/components/site/TickMark";
 import { useI18n } from "@/lib/i18n/PreferencesProvider";
 
 export default function ShareButton({ title }: { title: string }) {
@@ -32,7 +33,7 @@ export default function ShareButton({ title }: { title: string }) {
     <div className="vk-share">
       <span role="status">{result}</span>
       <button type="button" className="vk-pill vk-pill-line" onClick={share}>
-        <Icon name="share" size={20} />
+        {result && result === t("villa.copied") ? <TickMark size={20} /> : <Icon name="share" size={20} />}
         {t("villa.share")}
       </button>
     </div>

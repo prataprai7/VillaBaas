@@ -13,7 +13,7 @@ import { useEnter } from "./use-enter";
 
 export default function LoginForm({ next }: { next: string | null }) {
   const { t } = useI18n();
-  const { form, field, failure, busy } = useAuthForm(
+  const { form, field, failure, busy, isDone } = useAuthForm(
     LoginSchema,
     ({ email, password, keep }) => loginAction({ email, password }, keep === "on", next),
     useEnter()
@@ -32,7 +32,7 @@ export default function LoginForm({ next }: { next: string | null }) {
         <Link className="vk-auth-link" href={withNext("/forgot-password", next)}>{t("login.forgot")}</Link>
       </div>
       {failure && <p className="vk-auth-failure" role="alert">{t(failure)}</p>}
-      <AuthSubmit busy={busy} label={t("login.go")} busyLabel={t("login.going")} />
+      <AuthSubmit busy={busy} done={isDone} label={t("login.go")} busyLabel={t("login.going")} />
     </form>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import TickButton from "@/components/site/TickButton";
 import { ApiError, cancelBooking } from "@/lib/api/bookings-api";
 import { useI18n } from "@/lib/i18n/PreferencesProvider";
 
@@ -19,6 +20,7 @@ export default function CancelBooking({ id, paid, refund, request }: Props) {
   const router = useRouter();
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
   const [error, setError] = useState("");
   const keepRef = useRef<HTMLButtonElement>(null);
 
@@ -32,7 +34,7 @@ export default function CancelBooking({ id, paid, refund, request }: Props) {
     setError("");
     try {
       await cancelBooking(id);
-      router.refresh();
+      setDone(true);
     } catch (problem) {
       setError(problem instanceof ApiError ? server(problem.message) : t("bk.failed"));
       setBusy(false);
@@ -57,9 +59,7 @@ export default function CancelBooking({ id, paid, refund, request }: Props) {
       </p>
       {error && <p className="vk-error" role="alert">{error}</p>}
       <div>
-        <button type="button" className="vk-pill vk-pill-ink" disabled={busy} onClick={cancel}>
-          {t(busy ? "cancel.working" : "cancel.yes")}
-        </button>
+        <TickButton className="vk-pill-ink" busy={busy} done={done} onTicked={() => router.refresh()} label={t("cancel.yes")} busyLabel={t("cancel.working")} onClick={cancel} />
         <button ref={keepRef} type="button" className="vk-pill vk-pill-line" disabled={busy} onClick={() => setAsking(false)}>
           {t("cancel.keep")}
         </button>
