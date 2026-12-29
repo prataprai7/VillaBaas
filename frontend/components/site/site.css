@@ -277,6 +277,14 @@
   background: var(--card);
 }
 
+.vk-text-button {
+  min-height: 44px;
+  padding: 0 10px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 .vk-round {
   display: grid;
   place-items: center;
@@ -458,7 +466,8 @@
   text-underline-offset: 6px;
 }
 
-.vk-header-nav a[aria-current] {
+.vk-header-nav a[aria-current],
+.vk-header-login[aria-current] {
   box-shadow: 0 2px var(--ink);
   text-decoration: none;
 }

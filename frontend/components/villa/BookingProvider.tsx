@@ -8,6 +8,7 @@ import { PricedVilla, priceStay, StayPrice } from "@/lib/pricing";
 
 export interface BookableVilla extends PricedVilla {
   id: string;
+  href: string;
   name: string;
   guests: number;
 }

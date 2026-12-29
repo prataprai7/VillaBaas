@@ -9,7 +9,7 @@ export default async function SiteFooter() {
     { title: t("footer.help"), links: [["/#how", t("nav.how")]] },
     {
       title: t("footer.account"),
-      links: [["/dashboard/bookings", t("nav.trips")], ["/login", t("nav.login")], ["/signup", t("footer.signup")]],
+      links: [["/trips", t("nav.trips")], ["/login", t("nav.login")], ["/signup", t("footer.signup")]],
     },
   ];
   return (

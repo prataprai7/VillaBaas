@@ -6,6 +6,7 @@ import Icon from "@/components/site/Icon";
 import { useAuth } from "@/lib/contexts/AuthContext";
 import { countNights } from "@/lib/dates";
 import { useI18n } from "@/lib/i18n/PreferencesProvider";
+import { withNext } from "@/lib/next-path";
 import type { UnknownPriceReason } from "@/lib/pricing";
 import { writeSearch } from "@/lib/search-query";
 import { useBooking } from "./BookingProvider";
@@ -32,8 +33,8 @@ export default function BookingCard({ price: startingPrice }: Props) {
     });
   const problem = onRequest ? explain("onRequest") : price && !price.known ? explain(price.reason) : null;
 
-  const bookUrl = `/dashboard/villas/${villa.id}/book${writeSearch({ ...stay, guests })}`;
-  const goUrl = user ? bookUrl : `/login?next=${encodeURIComponent(bookUrl)}`;
+  const bookUrl = `${villa.href}/book${writeSearch({ ...stay, guests })}`;
+  const goUrl = user ? bookUrl : withNext("/login", bookUrl);
 
   const button = (short: boolean) => {
     if (problem) return null;

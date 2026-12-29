@@ -29,7 +29,7 @@ export default function SiteHeader() {
   ];
   const account = user
     ? [
-        { href: "/dashboard/bookings", label: t("nav.trips") },
+        { href: "/trips", label: t("nav.trips") },
         { href: "/dashboard/profile", label: t("nav.profile") },
         ...(user.role === "admin" ? [{ href: "/admin", label: t("nav.admin") }] : []),
       ]
@@ -66,11 +66,13 @@ export default function SiteHeader() {
         >
           <Icon name={theme === "dark" ? "sun" : "moon"} size={22} />
         </button>
-        {!user && (
-          <Link className="vk-header-login" href={account[0].href}>
-            {t("nav.login")}
-          </Link>
-        )}
+        <Link
+          className="vk-header-login"
+          href={account[0].href}
+          aria-current={pathname.startsWith("/trips") ? "page" : undefined}
+        >
+          {account[0].label}
+        </Link>
         <Link className={`vk-pill vk-header-find ${isHome ? "vk-pill-red" : "vk-pill-green"}`} href="/villas">
           {t("common.findVilla")}
         </Link>

@@ -10,7 +10,7 @@ const BRAND_RED = "#DA0B00";
 const NAV_LINKS = [
   { label: "Home",     href: "/" },
   { label: "Villas",   href: "/villas" },
-  { label: "Bookings", href: "/dashboard/bookings" },
+  { label: "Bookings", href: "/trips" },
   { label: "About",    href: "/dashboard/about" },
 ];
 
@@ -139,7 +139,7 @@ export default function AboutPage() {
                     <p style={{ fontSize: "0.72rem", color: "#aaa" }}>{user.email}</p>
                   </div>
                   <a href="/dashboard/profile" onClick={() => setDropdownOpen(false)} style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 16px", textDecoration: "none", fontSize: "0.84rem", color: "#1C1C1C" }}>My Profile</a>
-                  <a href="/dashboard/bookings" onClick={() => setDropdownOpen(false)} style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 16px", textDecoration: "none", fontSize: "0.84rem", color: "#1C1C1C" }}>My Bookings</a>
+                  <a href="/trips" onClick={() => setDropdownOpen(false)} style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 16px", textDecoration: "none", fontSize: "0.84rem", color: "#1C1C1C" }}>My Bookings</a>
                   <button onClick={() => { setDropdownOpen(false); logout(); }} style={{
                     display: "flex", alignItems: "center", gap: 10, width: "100%", padding: "12px 16px",
                     background: "transparent", border: "none", fontSize: "0.84rem", color: BRAND_RED,

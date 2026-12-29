@@ -21,6 +21,7 @@ const RISING = [
   ".vk-location > div",
   ".vk-before > div",
   ".vk-quote-card > *",
+  ".vk-trip-row",
   ".vk-footer-top > *",
 ].join();
 const OPENING = ".vk-places-photo, .vk-inside > div:not(.vk-inside-text), .vk-villa-map";

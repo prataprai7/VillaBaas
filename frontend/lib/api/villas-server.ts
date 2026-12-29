@@ -33,3 +33,12 @@ export async function fetchVilla(slugOrId: string): Promise<Villa | null> {
   if (!data) throw new Error(`The villa could not be loaded (${status})`);
   return data;
 }
+
+/** The villa of a booking. Null when it was taken down or can't be loaded: the booking has what matters. */
+export async function fetchVillaOf(villaId?: string): Promise<Villa | null> {
+  if (!villaId) return null;
+  return fetchVilla(villaId).catch((error) => {
+    console.error("Could not load the villa of a booking", error);
+    return null;
+  });
+}
