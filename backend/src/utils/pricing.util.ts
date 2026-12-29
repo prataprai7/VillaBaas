@@ -58,3 +58,29 @@ export function priceStay(villa: PricedVilla, checkIn: Date, checkOut: Date, gue
     if (hasGap) return { known: false, reason: "days" };
     return { known: true, total: prices.reduce<number>((sum, price) => sum + price! + extraGuests * extraGuestPrice, 0) };
 }
+
+/** Prices as hosts fill them in, under Calendar and prices or for a new villa. */
+export interface UsualPrices {
+    price: number;
+    weekendDays: number[];
+    weekendPrice?: number;
+    guestsIncluded: number;
+    extraGuestPrice?: number;
+}
+
+/** The same, the way a villa keeps them. */
+export function usualPricing(prices: UsualPrices, maxGuests: number, guestsFrom = 1): { price: number; pricing: VillaPricing } {
+    const { price, weekendDays, weekendPrice, guestsIncluded, extraGuestPrice } = prices;
+    return {
+        price,
+        pricing: {
+            guestsFrom: Math.min(guestsFrom, guestsIncluded),
+            guestsIncluded,
+            ...(weekendDays.length > 0 && {
+                days: [0, 1, 2, 3, 4, 5, 6].filter((day) => !weekendDays.includes(day)),
+                otherDaysPrice: weekendPrice,
+            }),
+            ...(guestsIncluded < maxGuests && extraGuestPrice && { extraGuestPrice }),
+        },
+    };
+}

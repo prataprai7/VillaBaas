@@ -6,9 +6,10 @@ import { BookedNightMongoRepository } from "../repositories/booked-night.reposit
 import { BookingMongoRepository } from "../repositories/booking.repository";
 import { VillaMongoRepository } from "../repositories/villa.repository";
 import { isoDay, parseIsoDay, toNepalDay } from "../utils/date.util";
+import { earningOf } from "../utils/earning.util";
 import { FEE_PERCENT } from "../utils/fee.util";
 import { HostBooking, viewForHost } from "../utils/host-view.util";
-import { usualNightPrice } from "../utils/pricing.util";
+import { usualNightPrice, usualPricing } from "../utils/pricing.util";
 import { stageOf } from "../utils/booking-view.util";
 import { StayRequestService } from "./stay-request.service";
 
@@ -54,6 +55,17 @@ export class HostService {
         };
     }
 
+    /** Every booking that brought or will bring money, however long ago. */
+    async earnings(ownerId: string) {
+        const villas = await villaRepository.findByOwner(ownerId);
+        const bookings = villas.length ? await bookingRepository.findForVillas(villas, new Date(0)) : [];
+        return {
+            feePercent: FEE_PERCENT,
+            villas: villas.map(({ _id, name }) => ({ _id: _id.toString(), name })),
+            earnings: bookings.flatMap((booking) => earningOf(booking, villaOf(booking, villas)) ?? []),
+        };
+    }
+
     async accept(ownerId: string, bookingId: string, answer: HostAcceptDTO): Promise<void> {
         const { villa } = await this.findBooking(ownerId, bookingId);
         if (!villa.host) throw new HttpException(400, "We don't have your phone number yet. Please contact us");
@@ -86,18 +98,9 @@ export class HostService {
 
     async setPrices(ownerId: string, villaId: string, data: HostPricesDTO): Promise<void> {
         const villa = await this.findVilla(ownerId, villaId);
-        const { guestsIncluded, weekendDays, weekendPrice, extraGuestPrice } = data;
-        if (guestsIncluded > villa.guests) throw new HttpException(400, `Your villa takes at most ${villa.guests} guests`);
-        const hasWeekend = weekendDays.length > 0;
-        await villaRepository.setUsualPrices(villaId, data.price, {
-            guestsFrom: Math.min(villa.pricing?.guestsFrom ?? 1, guestsIncluded),
-            guestsIncluded,
-            ...(hasWeekend && {
-                days: [0, 1, 2, 3, 4, 5, 6].filter((day) => !weekendDays.includes(day)),
-                otherDaysPrice: weekendPrice,
-            }),
-            ...(guestsIncluded < villa.guests && extraGuestPrice && { extraGuestPrice }),
-        });
+        if (data.guestsIncluded > villa.guests) throw new HttpException(400, `Your villa takes at most ${villa.guests} guests`);
+        const { price, pricing } = usualPricing(data, villa.guests, villa.pricing?.guestsFrom);
+        await villaRepository.setUsualPrices(villaId, price, pricing);
     }
 
     // Someone else's villa or booking looks the same as one that doesn't exist.
