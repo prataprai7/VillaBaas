@@ -50,3 +50,32 @@ export function priceStay(villa: PricedVilla, checkIn: string, checkOut: string,
   }
   return { known: true, total };
 }
+
+export interface PriceLine {
+  nights: number;
+  total: number;
+  days: number[]; // weekdays with this price
+}
+
+/** The price of a stay in parts: nights that cost the same together, and guests above the usual group. */
+export function splitStay(villa: PricedVilla, checkIn: string, checkOut: string, guests: number) {
+  const included = villa.pricing?.guestsIncluded ?? guests;
+  const extraGuests = Math.max(0, guests - included);
+  const nights = listNights(checkIn, checkOut);
+
+  const lines = new Map<number, PriceLine>();
+  for (const night of nights) {
+    const price = priceNight(villa, night, Math.min(guests, included));
+    if (!price.known) continue;
+    const line = lines.get(price.total) ?? { nights: 0, total: 0, days: [] };
+    line.nights += 1;
+    line.total += price.total;
+    if (!line.days.includes(weekday(night))) line.days.push(weekday(night));
+    lines.set(price.total, line);
+  }
+  return {
+    lines: [...lines.values()],
+    extraGuests,
+    extraTotal: extraGuests * (villa.pricing?.extraGuestPrice ?? 0) * nights.length,
+  };
+}

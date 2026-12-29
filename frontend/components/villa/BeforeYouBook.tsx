@@ -2,7 +2,22 @@ import type { Villa } from "@/lib/api/villas-api";
 import { getI18n } from "@/lib/i18n/server";
 
 export default async function BeforeYouBook({ villa }: { villa: Villa }) {
-  const { t, time, content } = await getI18n();
+  const { t, time, money, number, content } = await getI18n();
+  const { advanceAmount, advancePercent, refundDays } = villa.terms ?? {};
+
+  const first = advanceAmount
+    ? t("villa.payNowAmount", { amount: money(advanceAmount) })
+    : advancePercent === 100
+      ? t("villa.payNowAll")
+      : advancePercent
+        ? t("villa.payNowText", { share: `${number(advancePercent)}%` })
+        : t("villa.payNowAsk");
+  const paying: [string, string][] = [[t("villa.payNow"), first]];
+  if (refundDays !== undefined && advancePercent !== 100) {
+    paying.push([t("villa.payLater"), `${t("villa.payLaterText", { n: refundDays })}. ${t("villa.payLate")}`]);
+  }
+  paying.push([t("villa.cancel"), refundDays === undefined ? t("villa.cancelAsk") : t("villa.cancelText", { n: refundDays })]);
+
   const columns: { title: string; rows: [string, string][] }[] = [
     {
       title: t("villa.arriving"),
@@ -11,14 +26,7 @@ export default async function BeforeYouBook({ villa }: { villa: Villa }) {
         [t("search.checkOut"), villa.checkOut ? t("villa.byTime", { time: time(villa.checkOut) }) : t("villa.askHost")],
       ],
     },
-    {
-      title: t("villa.paying"),
-      rows: [
-        [t("villa.payNow"), t("villa.payNowText")],
-        [t("villa.payLater"), t("villa.payLaterText")],
-        [t("villa.cancel"), t("villa.cancelText")],
-      ],
-    },
+    { title: t("villa.paying"), rows: paying },
   ];
   return (
     <section className="vk-section vk-section-white">

@@ -1,4 +1,5 @@
 import type { VillaPricing } from "../pricing";
+import type { VillaTerms } from "../terms";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8089";
 
@@ -32,6 +33,7 @@ export interface Villa {
   area?: string;
   categories?: string[];
   pricing?: VillaPricing;
+  terms?: VillaTerms;
   externalRating?: { score: number; outOf: number; source: string; reviews?: number };
   photos?: { url: string; caption: string }[];
   checkIn?: string;
