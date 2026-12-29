@@ -1,4 +1,4 @@
-import { IBooking } from "../models/booking.model";
+import { DeclineReason, IBooking } from "../models/booking.model";
 import { HttpException } from "../exceptions/http-exception";
 import { AcceptRequestDTO, StayRequestDTO } from "../dtos/booking.dto";
 import { BookingMongoRepository } from "../repositories/booking.repository";
@@ -11,6 +11,7 @@ import { newBookingCode } from "../utils/booking-code.util";
 import { BookingView, stageOf, viewBooking } from "../utils/booking-view.util";
 import { toNepalDay } from "../utils/date.util";
 import { mailGuest } from "../utils/mail-guest.util";
+import { mailHost } from "../utils/mail-host.util";
 import { stayTerms } from "../utils/terms.util";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -59,15 +60,21 @@ export class StayRequestService {
             },
         } as Partial<IBooking>);
 
-        await mail.sendTeamRequestEmail(booking).catch((error) => console.error("Failed to email the team:", error));
+        const told = await mailHost(booking, (to) => mail.sendHostRequestEmail(to, booking));
+        await mail.sendTeamRequestEmail(booking, told).catch((error) => console.error("Failed to email the team:", error));
         return viewBooking(booking);
     }
 
-    // For the team, which answers for the hosts until hosts have their own pages.
+    // For the team, which answers for hosts who don't log in themselves.
 
     async listForTeam() {
         const bookings = await bookingRepository.findForTeam(TEAM_LIST_LENGTH);
-        return bookings.map((booking) => ({ ...viewBooking(booking), host: booking.host }));
+        const withHost = new Set(await villaRepository.findWithActiveOwner());
+        return bookings.map((booking) => ({
+            ...viewBooking(booking),
+            host: booking.host,
+            hostAnswers: withHost.has(String(booking.villaId)),
+        }));
     }
 
     /** One booking, with what the villa already told us, to fill in the answer. */
@@ -108,9 +115,9 @@ export class StayRequestService {
         return viewBooking(accepted);
     }
 
-    async decline(id: string): Promise<BookingView> {
+    async decline(id: string, reason?: DeclineReason): Promise<BookingView> {
         await this.findWaiting(id);
-        const declined = await bookingRepository.declineRequest(id);
+        const declined = await bookingRepository.declineRequest(id, reason);
         if (!declined) throw new HttpException(409, "This request changed just now. Please look at it again");
 
         await mailGuest(declined, (to, name) => mail.sendRequestClosedEmail(to, name, declined));

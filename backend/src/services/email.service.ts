@@ -1,6 +1,7 @@
 import { Resend } from "resend";
-import { Arrival, IBooking } from "../models/booking.model";
+import { Arrival, DeclineReason, IBooking } from "../models/booking.model";
 import { amountPaid } from "../utils/booking-view.util";
+import { hostShare } from "../utils/fee.util";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
@@ -104,12 +105,20 @@ export async function sendRequestAcceptedEmail(to: string, name: string, booking
     });
 }
 
+const DECLINED: Record<DeclineReason, [title: string, why: string]> = {
+    dates:   ["Not free on those dates", "The host can't take your dates"],
+    guests:  ["Your group is too big for this villa", "The host can't take a group of your size"],
+    repairs: ["The villa is being repaired", "The villa is being repaired on your dates"],
+    other:   ["The host can't take your request", "The host can't take this stay"],
+};
+
 /** The host said no, or didn't answer in time. */
 export async function sendRequestClosedEmail(to: string, name: string, booking: IBooking): Promise<void> {
     const declined = booking.request?.answer === "declined";
+    const [saidNo, why] = DECLINED[booking.request?.declineReason ?? "dates"];
     await send(to, `Your request for ${booking.villaName} is closed`, {
-        title: declined ? "Not free on those dates" : "The host didn't answer in time",
-        text: `Sorry, ${name}. ${declined ? "The host can't take your dates" : "We haven't heard from the host"}, so your request is closed. You haven't been charged.`,
+        title: declined ? saidNo : "The host didn't answer in time",
+        text: `Sorry, ${name}. ${declined ? why : "We haven't heard from the host"}, so your request is closed. You haven't been charged.`,
         rows: stayRows(booking),
         button: { label: "See other villas", path: "/villas" },
     });
@@ -179,14 +188,14 @@ const ARRIVAL_TEXT: Record<Arrival, string> = {
     unknown: "Not known yet",
 };
 
-/** Tells the team to ask the host. Only sent when BOOKINGS_EMAIL says where to. */
-export async function sendTeamRequestEmail(booking: IBooking): Promise<void> {
+/** Tells the team to ask the host, unless the host was told too. Only sent when BOOKINGS_EMAIL says where to. */
+export async function sendTeamRequestEmail(booking: IBooking, hostTold = false): Promise<void> {
     const to = process.env.BOOKINGS_EMAIL;
     if (!to || !booking.request) return;
     const { guestName, phone, arrival, message, answerBy } = booking.request;
     await send(to, `New request: ${booking.villaName}, ${day(booking.checkIn)}`, {
         title: "A guest is waiting for an answer",
-        text: `Ask the host, then answer by ${moment(answerBy)}. After that the request closes by itself.`,
+        text: `${hostTold ? "The host was told too and can answer it themselves" : "Ask the host, then answer"} by ${moment(answerBy)}. After that the request closes by itself.`,
         rows: [
             ...stayRows(booking),
             ["Total", npr(booking.totalPrice)],
@@ -195,5 +204,75 @@ export async function sendTeamRequestEmail(booking: IBooking): Promise<void> {
             ...(message ? [["Message", message] as [string, string]] : []),
         ],
         button: { label: "Answer the request", path: "/admin/bookings" },
+    });
+}
+
+// To hosts
+
+const hostMoneyRows = (booking: IBooking): Letter["rows"] => {
+    const { fee, net } = hostShare(booking.totalPrice);
+    return [["The guest pays", npr(booking.totalPrice)], ["Our fee", npr(fee)], ["You get", npr(net)]];
+};
+
+const guestOf = (booking: IBooking) => booking.request?.guestName ?? "A guest";
+
+/** `path` holds the secret of the link, so it must never be logged. */
+export async function sendHostInviteEmail(to: string, name: string, villa: string, path: string): Promise<void> {
+    await send(to, `Your host page for ${villa}`, {
+        title: "Answer your guests yourself",
+        text: `Hello ${name}. Your page for ${villa} on VillaKhoj is ready. Choose a password to see requests, answer guests and set your nights and prices. The button works for 7 days.`,
+        rows: [],
+        button: { label: "Choose a password", path },
+        note: "Don't you own this villa? Then you can ignore this email.",
+    });
+}
+
+export async function sendHostVillaAddedEmail(to: string, name: string, villa: string): Promise<void> {
+    await send(to, `${villa} is on your host page`, {
+        title: "Your villa is ready",
+        text: `Hello ${name}. You can now answer guests and set nights and prices for ${villa}.`,
+        rows: [],
+        button: { label: "Open your host page", path: "/host" },
+    });
+}
+
+/** The phone number stays out, because the host only gets it by saying yes. */
+export async function sendHostRequestEmail(to: string, booking: IBooking): Promise<void> {
+    const { arrival, message, answerBy } = booking.request!;
+    await send(to, `New request: ${booking.villaName}, ${day(booking.checkIn)}`, {
+        title: `${guestOf(booking)} asks for your villa`,
+        text: `Answer by ${moment(answerBy)}. After that the request closes by itself.`,
+        rows: [
+            ...stayRows(booking),
+            ...hostMoneyRows(booking),
+            ["Arrives", ARRIVAL_TEXT[arrival]],
+            ...(message ? [["Message", message] as [string, string]] : []),
+        ],
+        button: { label: "Answer the request", path: `/host/requests/${booking._id}` },
+    });
+}
+
+export async function sendHostBookedEmail(to: string, booking: IBooking): Promise<void> {
+    const paid = amountPaid(booking);
+    await send(to, `Booked: ${booking.villaName}, ${day(booking.checkIn)}`, {
+        title: "Your villa is booked",
+        text: paid
+            ? `${guestOf(booking)} paid ${paid >= booking.totalPrice ? "in full" : "the advance"}. The nights are theirs.`
+            : `${guestOf(booking)} booked and pays at the villa.`,
+        rows: [
+            ...stayRows(booking),
+            ...hostMoneyRows(booking),
+            ...(booking.request ? [["Guest's phone", booking.request.phone] as [string, string]] : []),
+        ],
+        button: { label: "See the booking", path: `/host/requests/${booking._id}` },
+    });
+}
+
+export async function sendHostCancelledEmail(to: string, booking: IBooking): Promise<void> {
+    await send(to, `Cancelled: ${booking.villaName}, ${day(booking.checkIn)}`, {
+        title: "The guest cancelled",
+        text: `${guestOf(booking)} isn't coming. Other guests can ask for these nights again.`,
+        rows: stayRows(booking),
+        button: { label: "Open your calendar", path: `/host/calendar?villa=${booking.villaId}` },
     });
 }

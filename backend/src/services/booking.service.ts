@@ -10,6 +10,7 @@ import { nightsBetween, toNepalDay } from "../utils/date.util";
 import { amountDue, amountPaid, BookingView, refundOnCancel, stageOf, viewBooking } from "../utils/booking-view.util";
 import { priceStay, UnknownPriceReason } from "../utils/pricing.util";
 import { mailGuest } from "../utils/mail-guest.util";
+import { mailHost } from "../utils/mail-host.util";
 import mongoose from "mongoose";
 
 const PAY_AT_PROPERTY = "cash";
@@ -123,7 +124,9 @@ export class BookingService {
 
         await this.holdNights(booking, payAtProperty ? null : new Date(Date.now() + PAYMENT_HOLD_MS));
         try {
-            return viewBooking(await bookingRepository.create(booking));
+            const saved = await bookingRepository.create(booking);
+            if (payAtProperty) await mailHost(saved, (to) => mail.sendHostBookedEmail(to, saved));
+            return viewBooking(saved);
         } catch (error) {
             await nightRepository.release(booking._id);
             throw error;
@@ -260,6 +263,7 @@ export class BookingService {
         await mailGuest(updated, (to, name) =>
             isFirst ? mail.sendBookingConfirmationEmail(to, name, updated) : mail.sendPaidInFullEmail(to, name, updated)
         );
+        if (isFirst) await mailHost(updated, (to) => mail.sendHostBookedEmail(to, updated));
         return viewBooking(updated);
     }
 
@@ -288,6 +292,9 @@ export class BookingService {
         await nightRepository.release(updated._id);
 
         await mailGuest(updated, (to, name) => mail.sendBookingCancellationEmail(to, name, updated));
+        // The host never heard of a booking that was left before paying.
+        if (stage !== "unpaid" || booking.paymentMethod === PAY_AT_PROPERTY)
+            await mailHost(updated, (to) => mail.sendHostCancelledEmail(to, updated));
         return viewBooking(updated);
     }
 }

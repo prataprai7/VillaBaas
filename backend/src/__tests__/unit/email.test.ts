@@ -47,3 +47,14 @@ it("links to the page for a new password on the website", async () => {
   expect(html()).toContain('href="http://localhost:3000/reset-password/abc123"');
   expect(html()).not.toContain("<b>Test</b>");
 });
+
+it("asks the host without giving away the guest's phone number", async () => {
+  booking.request!.phone = "+977 9811111111";
+  await mail.sendHostRequestEmail("host@example.com", booking);
+  expect(html()).toContain("NPR 61,920"); // 68,800 without our 10%
+  expect(html()).toContain(`/host/requests/${booking._id}`);
+  expect(html()).toContain("&lt;script&gt;");
+  expect(html()).not.toContain("9811111111");
+  await mail.sendHostBookedEmail("host@example.com", booking);
+  expect(html()).toContain("9811111111");
+});
