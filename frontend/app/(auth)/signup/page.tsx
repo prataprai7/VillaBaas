@@ -8,6 +8,8 @@ import { registerAction } from "@/lib/actions/auth-action";
 // FIX: import schema from validations, not from auth-action, to avoid
 // pulling a "use server" module into a client component
 import { RegisterSchema } from "@/lib/validations/auth-schemas";
+import { withNext } from "@/lib/next-path";
+import { useNextPath } from "@/lib/use-next-path";
 
 interface FieldErrors {
   firstName?: string;
@@ -18,6 +20,7 @@ interface FieldErrors {
 
 export default function SignupPage() {
   const router = useRouter();
+  const next = useNextPath();
 
   const [form, setForm] = useState({
     firstName: "",
@@ -66,7 +69,7 @@ export default function SignupPage() {
       return;
     }
 
-    router.push("/login?registered=true");
+    router.push(withNext("/login?registered=true", next));
   }
 
   return (
@@ -76,12 +79,12 @@ export default function SignupPage() {
       <div className="auth-form-panel">
         <div className="auth-form-panel__top">
           Already have an account?&nbsp;
-          <Link href="/login">Sign In</Link>
+          <Link href={withNext("/login", next)}>Sign In</Link>
         </div>
 
         <div className="auth-form-panel__inner">
           <h2 className="auth-heading">
-            Create your<br />VillaBaas account
+            Create your<br />VillaKhoj account
           </h2>
           <p className="auth-subheading">Start booking luxury villas today</p>
 
@@ -217,7 +220,7 @@ export default function SignupPage() {
 
           <p className="auth-switch" style={{ marginTop: "0.75rem" }}>
             Already have an account?&nbsp;
-            <Link href="/login">Sign In</Link>
+            <Link href={withNext("/login", next)}>Sign In</Link>
           </p>
         </div>
       </div>

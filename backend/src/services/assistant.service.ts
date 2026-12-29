@@ -26,6 +26,8 @@ export class AssistantService {
     const matched = allVillas.filter((v) => {
       if (v.isActive === false) return false;
       if (filters.location && !v.location.toLowerCase().includes(filters.location.toLowerCase())) return false;
+      // A price of 0 means "on request", so it fits no price limit.
+      if (v.price <= 0 && (filters.minPrice !== null || filters.maxPrice !== null)) return false;
       if (filters.minPrice !== null && v.price < filters.minPrice) return false;
       if (filters.maxPrice !== null && v.price > filters.maxPrice) return false;
       if (filters.guests !== null && v.guests < filters.guests) return false;

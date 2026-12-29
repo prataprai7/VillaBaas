@@ -3,9 +3,10 @@
 import { useState, useTransition, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
-import { handleCreateVilla } from "@/lib/actions/admin/villa-action";
+import { handleCreateVilla, handleUpdateVilla } from "@/lib/actions/admin/villa-action";
+import { Villa, resolveImageUrl } from "@/lib/api/villas-api";
 
-const CreateSchema = z.object({
+const VillaFormSchema = z.object({
     name:              z.string().min(1, "Name is required"),
     location:          z.string().min(1, "Location is required"),
     address:           z.string().min(1, "Address is required"),
@@ -22,8 +23,15 @@ const CreateSchema = z.object({
     dinnerIncluded:    z.boolean(),
 });
 
-type CreateInput = z.infer<typeof CreateSchema>;
-type FieldErrors = Partial<Record<keyof CreateInput, string>>;
+type VillaFormInput = z.infer<typeof VillaFormSchema>;
+type FieldErrors = Partial<Record<keyof VillaFormInput, string>>;
+
+// Sends each item of a comma-separated list. An empty list is sent as one empty
+// value, because leaving the field out would keep the villa's old items.
+function appendList(fd: FormData, field: string, text = "") {
+    const items = text.split(",").map(s => s.trim()).filter(Boolean);
+    (items.length > 0 ? items : [""]).forEach(item => fd.append(field, item));
+}
 
 const inp: React.CSSProperties = {
     width: "100%", height: 48, border: "1.5px solid #E8E2D9",
@@ -47,24 +55,35 @@ const err: React.CSSProperties = {
     fontSize: "0.7rem", color: "#C0392B", marginTop: 4,
 };
 
-export default function VillaForm() {
+// Creates a new villa, or edits the given one.
+export default function VillaForm({ villa }: { villa?: Villa }) {
     const router = useRouter();
     const [isPending, setIsPending] = useState(false);
-    const [form, setForm] = useState<CreateInput>({
-        name: "", location: "", address: "", price: 0,
-        guests: 1, rooms: 1, baths: 1, tag: "new", type: "",
-        description: "", amenities: "", houseRules: "",
-        breakfastIncluded: false, dinnerIncluded: false,
+    const [form, setForm] = useState<VillaFormInput>({
+        name:              villa?.name        ?? "",
+        location:          villa?.location    ?? "",
+        address:           villa?.address     ?? "",
+        price:             villa?.price       ?? 0,
+        guests:            villa?.guests      ?? 1,
+        rooms:             villa?.rooms       ?? 1,
+        baths:             villa?.baths       ?? 1,
+        tag:               villa?.tag         ?? "new",
+        type:              villa?.type        ?? "",
+        description:       villa?.description ?? "",
+        amenities:         villa?.amenities.join(", ")  ?? "",
+        houseRules:        villa?.houseRules.join(", ") ?? "",
+        breakfastIncluded: villa?.breakfastIncluded ?? false,
+        dinnerIncluded:    villa?.dinnerIncluded    ?? false,
     });
     const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
     const [globalError, setGlobalError] = useState("");
 
     const [imgFile, setImgFile] = useState<File | null>(null);
-    const [imgPreview, setImgPreview] = useState<string | null>(null);
+    const [imgPreview, setImgPreview] = useState<string | null>(villa ? resolveImageUrl(villa.img) : null);
     const [additionalFiles, setAdditionalFiles] = useState<File[]>([]);
     const imgRef = useRef<HTMLInputElement>(null);
 
-    function handleChange(field: keyof CreateInput, value: string | boolean) {
+    function handleChange(field: keyof VillaFormInput, value: string | boolean) {
         setForm(prev => ({ ...prev, [field]: value }));
         setFieldErrors(prev => ({ ...prev, [field]: undefined }));
     }
@@ -84,7 +103,7 @@ export default function VillaForm() {
     e.preventDefault();
     setGlobalError("");
 
-    const parsed = CreateSchema.safeParse(form);
+    const parsed = VillaFormSchema.safeParse(form);
     if (!parsed.success) {
         const errors: FieldErrors = {};
         parsed.error.issues.forEach(i => {
@@ -95,7 +114,7 @@ export default function VillaForm() {
         return;
     }
 
-    if (!imgFile) {
+    if (!imgFile && !villa) {
         setGlobalError("A main villa image is required");
         return;
     }
@@ -116,21 +135,16 @@ export default function VillaForm() {
     fd.append("breakfastIncluded", String(parsed.data.breakfastIncluded));
     fd.append("dinnerIncluded", String(parsed.data.dinnerIncluded));
 
-    (parsed.data.amenities || "")
-        .split(",").map(s => s.trim()).filter(Boolean)
-        .forEach(a => fd.append("amenities", a));
+    appendList(fd, "amenities", parsed.data.amenities);
+    appendList(fd, "houseRules", parsed.data.houseRules);
 
-    (parsed.data.houseRules || "")
-        .split(",").map(s => s.trim()).filter(Boolean)
-        .forEach(r => fd.append("houseRules", r));
-
-    fd.append("img", imgFile);
+    if (imgFile) fd.append("img", imgFile);
     additionalFiles.forEach(f => fd.append("additionalImages", f));
 
     try {
-        const result = await handleCreateVilla(fd);
+        const result = villa ? await handleUpdateVilla(villa._id, fd) : await handleCreateVilla(fd);
         if (!result.success) {
-            setGlobalError(result.message || "Failed to create villa");
+            setGlobalError(result.message || "Failed to save villa");
             setIsPending(false);
             return;
         }
@@ -178,11 +192,11 @@ export default function VillaForm() {
                         )}
                     </div>
                     <input ref={imgRef} type="file" accept="image/jpeg,image/png" style={{ display: "none" }} onChange={handleImgChange} />
-                    <p style={{ fontSize: "0.72rem", color: "#aaa" }}>Required — JPEG or PNG, max 5MB</p>
+                    <p style={{ fontSize: "0.72rem", color: "#aaa" }}>{villa ? "Choose a new image to replace this one" : "Required"} — JPEG or PNG, max 5MB</p>
                 </div>
 
                 <div style={{ marginBottom: "1rem" }}>
-                    <label style={lbl}>Additional Images (optional)</label>
+                    <label style={lbl}>Additional Images (optional{villa ? ", replaces the current ones" : ""})</label>
                     <input type="file" accept="image/jpeg,image/png" multiple onChange={handleAdditionalChange} style={{ fontSize: "0.82rem" }} />
                     {additionalFiles.length > 0 && (
                         <p style={{ fontSize: "0.72rem", color: "#aaa", marginTop: 4 }}>{additionalFiles.length} file(s) selected</p>
@@ -328,7 +342,7 @@ export default function VillaForm() {
                     fontWeight: 600, letterSpacing: "0.04em",
                     cursor: isPending ? "not-allowed" : "pointer",
                 }}>
-                    {isPending ? "Creating…" : "Create Villa"}
+                    {isPending ? "Saving…" : villa ? "Save Changes" : "Create Villa"}
                 </button>
             </form>
         </div>

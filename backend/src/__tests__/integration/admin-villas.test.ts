@@ -98,6 +98,15 @@ describe("Admin Villa CRUD - Create", () => {
     expect(res.body.data.img).toMatch(/^\/uploads\//);
   });
 
+  it("gives each villa its own web address, also when two share a name", async () => {
+    const token = await createAdminAndToken();
+    const create = () =>
+      buildVillaFormRequest(request(app).post(API).set("Authorization", `Bearer ${token}`), { name: "Café Himāl" });
+
+    expect((await create()).body.data.slug).toBe("cafe-himal");
+    expect((await create()).body.data.slug).toBe("cafe-himal-2");
+  });
+
   it("rejects creating a villa without a main image", async () => {
     const token = await createAdminAndToken();
 
@@ -214,6 +223,61 @@ describe("Admin Villa CRUD - Update", () => {
 
     expect(res.status).toBe(200);
     expect(res.body.data.img).not.toBe("/uploads/oldimg.jpg");
+  });
+});
+
+describe("Admin Villa CRUD - Partial updates and form values", () => {
+  const details = {
+    name: "Villa D", location: "Pokhara", address: "Lakeside", price: 10000,
+    guests: 4, rooms: 2, baths: 1, type: "Villa", img: "/uploads/d.jpg", description: "Test villa",
+  };
+
+  it("leaves every field that was not sent as it was", async () => {
+    const token = await createAdminAndToken();
+    const villa = await VillaModel.create({
+      ...details, tag: "popular", amenities: ["Pool"], houseRules: ["No smoking"],
+      breakfastIncluded: true, dinnerIncluded: true, isActive: false,
+    });
+
+    const res = await request(app)
+      .put(`${API}/${villa._id}`)
+      .set("Authorization", `Bearer ${token}`)
+      .field("price", "12000");
+
+    expect(res.body.data).toMatchObject({
+      price: 12000, tag: "popular", amenities: ["Pool"], houseRules: ["No smoking"],
+      breakfastIncluded: true, dinnerIncluded: true, isActive: false,
+    });
+  });
+
+  it("reads false, a single item and an empty list from form text", async () => {
+    const token = await createAdminAndToken();
+    const villa = await VillaModel.create({ ...details, houseRules: ["No smoking"], breakfastIncluded: true });
+
+    const res = await request(app)
+      .put(`${API}/${villa._id}`)
+      .set("Authorization", `Bearer ${token}`)
+      .field("breakfastIncluded", "false")
+      .field("isActive", "false")
+      .field("amenities", "Pool")
+      .field("houseRules", "");
+
+    expect(res.status).toBe(200);
+    expect(res.body.data).toMatchObject({
+      breakfastIncluded: false, isActive: false, amenities: ["Pool"], houseRules: [],
+    });
+  });
+
+  it("stores an upload under an image extension whatever its name", async () => {
+    const token = await createAdminAndToken();
+    const villa = await VillaModel.create(details);
+
+    const res = await request(app)
+      .put(`${API}/${villa._id}`)
+      .set("Authorization", `Bearer ${token}`)
+      .attach("img", fakeImage, { filename: "page.html", contentType: "image/png" });
+
+    expect(res.body.data.img).toMatch(/page\.png$/);
   });
 });
 

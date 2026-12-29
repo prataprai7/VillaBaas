@@ -2,7 +2,7 @@ import { UserService } from "../services/user.service";
 import { z } from "zod";
 import { ApiResponseHelper } from "../utils/apihelper.util";
 import { Request, Response } from "express";
-import { RegisterUserDTO, LoginUserDTO, UpdateUserDTO, ForgotPasswordDTO, ResetPasswordDTO } from "../dtos/user.dto";
+import { RegisterUserDTO, LoginUserDTO, UpdateProfileDTO, ForgotPasswordDTO, ResetPasswordDTO } from "../dtos/user.dto";
 
 const userService = new UserService();
 
@@ -46,7 +46,7 @@ export class UserController {
     async updateUser(req: Request, res: Response) {
         try {
             const userId = (req.user as any)._id;
-            const parsed = UpdateUserDTO.safeParse(req.body);
+            const parsed = UpdateProfileDTO.safeParse(req.body);
             if (!parsed.success) {
                 return ApiResponseHelper.error(res, z.prettifyError(parsed.error), 400);
             }

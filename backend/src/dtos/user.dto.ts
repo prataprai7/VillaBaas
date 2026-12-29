@@ -15,7 +15,15 @@ export const LoginUserDTO = UserSchema.pick({
 });
 export type LoginUserDTO = z.infer<typeof LoginUserDTO>;
 
-export const UpdateUserDTO = UserSchema.partial();
+// What a user may change on their own profile. "role" is deliberately absent.
+export const UpdateProfileDTO = UserSchema.omit({ role: true }).partial();
+export type UpdateProfileDTO = z.infer<typeof UpdateProfileDTO>;
+
+// What an admin may change on any user. "role" is redeclared without its
+// default, so leaving it out keeps the user's current role.
+export const UpdateUserDTO = UserSchema.extend({
+    role: z.enum(["admin", "user"]),
+}).partial();
 export type UpdateUserDTO = z.infer<typeof UpdateUserDTO>;
 
 export const CreateUserDTOAdmin = UserSchema.pick({

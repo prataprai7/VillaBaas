@@ -20,7 +20,7 @@ test.describe("Register and Login flow", () => {
     await expect(page).toHaveURL(/\/login\?registered=true/);
   });
 
-  test("logs in with the newly registered account and reaches the dashboard", async ({ page }) => {
+  test("logs in with the newly registered account and reaches the landing page", async ({ page }) => {
     const email = uniqueEmail();
 
     // Register first
@@ -37,7 +37,8 @@ test.describe("Register and Login flow", () => {
     await page.fill("#password", "Password123");
     await page.click('button[type="submit"]');
 
-    await expect(page).toHaveURL(/\/dashboard/);
+    await expect(page).toHaveURL(/3000\/$/);
+    await expect(page.getByRole("button", { name: "Your account" })).toBeVisible();
   });
 
   test("shows an error for invalid login credentials", async ({ page }) => {

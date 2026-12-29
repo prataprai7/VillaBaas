@@ -28,7 +28,10 @@ const storage = multer.diskStorage({
     // Prevents unicode characters (like macOS screenshot's narrow
     // no-break space) from corrupting the stored filename.
     const safeName = file.originalname.replace(/[^a-zA-Z0-9.\-_]/g, "_");
-    cb(null, uniqueSuffix + "-" + safeName);
+    // The extension comes from the accepted image type, not from the client,
+    // so an uploaded file can never be served as a web page or script.
+    const extension = file.mimetype === "image/png" ? ".png" : ".jpg";
+    cb(null, uniqueSuffix + "-" + path.parse(safeName).name + extension);
 },
 });
 

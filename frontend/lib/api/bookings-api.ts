@@ -1,119 +1,103 @@
 import { getTokenCookie } from "@/lib/api/cookies";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8089";
+const BOOKINGS = "/api/v1/auth/bookings";
+const KHALTI = "/api/v1/payments/khalti";
 
-export type BookingStatus = "paid" | "unpaid" | "cancelled" | "completed";
+/** Where a booking is. The backend works it out (booking-view.util.ts). */
+export type BookingStage =
+  | "requested"
+  | "declined"
+  | "expired"
+  | "confirmed"
+  | "unpaid"
+  | "booked"
+  | "completed"
+  | "cancelled";
 
+export const ARRIVALS = ["afternoon", "evening", "late", "unknown"] as const;
+export type Arrival = (typeof ARRIVALS)[number];
+
+/** Moments are ISO texts. Days of a stay are too, always at midnight UTC: read them with `dayOf`. */
 export interface Booking {
   _id: string;
-  userId: string;
+  villaId?: string; // missing on older bookings
   villaName: string;
-  villaType: string;
   location: string;
   image: string;
   checkIn: string;
   checkOut: string;
   guests: number;
-  pricePerNight: number;
-  totalPrice: number;
   nights: number;
-  status: BookingStatus;
+  totalPrice: number;
   paymentMethod?: string;
   createdAt: string;
-  updatedAt: string;
-}
 
-interface ApiEnvelope<T> {
-  status: number;
-  success: boolean;
-  message: string;
-  data: T;
-}
+  stage: BookingStage;
+  amountPaid: number;
+  /** What can be paid now: the advance, the rest, or the full price. */
+  amountDue: number;
 
-function authHeaders(): HeadersInit {
-  const token = getTokenCookie();
-  return {
-    "Content-Type": "application/json",
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  code?: string;
+  // Only on stays the guest asked the host for.
+  request?: {
+    guestName: string;
+    phone: string;
+    arrival: Arrival;
+    message?: string;
+    sentAt: string;
+    answerBy: string;
+    answeredAt?: string;
+    payBy?: string;
   };
+  terms?: { advance?: number; refundUntil?: string };
+  host?: { name: string; phone: string };
+  payments: { pidx: string; amount: number; paidAt: string }[];
+  refund?: { amount: number; dueAt: string; sentAt?: string };
 }
 
-async function unwrap<T>(res: Response): Promise<T> {
-  const body: ApiEnvelope<T> = await res.json();
-  if (!res.ok || !body.success) {
-    throw new Error(body.message || "Request failed");
+export const dayOf = (iso: string) => iso.slice(0, 10);
+
+export class ApiError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
   }
-  return body.data;
 }
 
-export interface CreateBookingPayload {
-  villaName: string;
-  villaType: string;
-  location: string;
-  image: string;
+async function call<T>(path: string, method = "GET", body?: object): Promise<T> {
+  const token = getTokenCookie();
+  const res = await fetch(`${API_URL}${path}`, {
+    method,
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    ...(body && { body: JSON.stringify(body) }),
+  });
+  const answer = await res.json();
+  if (!res.ok || !answer.success) throw new ApiError(answer.message || "Request failed", res.status);
+  return answer.data;
+}
+
+// The server looks up the villa and works out the price itself.
+export interface StayRequest {
+  villaId: string;
   checkIn: string;
   checkOut: string;
   guests: number;
-  pricePerNight: number;
+  guestName: string;
+  phone: string;
+  arrival: Arrival;
+  message?: string;
 }
 
-export async function createBooking(payload: CreateBookingPayload): Promise<Booking> {
-  const res = await fetch(`${API_URL}/api/v1/auth/bookings`, {
-    method: "POST",
-    headers: authHeaders(),
-    body: JSON.stringify(payload),
-  });
-  return unwrap<Booking>(res);
-}
+export const sendStayRequest = (request: StayRequest) => call<Booking>(`${BOOKINGS}/requests`, "POST", request);
 
-export async function getMyBookings(): Promise<Booking[]> {
-  const res = await fetch(`${API_URL}/api/v1/auth/bookings/my`, {
-    headers: authHeaders(),
-  });
-  return unwrap<Booking[]>(res);
-}
+export const cancelBooking = (id: string) => call<Booking>(`${BOOKINGS}/${id}/cancel`, "PATCH");
 
-export async function getBookingById(id: string): Promise<Booking> {
-  const res = await fetch(`${API_URL}/api/v1/auth/bookings/${id}`, {
-    headers: authHeaders(),
-  });
-  return unwrap<Booking>(res);
-}
+export const startKhaltiPayment = (bookingId: string) =>
+  call<{ payment_url: string }>(`${KHALTI}/initiate`, "POST", { bookingId });
 
-export async function cancelBooking(id: string): Promise<Booking> {
-  const res = await fetch(`${API_URL}/api/v1/auth/bookings/${id}/cancel`, {
-    method: "PATCH",
-    headers: authHeaders(),
-  });
-  return unwrap<Booking>(res);
-}
-
-export interface KhaltiInitiateResult {
-  pidx: string;
-  payment_url: string;
-  expires_at: string;
-  expires_in: number;
-}
-
-export async function initiateKhaltiPayment(bookingId: string): Promise<KhaltiInitiateResult> {
-  const res = await fetch(`${API_URL}/api/v1/payments/khalti/initiate`, {
-    method: "POST",
-    headers: authHeaders(),
-    body: JSON.stringify({ bookingId }),
-  });
-  return unwrap<KhaltiInitiateResult>(res);
-}
-
-export interface KhaltiVerifyResult {
-  status?: string; // present when NOT completed (e.g. "Pending")
-  _id?: string;     // present when payment succeeded — this is the paid booking
-  [key: string]: unknown;
-}
-
-export async function verifyKhaltiPayment(pidx: string, bookingId: string): Promise<KhaltiVerifyResult> {
-  const res = await fetch(
-    `${API_URL}/api/v1/payments/khalti/verify?pidx=${encodeURIComponent(pidx)}&bookingId=${encodeURIComponent(bookingId)}`,
-    { headers: authHeaders() }
-  );
-  return unwrap<KhaltiVerifyResult>(res);
-}
+/** The booking when the payment is complete, or only Khalti's status for it. */
+export const checkKhaltiPayment = (bookingId: string, pidx: string) =>
+  call<Booking | { status: string }>(`${KHALTI}/verify?${new URLSearchParams({ pidx, bookingId })}`);
