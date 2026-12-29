@@ -1,5 +1,5 @@
 import { Resend } from "resend";
-import { Arrival, DeclineReason, IBooking } from "../models/booking.model";
+import { Arrival, DeclineReason, IBooking, VillaHost } from "../models/booking.model";
 import { amountPaid } from "../utils/booking-view.util";
 import { hostShare } from "../utils/fee.util";
 
@@ -133,6 +133,7 @@ export async function sendBookingConfirmationEmail(to: string, name: string, boo
             ...stayRows(booking),
             ...moneyRows(booking),
             ...(booking.host ? [["Your host", `${booking.host.name}, ${booking.host.phone}`] as [string, string]] : []),
+            ...(booking.host?.address ? [["Address", booking.host.address] as [string, string]] : []),
         ],
         button: { label: "See your trip", path: tripPath(booking) },
     });
@@ -274,5 +275,36 @@ export async function sendHostCancelledEmail(to: string, booking: IBooking): Pro
         text: `${guestOf(booking)} isn't coming. Other guests can ask for these nights again.`,
         rows: stayRows(booking),
         button: { label: "Open your calendar", path: `/host/calendar?villa=${booking.villaId}` },
+    });
+}
+
+/** Tells the team that a villa waits to be checked. Only sent when BOOKINGS_EMAIL says where to. */
+export async function sendTeamListingEmail(villa: string, place: string, host: VillaHost): Promise<void> {
+    const to = process.env.BOOKINGS_EMAIL;
+    if (!to) return;
+    await send(to, `New villa to check: ${villa}`, {
+        title: "A new villa is waiting for you",
+        text: "Check the photos, the address and that it is theirs to rent out. Guests can't see it until you approve it.",
+        rows: [["Villa", `${villa}, ${place}`], ["Host", `${host.name}, ${host.phone}`]],
+        button: { label: "Check the villa", path: "/admin/listings" },
+    });
+}
+
+export async function sendListingApprovedEmail(to: string, name: string, villa: string): Promise<void> {
+    await send(to, `${villa} is on VillaKhoj`, {
+        title: "Your villa is on the site",
+        text: `Good news, ${name}. We checked ${villa}, and guests can ask for dates now. We email you about each request, and you have 24 hours to answer.`,
+        rows: [],
+        button: { label: "Open your host page", path: "/host" },
+        note: "Is it booked somewhere else too? Block those nights in your calendar first.",
+    });
+}
+
+export async function sendListingChangesEmail(to: string, name: string, villa: string, note: string, id: string): Promise<void> {
+    await send(to, `One more thing about ${villa}`, {
+        title: "Please change something first",
+        text: `Hello ${name}. We looked at ${villa}. Change what is below, then send it again.`,
+        rows: [["From our team", note]],
+        button: { label: "Open your villa", path: `/host/listings/${id}` },
     });
 }

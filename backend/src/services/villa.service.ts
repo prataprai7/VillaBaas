@@ -2,6 +2,7 @@ import { VillaMongoRepository } from "../repositories/villa.repository";
 import { CreateVillaDTO, UpdateVillaDTO } from "../dtos/villa.dto";
 import { IVilla } from "../models/villa.model";
 import { HttpException } from "../exceptions/http-exception";
+import { VillaPhotoMongoRepository } from "../repositories/villa-photo.repository";
 import { BookedNightMongoRepository } from "../repositories/booked-night.repository";
 import { BookingMongoRepository } from "../repositories/booking.repository";
 import { isoDay, listNights, toNepalDay } from "../utils/date.util";
@@ -9,6 +10,7 @@ import { slugify } from "../utils/slug.util";
 
 const villaRepository = new VillaMongoRepository();
 const nightRepository = new BookedNightMongoRepository();
+const photoRepository = new VillaPhotoMongoRepository();
 const bookingRepository = new BookingMongoRepository();
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -19,7 +21,7 @@ export class VillaService {
     }
 
     // The villa's name in its web address, with a number when it's taken.
-    private async freeSlug(name: string): Promise<string | undefined> {
+    async freeSlug(name: string): Promise<string | undefined> {
         const base = slugify(name);
         if (!base) return undefined; // e.g. a name in Nepali letters; the id is used instead
         let slug = base;
@@ -42,6 +44,7 @@ export class VillaService {
 
         const deleted = await villaRepository.delete(id);
         if (!deleted) throw new HttpException(500, "Failed to delete villa");
+        await photoRepository.removeUnused(existing._id, []);
         return deleted;
     }
 

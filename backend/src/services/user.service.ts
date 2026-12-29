@@ -1,4 +1,6 @@
 import { UserMongoRepository } from "../repositories/user.repository";
+import { ListingMongoRepository } from "../repositories/listing.repository";
+import { VillaPhotoMongoRepository } from "../repositories/villa-photo.repository";
 import { VillaMongoRepository } from "../repositories/villa.repository";
 import { RegisterUserDTO, LoginUserDTO, UpdateUserDTO, CreateUserDTOAdmin } from "../dtos/user.dto";
 import { IUser } from "../models/user.model";
@@ -11,6 +13,8 @@ import { sendPasswordResetEmail } from "./email.service";
 
 const userRepository = new UserMongoRepository();
 const villaRepository = new VillaMongoRepository();
+const listingRepository = new ListingMongoRepository();
+const photoRepository = new VillaPhotoMongoRepository();
 
 export class UserService {
     async registerUser(userData: RegisterUserDTO): Promise<IUser> {
@@ -90,12 +94,15 @@ export class UserService {
         const deleted = await userRepository.delete(id);
         if (!deleted) throw new HttpException(500, "Failed to delete user");
         await villaRepository.clearOwner({ ownerId: id });
+        for (const listing of await listingRepository.removeOf(id)) await photoRepository.removeUnused(listing._id, []);
         return deleted;
     }
 
     /** The user as the website and the app get it. `isHost` opens the host pages. */
     async withHosting(user: IUser) {
-        const isHost = Boolean(user.hostSince) && (await villaRepository.ownsAny(user._id.toString()));
+        const id = user._id.toString();
+        // Somebody who is still adding their first villa needs those pages too.
+        const isHost = (Boolean(user.hostSince) && (await villaRepository.ownsAny(id))) || (await listingRepository.hasOpen(id));
         return { ...user.toJSON(), isHost };
     }
 
