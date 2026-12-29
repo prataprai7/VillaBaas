@@ -6,7 +6,7 @@ import { phoneNumber } from "./booking.dto";
 
 const LOWEST = 1000;
 const HIGHEST = 1_000_000;
-const nightPrice = z.coerce
+export const nightPrice = z.coerce
     .number({ error: "Enter a price" })
     .int("Enter a price without paisa")
     .min(LOWEST, "Enter a price of NPR 1,000 or more")
