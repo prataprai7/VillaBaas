@@ -54,6 +54,15 @@ function AdminSidebar() {
         ),
     },
     {
+        href: "/admin/bookings", label: "Bookings",
+        icon: (
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8">
+                <rect x="4" y="5.5" width="16" height="15" rx="1.5"/>
+                <path d="M4 10.5h16M8.5 3v4M15.5 3v4"/>
+            </svg>
+        ),
+    },
+    {
         href: "/admin/users", label: "Users",
         icon: (
             <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8">
@@ -225,6 +234,7 @@ function AdminHeader() {
     const RESOURCE_LABELS: Record<string, string> = {
         users: "User",
         villas: "Villa",
+        bookings: "Booking",
     };
 
     const last = segments[segments.length - 1] ?? "admin";
@@ -235,6 +245,7 @@ function AdminHeader() {
         admin: "Overview",
         users: "Users",
         villas: "Villas",
+        bookings: "Bookings",
         create: `Create ${resourceLabel}`.trim(),
         edit: `Edit ${resourceLabel}`.trim(),
     };
