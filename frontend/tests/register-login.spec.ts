@@ -90,6 +90,7 @@ test("an email that has an account can't get a second one", async ({ page }) => 
 test("asking for a reset link, and using an old one", async ({ page }) => {
   await page.goto("/login");
   await page.getByRole("link", { name: "Forgot password?" }).click();
+  await expect(page).toHaveURL(/\/forgot-password/); // the page before has an email field too
   await page.getByLabel("Email").fill("doesnotexist@example.com");
   await page.getByRole("button", { name: "Send reset link" }).click();
   await expect(page.getByRole("heading", { name: "Check your email" })).toBeFocused();
