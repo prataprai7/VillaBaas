@@ -5,6 +5,16 @@ const BRAND_RED = "#DA0B00";
 export default function AdminPage() {
    const cards = [
     {
+        href: "/admin/listings",
+        label: "New villas",
+        desc: "Check the villas that hosts sent before guests can see them.",
+        icon: (
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke={BRAND_RED} strokeWidth="1.8">
+                <path d="M4 11.5L12 4.5l8 7M6 10v10h12V10M12 11.5v5M9.5 14h5"/>
+            </svg>
+        ),
+    },
+    {
         href: "/admin/users",
         label: "Users",
         desc: "Manage accounts, roles, and access permissions across the platform.",

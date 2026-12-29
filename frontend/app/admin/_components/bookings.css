@@ -280,3 +280,63 @@
   background: #fff;
   font: 400 0.95rem "DM Sans", sans-serif;
 }
+
+/* New villas to check */
+
+.ab .ab-listings {
+  margin-top: 24px;
+}
+
+.ab-listings dd a {
+  color: inherit;
+}
+
+.ab .ab-news {
+  margin-top: 20px;
+  padding: 16px 18px;
+  border-radius: 8px;
+  background: #eef4e8;
+}
+
+.ab-news a {
+  text-decoration: underline;
+}
+
+.ab .ab-photos {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.ab-photos a {
+  display: block;
+}
+
+.ab-photos img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.ab .ab-about {
+  margin-top: 18px;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.ab-form .ab-wide {
+  grid-column: 1 / -1;
+}
+
+.ab-form textarea {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 12px 14px;
+  border: 1.5px solid #8d8778;
+  border-radius: 8px;
+  background: #faf7f2;
+  font: 400 1rem/1.5 "DM Sans", sans-serif;
+}

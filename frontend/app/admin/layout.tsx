@@ -63,6 +63,14 @@ function AdminSidebar() {
         ),
     },
     {
+        href: "/admin/listings", label: "New villas",
+        icon: (
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8">
+                <path d="M4 11.5L12 4.5l8 7M6 10v10h12V10M12 11.5v5M9.5 14h5"/>
+            </svg>
+        ),
+    },
+    {
         href: "/admin/users", label: "Users",
         icon: (
             <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8">
@@ -235,6 +243,7 @@ function AdminHeader() {
         users: "User",
         villas: "Villa",
         bookings: "Booking",
+        listings: "New villa",
     };
 
     const last = segments[segments.length - 1] ?? "admin";
@@ -246,6 +255,7 @@ function AdminHeader() {
         users: "Users",
         villas: "Villas",
         bookings: "Bookings",
+        listings: "New villas",
         create: `Create ${resourceLabel}`.trim(),
         edit: `Edit ${resourceLabel}`.trim(),
     };
