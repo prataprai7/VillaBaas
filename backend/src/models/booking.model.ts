@@ -3,6 +3,9 @@ import mongoose, { Schema, Document } from "mongoose";
 export const ARRIVALS = ["afternoon", "evening", "late", "unknown"] as const;
 export type Arrival = (typeof ARRIVALS)[number];
 
+export const DECLINE_REASONS = ["dates", "guests", "repairs", "other"] as const;
+export type DeclineReason = (typeof DECLINE_REASONS)[number];
+
 // What the guest sent the host, and the answer. Bookings made without asking
 // the host first (the mobile app, and everything from before) don't have one.
 export interface StayRequest {
@@ -14,6 +17,7 @@ export interface StayRequest {
     answerBy: Date;
     answer?: "accepted" | "declined";
     answeredAt?: Date;
+    declineReason?: DeclineReason; // the guest sees it
     payBy?: Date;          // last moment to start the first payment
     closedNoticeAt?: Date; // when we told the guest nobody answered
 }
@@ -115,6 +119,7 @@ const BookingSchema: Schema = new Schema<IBooking>(
                 answerBy:       { type: Date, required: true },
                 answer:         { type: String, enum: ["accepted", "declined"] },
                 answeredAt:     { type: Date },
+                declineReason:  { type: String, enum: DECLINE_REASONS },
                 payBy:          { type: Date },
                 closedNoticeAt: { type: Date },
             }),
@@ -146,6 +151,7 @@ const BookingSchema: Schema = new Schema<IBooking>(
     { timestamps: true }
 );
 
+BookingSchema.index({ villaId: 1, checkOut: 1 });
 BookingSchema.index({ code: 1 }, { unique: true, sparse: true });
 
 export const BookingModel = mongoose.model<IBooking>("Booking", BookingSchema);

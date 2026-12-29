@@ -1,6 +1,6 @@
 import mongoose, { Schema, Document } from "mongoose";
 import { VillaType } from "../types/villa.type";
-import { VillaPricing } from "../utils/pricing.util";
+import { NightPrice, VillaPricing } from "../utils/pricing.util";
 import { VillaTerms } from "../utils/terms.util";
 import type { VillaHost } from "./booking.model";
 
@@ -24,8 +24,10 @@ export interface IVilla extends VillaType, Document {
     area?: string;
     categories: string[];
     pricing?: VillaPricing;
+    nightPrices: NightPrice[];
     terms?: VillaTerms;
     host?: VillaHost; // private: never part of a villa sent to visitors
+    ownerId?: mongoose.Types.ObjectId; // the account that manages this villa, also private
     externalRating?: ExternalRating;
     photos: VillaPhoto[];
     checkIn?: string;
@@ -84,6 +86,11 @@ const VillaMongoSchema: Schema = new Schema<IVilla>(
             ),
             default: undefined,
         },
+        // Single nights the host gave another price. It takes the place of the usual one.
+        nightPrices: {
+            type: [new Schema({ night: String, price: Number }, { _id: false })],
+            default: [],
+        },
         // What the host asks for first and until when a guest can cancel for free.
         // What is missing here, the team fills in when it accepts a request.
         terms: {
@@ -102,6 +109,7 @@ const VillaMongoSchema: Schema = new Schema<IVilla>(
             default: undefined,
             select: false,
         },
+        ownerId: { type: Schema.Types.ObjectId, ref: "User", select: false, index: true },
         externalRating: {
             type: new Schema(
                 { score: Number, outOf: Number, source: String, reviews: Number },

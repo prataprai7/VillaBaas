@@ -29,3 +29,6 @@ export function parseIsoDay(value: unknown): Date | null {
     const date = new Date(`${value}T00:00:00Z`);
     return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value) ? date : null;
 }
+
+/** The other way round: a stored night as "2027-01-08". */
+export const isoDay = (date: Date): string => date.toISOString().slice(0, 10);

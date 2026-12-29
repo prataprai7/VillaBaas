@@ -1,4 +1,4 @@
-import { listNights } from "./date.util";
+import { isoDay, listNights } from "./date.util";
 
 /**
  * What a villa's `price` covers. `price` is for guestsFrom to guestsIncluded
@@ -14,9 +14,16 @@ export interface VillaPricing {
     approximate?: boolean;
 }
 
+/** Another price for one night, such as a festival. `night` is a day like "2027-01-08". */
+export interface NightPrice {
+    night: string;
+    price: number;
+}
+
 export interface PricedVilla {
     price: number;
     pricing?: VillaPricing | null;
+    nightPrices?: NightPrice[] | null;
 }
 
 export type UnknownPriceReason = "onRequest" | "guests" | "days";
@@ -25,26 +32,29 @@ export type StayPrice =
     | { known: true; total: number }
     | { known: false; reason: UnknownPriceReason };
 
+/** What a night costs when the host didn't give it a price of its own. */
+export function usualNightPrice({ price, pricing }: PricedVilla, night: Date): number | undefined {
+    const isUsualDay = !pricing?.days?.length || pricing.days.includes(night.getUTCDay());
+    return (isUsualDay ? price : pricing?.otherDaysPrice) || undefined;
+}
+
 /**
  * The full price of a stay. Keep in step with frontend/lib/pricing.ts, which
  * shows the same total before the guest books.
  */
 export function priceStay(villa: PricedVilla, checkIn: Date, checkOut: Date, guests: number): StayPrice {
-    if (villa.price <= 0) return { known: false, reason: "onRequest" };
-
     const nights = listNights(checkIn, checkOut);
     const { pricing } = villa;
-    if (!pricing) return { known: true, total: villa.price * nights.length };
+    const own = new Map(villa.nightPrices?.map(({ night, price }) => [night, price]));
 
-    const extraGuests = Math.max(0, guests - pricing.guestsIncluded);
-    if (extraGuests > 0 && !pricing.extraGuestPrice) return { known: false, reason: "guests" };
+    const extraGuests = pricing ? Math.max(0, guests - pricing.guestsIncluded) : 0;
+    const extraGuestPrice = pricing?.extraGuestPrice ?? 0;
 
-    let total = extraGuests * (pricing.extraGuestPrice ?? 0) * nights.length;
-    for (const night of nights) {
-        const isUsualDay = !pricing.days?.length || pricing.days.includes(night.getUTCDay());
-        const nightPrice = isUsualDay ? villa.price : pricing.otherDaysPrice;
-        if (!nightPrice) return { known: false, reason: "days" };
-        total += nightPrice;
-    }
-    return { known: true, total };
+    const prices = nights.map((night) => own.get(isoDay(night)) ?? usualNightPrice(villa, night));
+    const hasGap = prices.some((price) => !price);
+
+    if (hasGap && villa.price <= 0) return { known: false, reason: "onRequest" };
+    if (extraGuests > 0 && !extraGuestPrice) return { known: false, reason: "guests" };
+    if (hasGap) return { known: false, reason: "days" };
+    return { known: true, total: prices.reduce<number>((sum, price) => sum + price! + extraGuests * extraGuestPrice, 0) };
 }

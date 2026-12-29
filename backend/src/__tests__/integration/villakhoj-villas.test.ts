@@ -62,6 +62,11 @@ describe("VillaKhoj villas", () => {
         expect((await VillaModel.findOne({ slug: "lavanya-villa" }))?.price).toBe(31000);
         await seedVillaKhoj(VILLAKHOJ_VILLAS, { update: true, hideOlder: false });
         expect((await VillaModel.findOne({ slug: "lavanya-villa" }))?.price).toBe(30000);
+
+        // Once a villa has a host, its prices are the host's.
+        await VillaModel.updateOne({ slug: "lavanya-villa" }, { price: 33000, ownerId: new mongoose.Types.ObjectId() });
+        await seedVillaKhoj(VILLAKHOJ_VILLAS, { update: true, hideOlder: false });
+        expect((await VillaModel.findOne({ slug: "lavanya-villa" }))?.price).toBe(33000);
     });
 
     it("doesn't find a hidden villa by its address name", async () => {

@@ -1,4 +1,5 @@
-import { BookingModel, BookingPayment, BookingTerms, IBooking, KhaltiAttempt, VillaHost } from "../models/booking.model";
+import { BookingModel, BookingPayment, BookingTerms, DeclineReason, IBooking, KhaltiAttempt, VillaHost } from "../models/booking.model";
+import { IVilla } from "../models/villa.model";
 
 // Older bookings have no list of payments at all.
 const samePayments = ({ payments }: IBooking) =>
@@ -74,8 +75,11 @@ export class BookingMongoRepository {
         return this.answerRequest(id, "accepted", { "request.payBy": payBy, holdUntil: payBy, host, terms });
     }
 
-    async declineRequest(id: string): Promise<IBooking | null> {
-        return this.answerRequest(id, "declined", { status: "cancelled" });
+    async declineRequest(id: string, reason?: DeclineReason): Promise<IBooking | null> {
+        return this.answerRequest(id, "declined", {
+            status: "cancelled",
+            ...(reason && { "request.declineReason": reason }),
+        });
     }
 
     private async answerRequest(id: string, answer: "accepted" | "declined", changes: object): Promise<IBooking | null> {
@@ -104,6 +108,24 @@ export class BookingMongoRepository {
             .sort({ createdAt: -1 })
             .limit(limit)
             .populate("userId", "firstName lastName email");
+    }
+
+    /** Bookings of these villas that end after a day, also those from before villaId was stored. */
+    async findForVillas(villas: Pick<IVilla, "_id" | "name" | "location">[], endsAfter: Date): Promise<IBooking[]> {
+        return BookingModel.find({
+            checkOut: { $gte: endsAfter },
+            $or: [
+                { villaId: { $in: villas.map((villa) => villa._id) } },
+                ...villas.map(({ name, location }) => ({
+                    villaId: { $exists: false },
+                    status: "paid",
+                    villaName: name,
+                    location,
+                })),
+            ],
+        })
+            .sort({ checkIn: 1 })
+            .populate("userId", "firstName lastName");
     }
 
     async markRefundSent(id: string): Promise<IBooking | null> {

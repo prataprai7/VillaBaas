@@ -22,7 +22,10 @@ export async function seedVillaKhoj(villas: SeedVilla[], options: SeedOptions) {
             result.added.push(villa.name);
         } else if (older || options.update) {
             // Old bookings find their villa by name and location, so keep the location.
-            const { location, ...fields } = villa;
+            const { location, price, pricing, ...rest } = villa;
+            // A villa with a host has the prices the host set.
+            const hosted = await VillaModel.exists({ _id: existing._id, ownerId: { $exists: true } });
+            const fields = hosted ? rest : { ...rest, price, ...(pricing && { pricing }) };
             await VillaModel.updateOne({ _id: existing._id }, { $set: fields });
             result.updated.push(villa.name);
         } else {

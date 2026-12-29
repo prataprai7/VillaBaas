@@ -4,7 +4,7 @@ import { IVilla } from "../models/villa.model";
 import { HttpException } from "../exceptions/http-exception";
 import { BookedNightMongoRepository } from "../repositories/booked-night.repository";
 import { BookingMongoRepository } from "../repositories/booking.repository";
-import { listNights, toNepalDay } from "../utils/date.util";
+import { isoDay, listNights, toNepalDay } from "../utils/date.util";
 import { slugify } from "../utils/slug.util";
 
 const villaRepository = new VillaMongoRepository();
@@ -12,7 +12,6 @@ const nightRepository = new BookedNightMongoRepository();
 const bookingRepository = new BookingMongoRepository();
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const isoDay = (date: Date) => date.toISOString().slice(0, 10);
 
 export class VillaService {
     async createVilla(data: CreateVillaDTO & { img: string; additionalImages: string[] }): Promise<IVilla> {

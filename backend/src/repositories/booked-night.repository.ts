@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { BookedNightModel, IBookedNight } from "../models/booked-night.model";
+import { BlockReason, BookedNightModel, IBookedNight } from "../models/booked-night.model";
 import { listNights } from "../utils/date.util";
 
 const MAX_CLAIM_ATTEMPTS = 5;
@@ -74,6 +74,38 @@ export class BookedNightMongoRepository {
             night: { $gte: from, $lt: to },
             $or: [{ expiresAt: null }, { expiresAt: { $gt: new Date() } }],
         });
+    }
+
+    /** Blocks nights for the host, all or none. Returns false when a guest has one of them. */
+    async block(villaId: mongoose.Types.ObjectId, nights: Date[], reason: BlockReason): Promise<boolean> {
+        const these = { villaId, night: { $in: nights } };
+        const guests = { ...these, blocked: { $exists: false } };
+
+        await BookedNightModel.init(); // the unique index must exist first
+        await BookedNightModel.deleteMany({ ...guests, expiresAt: { $lte: new Date() } });
+
+        for (let attempt = 0; attempt < MAX_CLAIM_ATTEMPTS; attempt++) {
+            if (await BookedNightModel.exists(guests)) return false;
+            const blocked = new Set((await BookedNightModel.find(these)).map((n) => n.night.getTime()));
+            const added = nights
+                .filter((night) => !blocked.has(night.getTime()))
+                .map((night) => ({ _id: new mongoose.Types.ObjectId(), villaId, night, blocked: reason, expiresAt: null }));
+            try {
+                await BookedNightModel.insertMany(added);
+            } catch (error: any) {
+                if (error?.code !== 11000) throw error;
+                // Someone took a night just now. Undo, and look again at who it was.
+                await BookedNightModel.deleteMany({ _id: { $in: added.map((n) => n._id) } });
+                continue;
+            }
+            await BookedNightModel.updateMany({ ...these, blocked: { $exists: true } }, { blocked: reason });
+            return true;
+        }
+        return false;
+    }
+
+    async unblock(villaId: mongoose.Types.ObjectId, nights: Date[]): Promise<void> {
+        await BookedNightModel.deleteMany({ villaId, night: { $in: nights }, blocked: { $exists: true } });
     }
 
     async release(bookingId: mongoose.Types.ObjectId): Promise<void> {
