@@ -1,6 +1,7 @@
-import { addDays, toDay, toUtc, weekday } from "../dates";
+import { addDays, todayInNepal, toDay, toUtc, weekday } from "../dates";
 import type { Lang } from "./config";
 import { MESSAGES, MessageKey } from "./messages";
+import { SERVER_MESSAGES_NE } from "./messages-booking";
 import { PLACE_NAMES_NE, VILLA_NAMES_NE } from "./names-ne";
 import { NEPALI_MONTHS, NEPALI_WEEKDAYS, startOfNepaliMonth, toNepaliDate } from "./nepali-calendar";
 
@@ -56,6 +57,16 @@ export function createI18n(lang: Lang) {
     return `${part} ${digits(clock)} बजे`;
   };
 
+  /** Both days of a stay. */
+  const dates = (from: string, to: string) => t("bk.dates", { from: date(from), to: date(to) });
+
+  /** A moment such as "2026-12-26T16:22:00Z", as day and time in Nepal. */
+  const moment = (iso: string) => {
+    const at = new Date(iso);
+    const clock = at.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kathmandu" });
+    return t("bk.moment", { date: date(todayInNepal(at)), time: time(clock) });
+  };
+
   /** [0,1,2,3,4] becomes "Sun–Thu". */
   const weekdays = (days: number[]) => {
     const names = nepali ? NEPALI_WEEKDAYS : WEEKDAYS_EN;
@@ -97,10 +108,14 @@ export function createI18n(lang: Lang) {
     money,
     place,
     date,
+    dates,
     time,
+    moment,
     weekdays,
     calendarMonth,
     weekdayNames: nepali ? NEPALI_WEEKDAYS : WEEKDAYS_EN,
+    /** An answer from the server, which only speaks English. */
+    server: (message: string) => (nepali ? SERVER_MESSAGES_NE[message] ?? message : message),
     villa: (name: string) => (nepali ? VILLA_NAMES_NE[name] ?? name : name),
   };
 }

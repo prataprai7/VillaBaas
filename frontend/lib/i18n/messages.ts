@@ -1,9 +1,13 @@
+import { BOOKING_MESSAGES } from "./messages-booking";
+
 /**
  * Every fixed text of the site, in English and Nepali. {name} is filled in by
  * the page. The Nepali was written by Claude and has not been checked by a
  * proofreader yet.
  */
 export const MESSAGES = {
+  ...BOOKING_MESSAGES,
+
   // Header, footer, shared
   "nav.villas": ["Villas", "भिल्ला"],
   "nav.places": ["Places", "ठाउँहरू"],
@@ -36,8 +40,8 @@ export const MESSAGES = {
   ],
   "error.title": ["This didn’t load", "यो खुलेन"],
   "error.text": [
-    "We couldn’t reach our villa list. Please try again in a minute.",
-    "भिल्लाको सूचीसम्म पुग्न सकिएन। केही बेरपछि फेरि प्रयास गर्नुहोस्।",
+    "We couldn’t reach our server. Please try again in a minute.",
+    "हाम्रो सर्भरसम्म पुग्न सकिएन। केही बेरपछि फेरि प्रयास गर्नुहोस्।",
   ],
   "notFound.title": ["This page isn’t here", "यो पृष्ठ यहाँ छैन"],
   "notFound.text": [
@@ -157,11 +161,11 @@ export const MESSAGES = {
   "home.altBedroom": ["Bedroom with a woven lamp", "बुनेको बत्ती भएको सुत्ने कोठा"],
   "home.how": ["Three steps to a stay", "बसाइका तीन चरण"],
   "home.step1": ["Choose your dates", "मिति छान्नुहोस्"],
-  "home.step1Text": ["Pick a villa, your nights and how many of you are coming.", "भिल्ला, रात र कति जना आउने छान्नुहोस्।"],
-  "home.step2": ["See the full price", "पूरा मूल्य हेर्नुहोस्"],
-  "home.step2Text": ["You see the total for your nights and your group before you book.", "बुक गर्नुअघि नै आफ्ना रात र समूहको जम्मा मूल्य देखिन्छ।"],
-  "home.step3": ["Book it", "बुक गर्नुहोस्"],
-  "home.step3Text": ["Log in and pay with Khalti, or choose to pay at the villa.", "लग इन गरेर Khalti बाट तिर्नुहोस्, वा भिल्लामै तिर्ने छान्नुहोस्।"],
+  "home.step1Text": ["Pick a villa, your nights and how many of you are coming. You see the full price right away.", "भिल्ला, रात र कति जना आउने छान्नुहोस्। पूरा मूल्य तुरुन्तै देखिन्छ।"],
+  "home.step2": ["The host says yes", "होस्टले हुन्छ भन्छन्"],
+  "home.step2Text": ["The host checks the calendar and answers within a day. You pay nothing until then.", "होस्टले पात्रो हेरेर एक दिनभित्र जवाफ दिन्छन्। त्यतिन्जेल केही तिर्नुपर्दैन।"],
+  "home.step3": ["Pay with Khalti", "Khalti बाट तिर्नुहोस्"],
+  "home.step3Text": ["The advance books the villa. You see what each host asks for before you pay.", "अग्रिम रकम तिरेपछि भिल्ला बुक हुन्छ। होस्टले कति माग्छन्, तिर्नुअघि नै देखिन्छ।"],
   "home.everyone": ["Bring everyone", "सबैलाई ल्याउनुहोस्"],
   "home.closingAlt": ["The Pipal Tree Mountain Villa and its pool above the Pokhara valley at sunset", "सूर्यास्तमा पोखरा उपत्यकामाथि पिपल ट्री माउन्टेन भिल्ला र पोखरी"],
   "home.unavailable": ["Our villa list isn’t loading right now. Please try again in a minute.", "अहिले भिल्लाको सूची खुलेन। केही बेरपछि फेरि प्रयास गर्नुहोस्।"],
@@ -281,15 +285,17 @@ export const MESSAGES = {
   "villa.byTime": ["By {time}", "{time}सम्म"],
   "villa.askHost": ["The host tells you after you book", "बुक गरेपछि होस्टले भन्नुहुन्छ"],
   "villa.paying": ["Paying and cancelling", "भुक्तानी र रद्द"],
-  "villa.payNow": ["Pay now", "अहिले तिर्ने"],
-  "villa.payNowText": ["The full price, on Khalti’s own page", "पूरा मूल्य, Khalti कै पृष्ठमा"],
-  "villa.payLater": ["Pay at the villa", "भिल्लामा तिर्ने"],
-  "villa.payLaterText": ["The full price, when you arrive", "पूरा मूल्य, आइपुगेपछि"],
+  "villa.payNow": ["When the host confirms", "होस्टले पक्का गरेपछि"],
+  "villa.payNowText": ["{share} of the price, on Khalti’s own page", "मूल्यको {share}, Khalti कै पृष्ठमा"],
+  "villa.payNowAmount": ["{amount}, on Khalti’s own page", "{amount}, Khalti कै पृष्ठमा"],
+  "villa.payNowAll": ["The full price, on Khalti’s own page", "पूरा मूल्य, Khalti कै पृष्ठमा"],
+  "villa.payNowAsk": ["The host tells you how much, before you pay", "कति तिर्ने भन्ने होस्टले तिर्नुअघि नै बताउँछन्"],
+  "villa.payLater": ["The rest", "बाँकी रकम"],
+  "villa.payLaterText": ["{n} days before you arrive", "तपाईं आउनुभन्दा {n} दिनअघि"],
+  "villa.payLate": ["If you arrive sooner than that, you pay the full price at once", "त्योभन्दा छिटो आउने भए पूरै मूल्य एकैचोटि तिर्नुपर्छ"],
   "villa.cancel": ["Cancelling", "रद्द गर्ने"],
-  "villa.cancelText": [
-    "Before you pay, in My trips. A paid booking can’t be cancelled on the site yet",
-    "तिर्नुअघि मेरा यात्राबाट। तिरिसकेको बुकिङ अहिले साइटबाट रद्द गर्न मिल्दैन",
-  ],
+  "villa.cancelText": ["A full refund if you cancel at least {n} days before you arrive. No refund later than that", "आउनुभन्दा कम्तीमा {n} दिनअघि रद्द गरे पूरै फिर्ता। त्यसपछि फिर्ता हुँदैन"],
+  "villa.cancelAsk": ["The host tells you before you pay. A request is free to cancel", "तिर्नुअघि होस्टले बताउँछन्। अनुरोध रद्द गर्न पैसा लाग्दैन"],
   "villa.quote": ["“I’ve stayed at 100 Airbnbs and this one checked all the boxes.”", "“म १०० वटा Airbnb मा बसिसकेँ, यसमा भने चाहिएको सबै कुरा थियो।”"],
   "villa.quoteBy": ["A guest, quoted on the owner’s page", "एक पाहुना, मालिकको पृष्ठबाट उद्धृत"],
   "villa.vrbo": ["10 out of 10", "१० मा १०"],
@@ -303,10 +309,10 @@ export const MESSAGES = {
   "book.label": ["Book this villa", "यो भिल्ला बुक गर्नुहोस्"],
   "book.choose": ["Choose your dates", "मिति छान्नुहोस्"],
   "book.chooseLeave": ["Choose when you leave", "निस्कने दिन छान्नुहोस्"],
-  "book.go": ["Book these dates", "यी मिति बुक गर्नुहोस्"],
+  "book.go": ["Ask for these dates", "यी मिति माग्नुहोस्"],
   "book.total": ["Total", "जम्मा"],
-  "book.note": ["You pay with Khalti, or at the villa.", "Khalti बाट वा भिल्लामै तिर्नुहोस्।"],
-  "book.login": ["You’ll log in first, then come back here to finish.", "पहिले लग इन हुन्छ, अनि बुकिङ पूरा हुन्छ।"],
+  "book.note": ["You pay nothing until the host says yes.", "होस्टले हुन्छ नभनेसम्म केही तिर्नुपर्दैन।"],
+  "book.login": ["You’ll log in first, then come back here to finish. You pay nothing today.", "पहिले लग इन हुन्छ, अनि यहीँ फर्किन्छ। आज केही तिर्नुपर्दैन।"],
   "book.unknown.onRequest": [
     "The host sets this price for each stay, so it can’t be booked on the site yet.",
     "यो मूल्य होस्टले हरेक बसाइका लागि तोक्नुहुन्छ, त्यसैले अहिले साइटबाट बुक गर्न मिल्दैन।",
