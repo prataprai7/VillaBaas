@@ -1,29 +1,111 @@
 "use server";
 
-import { setServerAuthCookies, getServerToken } from "../api/server-cookies";
+import type { ZodType } from "zod";
+import { apiForgotPassword, apiLogin, apiRegister, apiResetPassword, apiUpdateProfile, apiWhoami } from "../api/auth";
+import { ApiError } from "../api/bookings-api";
+import { getServerToken, setServerAuthCookies } from "../api/server-cookies";
+import type { MessageKey } from "../i18n/messages";
+import { afterLogin, safeNext, withNext } from "../next-path";
 import {
-  RegisterSchema,
-  LoginSchema,
-  UpdateProfileSchema,
   ChangePasswordSchema,
   ForgotPasswordSchema,
+  LoginSchema,
+  RegisterSchema,
   ResetPasswordSchema,
+  splitName,
+  UpdateProfileSchema,
 } from "../validations/auth-schemas";
-import { apiRegister, apiLogin, apiWhoami, apiUpdateProfile, apiForgotPassword, apiResetPassword } from "../api/auth";
 
+/** How a log in or sign up form went. Texts are keys, so the form can show them in the visitor's language. */
+export interface FormAnswer {
+  ok: boolean;
+  /** Where to go now. */
+  to?: string;
+  /** Per field. */
+  problems?: Record<string, MessageKey>;
+  /** About the whole form. */
+  failure?: MessageKey;
+}
 
-// Define types inline — avoids RSC boundary stripping export type
-export type RegisterInput = {
-  firstName: string;
-  lastName: string;
-  email: string;
-  password: string;
-};
+/** Checks what came in, then does it. `refused` says what it means when the server says no. */
+async function answer<T>(
+  schema: ZodType<T, any, unknown>,
+  input: unknown,
+  act: (data: T) => Promise<{ to?: string } | void>,
+  refused: (error: ApiError) => Omit<FormAnswer, "ok">
+): Promise<FormAnswer> {
+  const parsed = schema.safeParse(input);
+  if (!parsed.success) {
+    const problems: Record<string, MessageKey> = {};
+    for (const issue of parsed.error.issues) problems[String(issue.path[0])] ??= issue.message as MessageKey;
+    return { ok: false, problems };
+  }
+  try {
+    return { ok: true, ...(await act(parsed.data)) };
+  } catch (error) {
+    if (error instanceof ApiError && error.status < 500) return { ok: false, ...refused(error) };
+    console.error("The API did not answer a log in or sign up form", error);
+    return { ok: false, failure: "error.text" };
+  }
+}
 
-export type LoginInput = {
-  email: string;
-  password: string;
-};
+async function logIn(email: string, password: string, keep: boolean, next: string | null): Promise<string> {
+  const { user, token } = (await apiLogin({ email, password })).data;
+  await setServerAuthCookies(token, user, keep);
+  return afterLogin(next, user.role);
+}
+
+export async function loginAction(input: unknown, keep: boolean, next: string | null): Promise<FormAnswer> {
+  return answer(
+    LoginSchema,
+    input,
+    async ({ email, password }) => ({ to: await logIn(email, password, keep === true, safeNext(next)) }),
+    () => ({ failure: "auth.wrong" })
+  );
+}
+
+/** Makes the account and logs in to it. */
+export async function registerAction(input: unknown, next: string | null): Promise<FormAnswer> {
+  return answer(
+    RegisterSchema,
+    input,
+    async ({ name, email, password }) => {
+      await apiRegister({ ...splitName(name), email, password });
+      const back = safeNext(next);
+      try {
+        return { to: await logIn(email, password, true, back) };
+      } catch (error) {
+        // The account is there, so sending the form again would only say that the email is taken.
+        console.error("A new account could not be logged in", error);
+        return { to: withNext("/login", back) };
+      }
+    },
+    (error) =>
+      /already exists/i.test(error.message)
+        ? { problems: { email: "auth.emailTaken" } }
+        : { failure: "auth.signupRefused" }
+  );
+}
+
+export async function forgotPasswordAction(input: unknown): Promise<FormAnswer> {
+  return answer(
+    ForgotPasswordSchema,
+    input,
+    async ({ email }) => void (await apiForgotPassword(email)),
+    () => ({ problems: { email: "auth.emailWrong" } })
+  );
+}
+
+export async function resetPasswordAction(token: string, input: unknown): Promise<FormAnswer> {
+  return answer(
+    ResetPasswordSchema,
+    input,
+    async ({ password }) => void (await apiResetPassword(token, { password, confirmPassword: password })),
+    () => ({ failure: "auth.linkOld" })
+  );
+}
+
+// The older profile page
 
 export interface ActionResult {
   success: boolean;
@@ -31,44 +113,6 @@ export interface ActionResult {
   error?: string;
   data?: unknown;
   fieldErrors?: Record<string, string>;
-}
-
-export async function registerAction(input: RegisterInput): Promise<ActionResult> {
-  const parsed = RegisterSchema.safeParse(input);
-  if (!parsed.success) {
-    const fieldErrors: Record<string, string> = {};
-    parsed.error.issues.forEach((i) => {
-      const f = i.path[0] as string;
-      if (!fieldErrors[f]) fieldErrors[f] = i.message;
-    });
-    return { success: false, fieldErrors };
-  }
-  try {
-    await apiRegister(parsed.data);
-    return { success: true, message: "Account created successfully" };
-  } catch (err: unknown) {
-    return { success: false, message: err instanceof Error ? err.message : "Registration failed" };
-  }
-}
-
-export async function loginAction(input: LoginInput): Promise<ActionResult> {
-  const parsed = LoginSchema.safeParse(input);
-  if (!parsed.success) {
-    const fieldErrors: Record<string, string> = {};
-    parsed.error.issues.forEach((i) => {
-      const f = i.path[0] as string;
-      if (!fieldErrors[f]) fieldErrors[f] = i.message;
-    });
-    return { success: false, fieldErrors };
-  }
-  try {
-    const response = await apiLogin(parsed.data);
-    const { user, token } = response.data;
-    await setServerAuthCookies(token, user);
-    return { success: true, data: { user, token } };
-  } catch (err: unknown) {
-    return { success: false, message: err instanceof Error ? err.message : "Login failed" };
-  }
 }
 
 export async function whoamiAction(): Promise<ActionResult> {
@@ -135,44 +179,5 @@ export async function changePasswordAction(input: {
     return { success: true, message: "Password changed successfully" };
   } catch (err: unknown) {
     return { success: false, message: err instanceof Error ? err.message : "Password change failed" };
-  }
-}
-
-export async function forgotPasswordAction(input: { email: string }): Promise<ActionResult> {
-  const parsed = ForgotPasswordSchema.safeParse(input);
-  if (!parsed.success) {
-    const fieldErrors: Record<string, string> = {};
-    parsed.error.issues.forEach((i) => {
-      const f = i.path[0] as string;
-      if (!fieldErrors[f]) fieldErrors[f] = i.message;
-    });
-    return { success: false, fieldErrors };
-  }
-  try {
-    await apiForgotPassword(parsed.data.email);
-    return { success: true, message: "If an account exists for this email, a reset link has been sent." };
-  } catch (err: unknown) {
-    return { success: false, message: err instanceof Error ? err.message : "Something went wrong" };
-  }
-}
-
-export async function resetPasswordAction(
-  token: string,
-  input: { password: string; confirmPassword: string }
-): Promise<ActionResult> {
-  const parsed = ResetPasswordSchema.safeParse(input);
-  if (!parsed.success) {
-    const fieldErrors: Record<string, string> = {};
-    parsed.error.issues.forEach((i) => {
-      const f = i.path[0] as string;
-      if (!fieldErrors[f]) fieldErrors[f] = i.message;
-    });
-    return { success: false, fieldErrors };
-  }
-  try {
-    await apiResetPassword(token, parsed.data);
-    return { success: true, message: "Password reset successfully." };
-  } catch (err: unknown) {
-    return { success: false, message: err instanceof Error ? err.message : "Reset failed" };
   }
 }

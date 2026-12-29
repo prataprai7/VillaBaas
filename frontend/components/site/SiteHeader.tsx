@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/lib/contexts/AuthContext";
 import { usePreferences } from "@/lib/i18n/PreferencesProvider";
 import { spreadFrom } from "@/lib/motion";
+import { safeNext, withNext } from "@/lib/next-path";
 import { useDismiss } from "@/lib/use-dismiss";
 import Icon from "./Icon";
 import Logo from "./Logo";
@@ -33,7 +34,7 @@ export default function SiteHeader() {
         { href: "/dashboard/profile", label: t("nav.profile") },
         ...(user.role === "admin" ? [{ href: "/admin", label: t("nav.admin") }] : []),
       ]
-    : [{ href: `/login?next=${encodeURIComponent(pathname)}`, label: t("nav.login") }];
+    : [{ href: withNext("/login", isHome ? null : safeNext(pathname)), label: t("nav.login") }];
 
   return (
     <header className={`vk-header${isHome ? " vk-header-home" : ""}`}>
@@ -69,7 +70,7 @@ export default function SiteHeader() {
         <Link
           className="vk-header-login"
           href={account[0].href}
-          aria-current={pathname.startsWith("/trips") ? "page" : undefined}
+          aria-current={pathname.startsWith(user ? "/trips" : "/login") ? "page" : undefined}
         >
           {account[0].label}
         </Link>

@@ -1,20 +1,16 @@
 import { expect, Page } from "@playwright/test";
 import { addDays, todayInNepal } from "../lib/dates";
 
-/** Creates an account from the log in or sign up page that is open, then logs in. */
-export async function signUpAndLogIn(page: Page) {
-  const email = `e2e-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`;
-  await expect(page).toHaveURL(/\/signup/);
-  await page.fill("#firstName", "Test");
-  await page.fill("#lastName", "Guest");
-  await page.fill("#email", email);
-  await page.fill("#password", "Password123");
-  await page.click('button[type="submit"]');
-  await expect(page).toHaveURL(/\/login\?registered=true/);
+export const uniqueEmail = () => `e2e-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`;
+export const PASSWORD = "Password123";
 
-  await page.fill("#email", email);
-  await page.fill("#password", "Password123");
-  await page.click('button[type="submit"]');
+/** Creates an account from the sign up page that is open. That logs in too. */
+export async function signUp(page: Page, email = uniqueEmail()) {
+  await expect(page).toHaveURL(/\/signup/);
+  await page.getByLabel("Full name").fill("Test Guest");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
+  await page.getByRole("button", { name: "Create account" }).click();
 }
 
 /** A stay soon enough to be in the first two months of the calendar. */

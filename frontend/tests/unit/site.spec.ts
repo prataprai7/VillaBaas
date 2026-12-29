@@ -3,7 +3,7 @@ import { cardSizes } from "../../components/villas/card-rows";
 import { countNights, isDay, listNights, readStay, todayInNepal } from "../../lib/dates";
 import { MESSAGES } from "../../lib/i18n/messages";
 import { toNepaliDate } from "../../lib/i18n/nepali-calendar";
-import { readNextPath, withNext } from "../../lib/next-path";
+import { afterLogin, safeNext, withNext } from "../../lib/next-path";
 import { readSearch, writeSearch } from "../../lib/search-query";
 
 test("days are counted without a time zone", () => {
@@ -20,11 +20,18 @@ test("dates in the Nepali calendar", () => {
 });
 
 test("after log in, only addresses on this site are followed", () => {
-  expect(readNextPath("?next=%2Fvillas%3Fguests%3D2")).toBe("/villas?guests=2");
-  for (const bad of ["https://evil.example", "//evil.example", "/\\evil.example", "/\t/evil.example", "villas", ""]) {
-    expect(readNextPath(`?next=${encodeURIComponent(bad)}`)).toBeNull();
-  }
-  expect(withNext("/login?registered=true", "/a?b=1")).toBe("/login?registered=true&next=%2Fa%3Fb%3D1");
+  expect(safeNext("/villas?guests=2")).toBe("/villas?guests=2");
+  expect(safeNext("/login-tips")).toBe("/login-tips");
+  const bad = ["https://evil.example", "//evil.example", "/\\evil.example", "/\t/evil.example", "villas", "", undefined, ["/villas"]];
+  for (const next of bad) expect(safeNext(next)).toBeNull();
+  // Nobody is sent back to a page for logging in
+  for (const next of ["/login", "/signup?next=%2Ftrips", "/reset-password/abc"]) expect(safeNext(next)).toBeNull();
+
+  expect(withNext("/login", "/a?b=1")).toBe("/login?next=%2Fa%3Fb%3D1");
+  expect(withNext("/login", null)).toBe("/login");
+  expect(afterLogin("/villas", "admin")).toBe("/villas");
+  expect(afterLogin(null, "admin")).toBe("/admin");
+  expect(afterLogin(null, "user")).toBe("/trips");
 });
 
 test("a search survives the address, and nonsense is ignored", () => {

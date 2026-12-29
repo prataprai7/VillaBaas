@@ -1,6 +1,6 @@
 import { test, expect, Page } from "@playwright/test";
 import { addDays, todayInNepal } from "../lib/dates";
-import { signUpAndLogIn } from "./helpers";
+import { signUp } from "./helpers";
 
 // Far enough ahead for a full refund.
 const checkIn = addDays(todayInNepal(), 40);
@@ -11,8 +11,9 @@ async function openRequest(page: Page) {
   await page.goto(`/villas/marsierra-villa?checkIn=${checkIn}&checkOut=${checkOut}&guests=2`);
   await page.locator(".vk-book-card").getByRole("link", { name: "Ask for these dates" }).click();
   await expect(page).toHaveURL(/\/login\?next=/);
-  await page.getByRole("link", { name: "Register" }).first().click();
-  await signUpAndLogIn(page);
+  await expect(page.getByText("Log in to book Marsierra Villa.")).toBeVisible();
+  await page.getByRole("main").getByRole("link", { name: "Create an account" }).click();
+  await signUp(page);
   await expect(page).toHaveURL(new RegExp(`/villas/[^/]+/book\\?checkIn=${checkIn}`));
   await expect(page.getByRole("heading", { name: "Review your request" })).toBeVisible();
 }
