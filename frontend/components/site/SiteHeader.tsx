@@ -30,6 +30,7 @@ export default function SiteHeader() {
   ];
   const account = user
     ? [
+        ...(user.isHost ? [{ href: "/host", label: t("nav.hosting") }] : []),
         { href: "/trips", label: t("nav.trips") },
         { href: "/dashboard/profile", label: t("nav.profile") },
         ...(user.role === "admin" ? [{ href: "/admin", label: t("nav.admin") }] : []),
@@ -70,7 +71,7 @@ export default function SiteHeader() {
         <Link
           className="vk-header-login"
           href={account[0].href}
-          aria-current={pathname.startsWith(user ? "/trips" : "/login") ? "page" : undefined}
+          aria-current={pathname.startsWith(account[0].href.split("?")[0]) ? "page" : undefined}
         >
           {account[0].label}
         </Link>

@@ -7,6 +7,8 @@ export interface AuthUser {
   lastName: string;
   email: string;
   role: string;
+  /** Has a villa on VillaKhoj, and may use the pages under /host. */
+  isHost?: boolean;
   profileImage?: string;
   createdAt: string;
 }

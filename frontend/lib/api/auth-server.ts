@@ -19,7 +19,7 @@ export async function skipIfLoggedIn(next: string | null): Promise<void> {
   } catch {
     return;
   }
-  redirect(afterLogin(next, user.role));
+  redirect(afterLogin(next, user));
 }
 
 /** What the visitor was about to do, from the page they go back to. */
@@ -33,5 +33,7 @@ export async function reasonToLogIn(
     const villa = await fetchVillaOf(slug);
     return villa && i18n.t(toBook, { villa: i18n.villa(villa.name) });
   }
-  return toBook === "login.toBook" && next?.startsWith("/trips") ? i18n.t("login.toTrips") : null;
+  if (toBook !== "login.toBook") return null;
+  if (next?.startsWith("/host")) return i18n.t("login.toHost");
+  return next?.startsWith("/trips") ? i18n.t("login.toTrips") : null;
 }

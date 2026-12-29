@@ -18,4 +18,5 @@ export function withNext(path: string, next: string | null): string {
 }
 
 /** The first page after logging in. */
-export const afterLogin = (next: string | null, role?: string) => next ?? (role === "admin" ? "/admin" : "/trips");
+export const afterLogin = (next: string | null, user: { role?: string; isHost?: boolean }) =>
+  next ?? (user.role === "admin" ? "/admin" : user.isHost ? "/host" : "/trips");

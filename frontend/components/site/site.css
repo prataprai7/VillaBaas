@@ -606,7 +606,7 @@
 
 .vk-footer-top {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr 1fr;
+  grid-template-columns: 2fr repeat(4, 1fr);
   gap: 40px 24px;
 }
 

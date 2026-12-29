@@ -52,7 +52,7 @@ async function answer<T>(
 async function logIn(email: string, password: string, keep: boolean, next: string | null): Promise<string> {
   const { user, token } = (await apiLogin({ email, password })).data;
   await setServerAuthCookies(token, user, keep);
-  return afterLogin(next, user.role);
+  return afterLogin(next, user);
 }
 
 export async function loginAction(input: unknown, keep: boolean, next: string | null): Promise<FormAnswer> {

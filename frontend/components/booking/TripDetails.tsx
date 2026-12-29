@@ -6,6 +6,7 @@ import { Booking, dayOf } from "@/lib/api/bookings-api";
 import type { Villa } from "@/lib/api/villas-api";
 import { addDays, todayInNepal } from "@/lib/dates";
 import { getI18n } from "@/lib/i18n/server";
+import { telHref } from "@/lib/phone";
 import { canCancel, paysAtVilla, refundToday, refundUntil } from "@/lib/trips";
 import { guestCount, placeName, summarize } from "@/lib/villas";
 import BookingHead from "./BookingHead";
@@ -132,7 +133,7 @@ export default async function TripDetails({ booking, villa, photo, justBooked }:
                   <b>{booking.host.name}</b>
                   <span>{t(`trip.arrive.${booking.request?.arrival ?? "unknown"}`)}</span>
                 </p>
-                <a className="vk-pill vk-pill-green" href={`tel:${booking.host.phone.replace(/[^\d+]/g, "")}`}>
+                <a className="vk-pill vk-pill-green" href={telHref(booking.host.phone)}>
                   {t("trip.call", { phone: booking.host.phone })}
                 </a>
               </div>

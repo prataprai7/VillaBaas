@@ -2,6 +2,7 @@ import { addDays, todayInNepal, toDay, toUtc, weekday } from "../dates";
 import type { Lang } from "./config";
 import { MESSAGES, MessageKey } from "./messages";
 import { SERVER_MESSAGES_NE } from "./messages-booking";
+import { HOST_SERVER_MESSAGES_NE } from "./messages-host";
 import { PLACE_NAMES_NE, VILLA_NAMES_NE } from "./names-ne";
 import { NEPALI_MONTHS, NEPALI_WEEKDAYS, startOfNepaliMonth, toNepaliDate } from "./nepali-calendar";
 
@@ -39,12 +40,18 @@ export function createI18n(lang: Lang) {
   const place = (name: string) =>
     nepali ? name.split(", ").map((part) => PLACE_NAMES_NE[part] ?? part).join(", ") : name;
 
+  /** The parts of a day: "Fri", "8" and "Jan", or "शुक्र", "२४" and "पुस". */
+  const dayParts = (day: string) => {
+    const bs = nepali ? toNepaliDate(day) : null;
+    if (bs) return { weekday: NEPALI_WEEKDAYS[weekday(day)], number: digits(String(bs.day)), month: NEPALI_MONTHS[bs.month], bs: true };
+    const month = toUtc(day).toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" }).slice(0, 3);
+    return { weekday: WEEKDAYS_EN[weekday(day)], number: String(toUtc(day).getUTCDate()), month, bs: false };
+  };
+
   /** "Fri, 8 Jan" or "शुक्र, पुस २४". */
   const date = (day: string) => {
-    const bs = nepali ? toNepaliDate(day) : null;
-    if (bs) return `${NEPALI_WEEKDAYS[weekday(day)]}, ${NEPALI_MONTHS[bs.month]} ${digits(String(bs.day))}`;
-    const month = toUtc(day).toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" }).slice(0, 3);
-    return `${WEEKDAYS_EN[weekday(day)]}, ${toUtc(day).getUTCDate()} ${month}`;
+    const parts = dayParts(day);
+    return `${parts.weekday}, ${parts.bs ? `${parts.month} ${parts.number}` : `${parts.number} ${parts.month}`}`;
   };
 
   /** "14:30" becomes "2:30 PM" or "दिउँसो २:३० बजे". */
@@ -109,13 +116,14 @@ export function createI18n(lang: Lang) {
     place,
     date,
     dates,
+    dayParts,
     time,
     moment,
     weekdays,
     calendarMonth,
     weekdayNames: nepali ? NEPALI_WEEKDAYS : WEEKDAYS_EN,
     /** An answer from the server, which only speaks English. */
-    server: (message: string) => (nepali ? SERVER_MESSAGES_NE[message] ?? message : message),
+    server: (message: string) => (nepali ? SERVER_MESSAGES_NE[message] ?? HOST_SERVER_MESSAGES_NE[message] ?? message : message),
     villa: (name: string) => (nepali ? VILLA_NAMES_NE[name] ?? name : name),
   };
 }

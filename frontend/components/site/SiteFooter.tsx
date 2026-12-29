@@ -11,6 +11,7 @@ export default async function SiteFooter() {
       title: t("footer.account"),
       links: [["/trips", t("nav.trips")], ["/login", t("nav.login")], ["/signup", t("footer.signup")]],
     },
+    { title: t("footer.hosts"), links: [["/login?next=/host", t("footer.hostLogin")]] },
   ];
   return (
     <footer className="vk-footer">

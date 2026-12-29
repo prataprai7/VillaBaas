@@ -29,9 +29,10 @@ test("after log in, only addresses on this site are followed", () => {
 
   expect(withNext("/login", "/a?b=1")).toBe("/login?next=%2Fa%3Fb%3D1");
   expect(withNext("/login", null)).toBe("/login");
-  expect(afterLogin("/villas", "admin")).toBe("/villas");
-  expect(afterLogin(null, "admin")).toBe("/admin");
-  expect(afterLogin(null, "user")).toBe("/trips");
+  expect(afterLogin("/villas", { role: "admin" })).toBe("/villas");
+  expect(afterLogin(null, { role: "admin" })).toBe("/admin");
+  expect(afterLogin(null, { role: "user", isHost: true })).toBe("/host");
+  expect(afterLogin(null, { role: "user" })).toBe("/trips");
 });
 
 test("a search survives the address, and nonsense is ignored", () => {
