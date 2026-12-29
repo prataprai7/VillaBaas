@@ -49,6 +49,7 @@ export interface BookingRefund {
 export interface VillaHost {
     name: string;
     phone: string;
+    address?: string; // of the villa, on a booking
 }
 
 export interface IBooking extends Document {
@@ -126,7 +127,7 @@ const BookingSchema: Schema = new Schema<IBooking>(
             default: undefined,
         },
         terms:  { type: part({ advance: Number, refundUntil: Date }), default: undefined },
-        host:   { type: part({ name: String, phone: String }), default: undefined },
+        host:   { type: part({ name: String, phone: String, address: String }), default: undefined },
         refund: { type: part({ amount: Number, dueAt: Date, sentAt: Date }), default: undefined },
         holdUntil:      { type: Date },
         restReminderAt: { type: Date },

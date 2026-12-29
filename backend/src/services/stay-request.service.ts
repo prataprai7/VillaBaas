@@ -102,7 +102,8 @@ export class StayRequestService {
         const payBy = new Date(Date.now() + PAY_MS);
         await bookingService.holdNights(booking, payBy);
         const host = { name: data.hostName, phone: data.hostPhone };
-        const accepted = await bookingRepository.acceptRequest(id, payBy, host, { advance, refundUntil });
+        const address = await villaRepository.getExactAddress(booking.villaId!.toString());
+        const accepted = await bookingRepository.acceptRequest(id, payBy, { ...host, ...(address && { address }) }, { advance, refundUntil });
         if (!accepted) {
             // The guest cancelled, or someone else answered. Their answer decides about the dates.
             const current = await this.find(id);

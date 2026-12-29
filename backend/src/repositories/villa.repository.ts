@@ -9,6 +9,10 @@ export class VillaMongoRepository {
         return VillaModel.create(data);
     }
 
+    async createFrom(data: Partial<IVilla>): Promise<IVilla> {
+        return VillaModel.create(data);
+    }
+
     async getVillaById(id: string): Promise<IVilla | null> {
         return VillaModel.findById(id);
     }
@@ -59,6 +63,15 @@ export class VillaMongoRepository {
         return (await VillaModel.findById(id).select("+host"))?.host;
     }
 
+    /** What only guests who booked may know. */
+    async getExactAddress(id: string): Promise<string | undefined> {
+        return (await VillaModel.findById(id).select("exactAddress"))?.exactAddress;
+    }
+
+    async updateDetails(id: string, details: Partial<IVilla>): Promise<void> {
+        await VillaModel.updateOne({ _id: id }, { $set: details });
+    }
+
     // Owners. ownerId and host are left out of every other query, so that they never reach a visitor.
 
     async getWithOwner(id: string): Promise<IVilla | null> {
@@ -70,7 +83,7 @@ export class VillaMongoRepository {
     }
 
     async findOwned(id: string, ownerId: string): Promise<IVilla | null> {
-        return VillaModel.findOne({ _id: id, ownerId }).select("+host");
+        return VillaModel.findOne({ _id: id, ownerId }).select("+host +exactAddress");
     }
 
     async ownsAny(ownerId: string): Promise<boolean> {

@@ -2,6 +2,7 @@ import mongoose, { Schema, Document } from "mongoose";
 import { VillaType } from "../types/villa.type";
 import { NightPrice, VillaPricing } from "../utils/pricing.util";
 import { VillaTerms } from "../utils/terms.util";
+import { StayRules } from "../utils/house-rules.util";
 import type { VillaHost } from "./booking.model";
 
 // A score from another booking site, shown with the site's name.
@@ -30,6 +31,9 @@ export interface IVilla extends VillaType, Document {
     ownerId?: mongoose.Types.ObjectId; // the account that manages this villa, also private
     externalRating?: ExternalRating;
     photos: VillaPhoto[];
+    beds?: number;
+    stayRules?: StayRules;   // the answers behind some of houseRules, on villas a host filled in
+    exactAddress?: string;   // private: guests get it once they have booked
     checkIn?: string;
     checkOut?: string;
     road?: string;
@@ -121,6 +125,12 @@ const VillaMongoSchema: Schema = new Schema<IVilla>(
             type: [new Schema({ url: String, caption: String }, { _id: false })],
             default: [],
         },
+        beds:              { type: Number },
+        stayRules: {
+            type: new Schema({ children: Boolean, pets: Boolean, smoking: Boolean, parties: Boolean }, { _id: false }),
+            default: undefined,
+        },
+        exactAddress:      { type: String, select: false },
         checkIn:           { type: String },              // 24-hour clock, e.g. "14:00"
         checkOut:          { type: String },
         road:              { type: String },
