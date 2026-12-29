@@ -53,6 +53,7 @@ export default async function ReviewPage({ params, searchParams }: Props) {
           name: villa.name,
           price: villa.price,
           pricing: villa.pricing,
+          nightPrices: villa.nightPrices,
           guests: villa.guests,
           terms: villa.terms,
           photo: summary.img,

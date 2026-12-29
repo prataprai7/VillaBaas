@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Booking, dayOf } from "@/lib/api/bookings-api";
+import { Booking, dayOf, DeclineReason } from "@/lib/api/bookings-api";
 import { todayInNepal } from "@/lib/dates";
 import { getI18n } from "@/lib/i18n/server";
 import type { MessageKey } from "@/lib/i18n/messages";
@@ -7,8 +7,15 @@ import { hrefOfVilla } from "@/lib/trips";
 import StayScene from "./StayScene";
 import StaySummary from "./StaySummary";
 
+const DECLINED: Record<DeclineReason, [title: MessageKey, text: MessageKey]> = {
+  dates: ["closed.declined", "closed.declinedText"],
+  guests: ["closed.tooMany", "closed.tooManyText"],
+  repairs: ["closed.repairs", "closed.repairsText"],
+  other: ["closed.no", "closed.noText"],
+};
+
 function reason(booking: Booking): [title: MessageKey, text: MessageKey] {
-  if (booking.stage === "declined") return ["closed.declined", "closed.declinedText"];
+  if (booking.stage === "declined") return DECLINED[booking.request?.declineReason ?? "dates"];
   if (booking.stage === "expired") {
     return booking.request?.answeredAt
       ? ["closed.unpaid", "closed.unpaidText"]

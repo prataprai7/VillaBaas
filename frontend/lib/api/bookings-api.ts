@@ -18,6 +18,9 @@ export type BookingStage =
 export const ARRIVALS = ["afternoon", "evening", "late", "unknown"] as const;
 export type Arrival = (typeof ARRIVALS)[number];
 
+export const DECLINE_REASONS = ["dates", "guests", "repairs", "other"] as const;
+export type DeclineReason = (typeof DECLINE_REASONS)[number];
+
 /** Moments are ISO texts. Days of a stay are too, always at midnight UTC: read them with `dayOf`. */
 export interface Booking {
   _id: string;
@@ -48,6 +51,8 @@ export interface Booking {
     sentAt: string;
     answerBy: string;
     answeredAt?: string;
+    /** Missing when the team answered for the host. */
+    declineReason?: DeclineReason;
     payBy?: string;
   };
   terms?: { advance?: number; refundUntil?: string };

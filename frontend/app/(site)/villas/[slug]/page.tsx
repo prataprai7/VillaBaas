@@ -66,7 +66,7 @@ export default async function VillaPage({ params, searchParams }: Props) {
 
   return (
     <BookingProvider
-      villa={{ id: villa._id, href: summary.href, name: villa.name, price: villa.price, pricing: villa.pricing, guests: villa.guests }}
+      villa={{ id: villa._id, href: summary.href, name: villa.name, price: villa.price, pricing: villa.pricing, nightPrices: villa.nightPrices, guests: villa.guests }}
       initialStay={readStay(text(query.checkIn), text(query.checkOut))}
       initialGuests={Number.isInteger(wantedGuests) && wantedGuests > 0 ? Math.min(wantedGuests, villa.guests) : usualGuests}
     >

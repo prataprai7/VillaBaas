@@ -13,9 +13,16 @@ export interface VillaPricing {
   approximate?: boolean;
 }
 
+/** Another price for one night, such as a festival. `night` is a day like "2027-01-08". */
+export interface NightPrice {
+  night: string;
+  price: number;
+}
+
 export interface PricedVilla {
   price: number;
   pricing?: VillaPricing | null;
+  nightPrices?: NightPrice[] | null;
 }
 
 export type UnknownPriceReason = "onRequest" | "guests" | "days";
@@ -24,32 +31,34 @@ export type StayPrice =
   | { known: true; total: number }
   | { known: false; reason: UnknownPriceReason };
 
-/** The price of one night for the whole group, or why we don't know it. */
-export function priceNight(villa: PricedVilla, night: string, guests: number): StayPrice {
-  if (villa.price <= 0) return { known: false, reason: "onRequest" };
+/** What a night costs when the host didn't give it a price of its own. */
+export function usualNightPrice({ price, pricing }: PricedVilla, night: string): number | undefined {
+  const isUsualDay = !pricing?.days?.length || pricing.days.includes(weekday(night));
+  return (isUsualDay ? price : pricing?.otherDaysPrice) || undefined;
+}
 
+function priceNights(villa: PricedVilla, nights: string[], guests: number): StayPrice {
   const { pricing } = villa;
-  if (!pricing) return { known: true, total: villa.price };
+  const own = new Map(villa.nightPrices?.map(({ night, price }) => [night, price]));
 
-  const extraGuests = Math.max(0, guests - pricing.guestsIncluded);
-  if (extraGuests > 0 && !pricing.extraGuestPrice) return { known: false, reason: "guests" };
+  const extraGuests = pricing ? Math.max(0, guests - pricing.guestsIncluded) : 0;
+  const extraGuestPrice = pricing?.extraGuestPrice ?? 0;
 
-  const isUsualDay = !pricing.days?.length || pricing.days.includes(weekday(night));
-  const nightPrice = isUsualDay ? villa.price : pricing.otherDaysPrice;
-  if (!nightPrice) return { known: false, reason: "days" };
+  const prices = nights.map((night) => own.get(night) ?? usualNightPrice(villa, night));
+  const hasGap = prices.some((price) => !price);
 
-  return { known: true, total: nightPrice + extraGuests * (pricing.extraGuestPrice ?? 0) };
+  if (hasGap && villa.price <= 0) return { known: false, reason: "onRequest" };
+  if (extraGuests > 0 && !extraGuestPrice) return { known: false, reason: "guests" };
+  if (hasGap) return { known: false, reason: "days" };
+  return { known: true, total: prices.reduce<number>((sum, price) => sum + price! + extraGuests * extraGuestPrice, 0) };
 }
 
-export function priceStay(villa: PricedVilla, checkIn: string, checkOut: string, guests: number): StayPrice {
-  let total = 0;
-  for (const night of listNights(checkIn, checkOut)) {
-    const price = priceNight(villa, night, guests);
-    if (!price.known) return price;
-    total += price.total;
-  }
-  return { known: true, total };
-}
+/** The price of one night for the whole group, or why we don't know it. */
+export const priceNight = (villa: PricedVilla, night: string, guests: number): StayPrice =>
+  priceNights(villa, [night], guests);
+
+export const priceStay = (villa: PricedVilla, checkIn: string, checkOut: string, guests: number): StayPrice =>
+  priceNights(villa, listNights(checkIn, checkOut), guests);
 
 export interface PriceLine {
   nights: number;
