@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
+import GlideMark from "@/components/site/GlideMark";
 import Icon from "@/components/site/Icon";
 import { useAuth } from "@/lib/contexts/AuthContext";
 import { useI18n } from "@/lib/i18n/PreferencesProvider";
+import { useGoing } from "@/lib/page-motion";
 
 const TABS = [
   { href: "/host", icon: "sun", label: "host.today" },
@@ -18,7 +20,9 @@ const TABS = [
 export default function HostTabs({ isHost, waiting }: { isHost: boolean; waiting: number }) {
   const { t, number } = useI18n();
   const { logout } = useAuth();
-  const pathname = usePathname();
+  const address = usePathname();
+  const going = useGoing();
+  const pathname = going?.inside ? going.path : address; // the marker leaves at once
   const isCurrent = (href: string) => 
     href === "/host" ? pathname === href : pathname.startsWith(href) || (href === "/host/villa" && pathname === "/host/listing");
   const row = useRef<HTMLElement>(null);
@@ -47,6 +51,7 @@ export default function HostTabs({ isHost, waiting }: { isHost: boolean; waiting
         <Icon name="log-out" size={20} />
         {t("nav.logout")}
       </button>
+      <GlideMark at={pathname} on="[aria-current]" />
     </nav>
   );
 }

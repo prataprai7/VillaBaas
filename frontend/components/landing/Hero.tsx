@@ -18,7 +18,7 @@ export default async function Hero({ villas }: { villas: VillaSummary[] }) {
       </div>
       <div className="vk-hero-text">
         <h1>
-          <Words lines parts={[t("home.title1"), t("home.title2"), t("home.title3")]} />
+          <Words lines underline parts={[t("home.title1"), t("home.title2"), t("home.title3")]} />
         </h1>
         <p>{t("home.lead")}</p>
       </div>

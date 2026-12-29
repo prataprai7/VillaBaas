@@ -1,10 +1,12 @@
 "use client";
 
-import { KeyboardEvent, useRef, useState } from "react";
+import { KeyboardEvent, useCallback, useRef, useState } from "react";
+import GlideMark from "@/components/site/GlideMark";
 import Icon from "@/components/site/Icon";
 import Photo from "@/components/site/Photo";
 import { nth } from "@/components/site/Words";
 import { useI18n } from "@/lib/i18n/PreferencesProvider";
+import { useStretch } from "@/lib/use-stretch";
 
 /** Photos to swipe or step through, with small ones below to jump to. */
 export default function Gallery({ photos }: { photos: { url: string; caption: string }[] }) {
@@ -14,6 +16,11 @@ export default function Gallery({ photos }: { photos: { url: string; caption: st
   const goal = useRef<number | null>(null);
   const [current, setCurrent] = useState(0);
   const total = photos.length;
+
+  // After a drag with the mouse, from the photo where it started.
+  const drop = useRef((steps: number, left: number) => {});
+  drop.current = (steps, left) => show(Math.round(left / stripRef.current!.clientWidth) + steps);
+  const nudge = useStretch(stripRef, useCallback((steps: number, left: number) => drop.current(steps, left), []));
 
   function show(index: number) {
     const next = Math.min(total - 1, Math.max(0, index));
@@ -46,7 +53,9 @@ export default function Gallery({ photos }: { photos: { url: string; caption: st
     const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
     if (!step) return;
     event.preventDefault();
-    show(current + step);
+    if (current + step < 0) nudge("left");
+    else if (current + step >= total) nudge("right");
+    else show(current + step);
   }
 
   const { caption } = photos[current];
@@ -103,6 +112,7 @@ export default function Gallery({ photos }: { photos: { url: string; caption: st
               <span><Photo src={photo.url} alt="" sizes="112px" /></span>
             </button>
           ))}
+          <GlideMark at={String(current)} on="[aria-current='true']" />
         </div>
       )}
     </section>

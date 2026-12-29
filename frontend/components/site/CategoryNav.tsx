@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useI18n } from "@/lib/i18n/PreferencesProvider";
 import { writeSearch } from "@/lib/search-query";
 import { CATEGORIES, Category, categoryLabel } from "@/lib/villas";
+import GlideMark from "./GlideMark";
 import Icon, { IconName } from "./Icon";
 import { nth } from "./Words";
 
@@ -30,10 +31,10 @@ export default function CategoryNav({ selected, onSelect }: Props) {
     <nav className="vk-kinds" aria-label={t("cat.label")}>
       {CATEGORIES.map((category, i) => {
         const content = (
-          <>
+          <span>
             <Icon name={ICONS[category]} size={21} />
             {t(categoryLabel(category))}
-          </>
+          </span>
         );
         const className = `vk-kind${category === selected ? " vk-kind-on" : ""}`;
         return onSelect ? (
@@ -46,6 +47,7 @@ export default function CategoryNav({ selected, onSelect }: Props) {
           </Link>
         );
       })}
+      <GlideMark at={selected} on=".vk-kind-on" />
     </nav>
   );
 }

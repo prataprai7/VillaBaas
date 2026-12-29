@@ -9,7 +9,7 @@ export default async function Closing() {
   return (
     <section className="vk-closing">
       <div className="vk-closing-head">
-        <h2><Words parts={t("home.everyone").split(" ")} /></h2>
+        <h2><Words underline parts={t("home.everyone").split(" ")} /></h2>
         <Link className="vk-pill vk-pill-red" href="/villas">
           {t("common.findVilla")}
           <Icon name="arrow" size={18} strokeWidth={1.8} />

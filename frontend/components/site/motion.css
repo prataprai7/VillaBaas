@@ -12,15 +12,15 @@
   }
 
   .vk-hero-text p {
-    animation-delay: 0.45s;
+    animation-delay: calc(0.45s + var(--curtain, 0s));
   }
 
   .vk .vk-hero-card {
-    animation-delay: 0.75s;
+    animation-delay: calc(0.75s + var(--curtain, 0s));
   }
 
   .vk .vk-hero + .vk-search {
-    animation-delay: 0.6s;
+    animation-delay: calc(0.6s + var(--curtain, 0s));
   }
 
   .vk .vk-list-search,
@@ -35,12 +35,12 @@
   }
 
   .vk-hero-photo > img {
-    animation: vk-settle 2.4s var(--ease) backwards;
+    animation: vk-settle 2.4s var(--curtain, 0s) var(--ease) backwards;
   }
 
   .vk-words > span > span {
     animation: vk-word 1s var(--ease) backwards;
-    animation-delay: calc(0.08s + var(--i) * 0.11s);
+    animation-delay: calc(0.08s + var(--i) * 0.11s + var(--curtain, 0s));
   }
 
   .vk-gallery-frame,
@@ -152,7 +152,7 @@
 
   @supports (animation-timeline: view()) {
     .vk-hero-photo > img {
-      animation: vk-settle 2.4s var(--ease) backwards, vk-sink linear both;
+      animation: vk-settle 2.4s var(--curtain, 0s) var(--ease) backwards, vk-sink linear both;
       animation-timeline: auto, scroll();
       animation-range: normal, 0 900px;
     }
@@ -167,6 +167,104 @@
       animation-timeline: view();
       animation-range: entry 0% cover 45%;
     }
+  }
+
+  /* Large titles get smaller as the page scrolls */
+
+  @supports (animation-timeline: scroll()) {
+    .vk :is(.vk-hero-text, .vk-villa-head, .vk-bk-title) h1 {
+      transform-origin: left bottom;
+      animation: vk-shrink linear both;
+      animation-timeline: scroll();
+      animation-range: 0 420px;
+    }
+
+    .vk .vk-hero-text h1 {
+      --small: 0.5;
+      animation-range: 0 620px;
+    }
+
+    .vk .vk-list-band > h1 {
+      transform-origin: left bottom;
+      animation: vk-rise 0.9s var(--ease) backwards, vk-shrink linear both;
+      animation-timeline: auto, scroll();
+      animation-range: normal, 0 420px;
+    }
+
+    /* On wide screens the landing title also stays in sight for longer */
+    @media (min-width: 961px) {
+      .vk-hero-text {
+        animation: vk-follow linear both;
+        animation-timeline: scroll();
+        animation-range: 0 620px;
+      }
+    }
+  }
+
+  /* Lines that draw themselves */
+
+  .vk-underline path {
+    stroke-dasharray: 1;
+    animation: vk-line 0.9s calc(0.95s + var(--curtain, 0s)) cubic-bezier(0.6, 0, 0.2, 1) backwards;
+  }
+
+  .vk-closing-head[data-motion="wait"] .vk-underline path {
+    animation: none;
+    stroke-dashoffset: 1;
+  }
+
+  .vk :is(.vk-header-nav a, .vk-header-login, .vk-footer nav a, .vk-bk-back, .vk-card h3 a) {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat;
+    transition: background-size 0.45s var(--ease);
+  }
+
+  .vk .vk-bk-title .vk-bk-back {
+    background-position: 0 calc(100% - 8px);
+  }
+
+  .vk .vk-header-actions .vk-header-login {
+    background-origin: content-box;
+    background-position: 0 calc(100% + 10px);
+  }
+
+  @media (hover: hover) {
+    .vk :is(.vk-header-nav a:not([aria-current]), .vk-header-login:not([aria-current]), .vk-footer nav a, .vk-bk-back):hover,
+    .vk .vk-card:hover h3 a {
+      background-size: 100% 1.5px;
+      text-decoration: none;
+    }
+  }
+
+  .vk .vk-card:hover h3 {
+    text-decoration: none;
+  }
+
+  /* Tabs, ticks and shapes */
+
+  .vk-mark {
+    transition: translate 0.5s var(--ease), width 0.5s var(--ease), height 0.5s var(--ease);
+  }
+
+  .vk-kind > span {
+    transition: color 0.3s;
+  }
+
+  .vk .vk-tick-button {
+    clip-path: inset(-8px round 34px); /* leaves room for the outline */
+    transition: clip-path 0.45s cubic-bezier(0.6, 0, 0.2, 1), background-color 0.3s, color 0.3s, scale 0.2s var(--ease);
+  }
+
+  .vk-tick-button > span {
+    transition: opacity 0.2s;
+  }
+
+  .vk-tick-mark path {
+    stroke-dasharray: 1;
+    animation: vk-line 0.4s 0.3s ease-out backwards;
+  }
+
+  .vk-shapes-in {
+    animation: vk-appear-slowly 0.2s;
   }
 
   /* Under the pointer */
@@ -408,5 +506,23 @@
 @keyframes vk-appear-slowly {
   from {
     opacity: 0;
+  }
+}
+
+@keyframes vk-shrink {
+  to {
+    scale: var(--small, 0.7);
+  }
+}
+
+@keyframes vk-follow {
+  to {
+    translate: 0 210px;
+  }
+}
+
+@keyframes vk-line {
+  from {
+    stroke-dashoffset: 1;
   }
 }
