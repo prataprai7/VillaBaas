@@ -8,6 +8,7 @@ import PlacesSection from "@/components/landing/PlacesSection";
 import Steps from "@/components/landing/Steps";
 import Map3D from "@/components/map3d/Map3D";
 import CategoryNav from "@/components/site/CategoryNav";
+import Curtain from "@/components/site/Curtain";
 import { fetchVillas } from "@/lib/api/villas-server";
 import { getI18n } from "@/lib/i18n/server";
 import { summarize } from "@/lib/villas";
@@ -19,6 +20,7 @@ export default async function LandingPage() {
 
   return (
     <>
+      <Curtain />
       <Hero villas={list} />
       <HomeSearch />
       <CategoryNav selected="all" />

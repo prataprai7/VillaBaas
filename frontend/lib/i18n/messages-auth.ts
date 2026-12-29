@@ -147,8 +147,8 @@ export const AUTH_MESSAGES = {
   ],
   "privacy.cookies": ["Cookies", "कुकी"],
   "privacy.cookiesText": [
-    "We use them to keep you logged in and to remember your language and light or dark look. None are for ads.",
-    "लग इन राख्न, अनि भाषा र उज्यालो वा अँध्यारो रूप सम्झन प्रयोग गर्छौँ। विज्ञापनका लागि एउटा पनि छैन।",
+    "We use them to keep you logged in and to remember your language, light or dark look, and that you have seen the opening curtain. None are for ads.",
+    "लग इन राख्न, अनि भाषा, उज्यालो वा अँध्यारो रूप, र सुरुको पर्दा देखिसकेको कुरा सम्झन प्रयोग गर्छौँ। विज्ञापनका लागि एउटा पनि छैन।",
   ],
   "privacy.choices": ["Your choices", "तपाईंका अधिकार"],
   "privacy.choicesText": [

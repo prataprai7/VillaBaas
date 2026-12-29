@@ -7,6 +7,7 @@ import Icon from "@/components/site/Icon";
 import { PlaceOptions, SearchField } from "@/components/site/SearchFields";
 import StayCalendar from "@/components/site/StayCalendar";
 import { useI18n } from "@/lib/i18n/PreferencesProvider";
+import { leaveFor } from "@/lib/page-motion";
 import { EMPTY_SEARCH, MOST_GUESTS, VillaSearch, writeSearch } from "@/lib/search-query";
 import { guestCount, placeName } from "@/lib/villas";
 
@@ -28,6 +29,7 @@ export default function HomeSearch() {
 
   function submit(event: FormEvent) {
     event.preventDefault();
+    leaveFor("/villas");
     router.push(`/villas${writeSearch(search)}`);
   }
 

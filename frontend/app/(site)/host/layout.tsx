@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import KeepFresh from "@/components/booking/KeepFresh";
+import HostPage from "@/components/host/HostPage";
 import HostTabs from "@/components/host/HostTabs";
 import { fetchHost } from "@/lib/api/host-server";
 import { sortForHost } from "@/lib/host";
@@ -25,7 +26,7 @@ export default async function HostLayout({ children }: { children: ReactNode }) 
     <div className="vk-host">
       <KeepFresh />
       <HostTabs isHost={isHost} waiting={isHost ? sortForHost(host.bookings).waiting.length : 0} />
-      {children}
+      <HostPage>{children}</HostPage>
     </div>
   );
 }

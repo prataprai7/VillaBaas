@@ -8,11 +8,14 @@ import { usePreferences } from "@/lib/i18n/PreferencesProvider";
 import { spreadFrom } from "@/lib/motion";
 import { safeNext, withNext } from "@/lib/next-path";
 import { useDismiss } from "@/lib/use-dismiss";
+import GlideMark from "./GlideMark";
 import Icon from "./Icon";
 import Logo from "./Logo";
 
-export default function SiteHeader() {
-  const pathname = usePathname();
+/** `path` is the page to show as open, if it isn't the one in the address yet. */
+export default function SiteHeader({ path }: { path?: string }) {
+  const address = usePathname();
+  const pathname = path ?? address;
   const { i18n, theme, setLang, setTheme } = usePreferences();
   const { t, lang } = i18n;
   const { user, logout } = useAuth();
@@ -49,6 +52,7 @@ export default function SiteHeader() {
             {link.label}
           </Link>
         ))}
+        <GlideMark at={`${pathname} ${lang}`} on="[aria-current]" />
       </nav>
 
       <div className="vk-header-actions">

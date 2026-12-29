@@ -4,6 +4,8 @@ import AssistantWidget from "@/components/AssistantWidget";
 import { PreferencesProvider } from "@/lib/i18n/PreferencesProvider";
 import { getI18n, getPreferences } from "@/lib/i18n/server";
 import Motion from "./Motion";
+import PageMotion from "./PageMotion";
+import Shake from "./Shake";
 import SiteFooter from "./SiteFooter";
 import SiteHeader from "./SiteHeader";
 import "./site.css";
@@ -24,6 +26,8 @@ export default async function SiteShell({ children }: { children: ReactNode }) {
       <SiteFooter />
       <AssistantWidget />
       <Motion />
+      <Shake />
+      <PageMotion />
     </PreferencesProvider>
   );
 }
