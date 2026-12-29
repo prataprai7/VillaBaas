@@ -1,6 +1,8 @@
 import mongoose, { Schema, Document } from "mongoose";
 import { VillaType } from "../types/villa.type";
 import { VillaPricing } from "../utils/pricing.util";
+import { VillaTerms } from "../utils/terms.util";
+import type { VillaHost } from "./booking.model";
 
 // A score from another booking site, shown with the site's name.
 export interface ExternalRating {
@@ -22,6 +24,8 @@ export interface IVilla extends VillaType, Document {
     area?: string;
     categories: string[];
     pricing?: VillaPricing;
+    terms?: VillaTerms;
+    host?: VillaHost; // private: never part of a villa sent to visitors
     externalRating?: ExternalRating;
     photos: VillaPhoto[];
     checkIn?: string;
@@ -79,6 +83,24 @@ const VillaMongoSchema: Schema = new Schema<IVilla>(
                 { _id: false }
             ),
             default: undefined,
+        },
+        // What the host asks for first and until when a guest can cancel for free.
+        // What is missing here, the team fills in when it accepts a request.
+        terms: {
+            type: new Schema(
+                {
+                    advancePercent: { type: Number, min: 1, max: 100 },
+                    advanceAmount:  { type: Number, min: 1 },
+                    refundDays:     { type: Number, min: 0 },
+                },
+                { _id: false }
+            ),
+            default: undefined,
+        },
+        host: {
+            type: new Schema({ name: String, phone: String }, { _id: false }),
+            default: undefined,
+            select: false,
         },
         externalRating: {
             type: new Schema(

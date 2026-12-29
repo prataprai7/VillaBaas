@@ -1,11 +1,13 @@
 import { ExternalRating, VillaPhoto } from "../models/villa.model";
 import { VillaPricing } from "../utils/pricing.util";
+import { VillaTerms } from "../utils/terms.util";
 
 /**
  * The 17 villas of the VillaKhoj design. Prices, sizes, rules and photos are
  * from each villa's page on villasnepal.com, from thepipaltreepokhara.com and
  * (Methlang Villa I) from expedia.com, checked on 26 to 28 December 2026.
- * `pricing` holds only what those pages say. Fill in the rest (weekend and
+ * `terms` holds the advance from "Advance required" on each page, and the refund
+ * rule of villasnepal.com or of the owner. `pricing` holds only what those pages say. Fill in the rest (weekend and
  * larger group prices) when a host confirms it.
  */
 export interface SeedVilla {
@@ -17,6 +19,7 @@ export interface SeedVilla {
     address: string;
     price: number;
     pricing?: VillaPricing;
+    terms?: VillaTerms;
     guests: number;
     rooms: number;
     baths: number;
@@ -42,6 +45,9 @@ export interface SeedVilla {
 const SUN_TO_THU = [0, 1, 2, 3, 4];
 const SUN_TO_WED = [0, 1, 2, 3];
 const MON_TO_WED = [1, 2, 3];
+
+// villasnepal.com/pages/cancellation-policy: a full refund more than 7 days before arrival.
+const VILLAS_NEPAL_REFUND = { refundDays: 8 };
 
 const vn = (path: string, caption: string): VillaPhoto => ({
     url: `https://www.villasnepal.com/storage/${path}-hero_avif.webp`,
@@ -70,6 +76,7 @@ export const VILLAKHOJ_VILLAS: SeedVilla[] = [
         area: "Methlang, Pokhara",
         address: "Methlang, Pokhara, Nepal",
         price: 22400,
+        terms: { advancePercent: 50, refundDays: 14 },
         pricing: { guestsIncluded: 2, days: SUN_TO_WED, otherDaysPrice: 24000, extraGuestPrice: 950, approximate: true },
         guests: 5,
         rooms: 2,
@@ -131,6 +138,7 @@ export const VILLAKHOJ_VILLAS: SeedVilla[] = [
         area: "Dhulikhel",
         address: "Dhulikhel, Nepal",
         price: 30000,
+        terms: { advanceAmount: 10000, ...VILLAS_NEPAL_REFUND },
         pricing: { guestsFrom: 4, guestsIncluded: 4, days: SUN_TO_THU },
         guests: 12,
         rooms: 4,
@@ -190,6 +198,7 @@ export const VILLAKHOJ_VILLAS: SeedVilla[] = [
         area: "Namobuddha",
         address: "Namobuddha, Nepal",
         price: 0,
+        terms: { ...VILLAS_NEPAL_REFUND },
         guests: 16,
         rooms: 4,
         baths: 4,
@@ -287,6 +296,7 @@ export const VILLAKHOJ_VILLAS: SeedVilla[] = [
         area: "Dahachowk",
         address: "Dahachowk, Nepal",
         price: 20000,
+        terms: { advancePercent: 50, ...VILLAS_NEPAL_REFUND },
         pricing: { guestsIncluded: 2, days: SUN_TO_THU },
         guests: 8,
         rooms: 2,
@@ -342,6 +352,7 @@ export const VILLAKHOJ_VILLAS: SeedVilla[] = [
         area: "Kaudole, Budhanilkantha",
         address: "Kaudole, Budhanilkantha, Nepal",
         price: 25000,
+        terms: { advancePercent: 50, ...VILLAS_NEPAL_REFUND },
         pricing: { guestsIncluded: 5 },
         guests: 5,
         rooms: 2,
@@ -379,6 +390,7 @@ export const VILLAKHOJ_VILLAS: SeedVilla[] = [
         area: "Dakshinkali",
         address: "Dakshinkali, Nepal",
         price: 16000,
+        terms: { advancePercent: 50, ...VILLAS_NEPAL_REFUND },
         pricing: { guestsIncluded: 7, days: SUN_TO_THU },
         guests: 7,
         rooms: 3,
@@ -422,6 +434,7 @@ export const VILLAKHOJ_VILLAS: SeedVilla[] = [
         area: "Dhulikhel",
         address: "Dhulikhel, Nepal",
         price: 20000,
+        terms: { advanceAmount: 8000, ...VILLAS_NEPAL_REFUND },
         pricing: { guestsIncluded: 10 },
         guests: 18,
         rooms: 6,
@@ -469,6 +482,7 @@ export const VILLAKHOJ_VILLAS: SeedVilla[] = [
         area: "Sankhu, Panauti",
         address: "Sankhu, Panauti, Nepal",
         price: 12500,
+        terms: { ...VILLAS_NEPAL_REFUND },
         pricing: { guestsIncluded: 2, days: SUN_TO_THU },
         guests: 13,
         rooms: 3,
@@ -522,6 +536,7 @@ export const VILLAKHOJ_VILLAS: SeedVilla[] = [
         area: "Nagarkot",
         address: "Nagarkot, Nepal",
         price: 10000,
+        terms: { advancePercent: 100, ...VILLAS_NEPAL_REFUND },
         pricing: { guestsIncluded: 2, days: SUN_TO_THU },
         guests: 15,
         rooms: 3,
@@ -565,6 +580,7 @@ export const VILLAKHOJ_VILLAS: SeedVilla[] = [
         area: "Chitlang",
         address: "Chitlang, Nepal",
         price: 33000,
+        terms: { advanceAmount: 10000, ...VILLAS_NEPAL_REFUND },
         pricing: { guestsFrom: 6, guestsIncluded: 6 },
         guests: 16,
         rooms: 5,
@@ -612,6 +628,7 @@ export const VILLAKHOJ_VILLAS: SeedVilla[] = [
         area: "Shivapuri",
         address: "Shivapuri, Nepal",
         price: 14000,
+        terms: { advanceAmount: 8000, ...VILLAS_NEPAL_REFUND },
         pricing: { guestsIncluded: 2 },
         guests: 4,
         rooms: 2,
@@ -649,6 +666,7 @@ export const VILLAKHOJ_VILLAS: SeedVilla[] = [
         area: "Nagarkot",
         address: "Nagarkot, Nepal",
         price: 10000,
+        terms: { advanceAmount: 8000, ...VILLAS_NEPAL_REFUND },
         pricing: { guestsIncluded: 2, days: SUN_TO_THU },
         guests: 15,
         rooms: 4,
@@ -692,6 +710,7 @@ export const VILLAKHOJ_VILLAS: SeedVilla[] = [
         area: "Budhanilkantha",
         address: "Budhanilkantha, Nepal",
         price: 25000,
+        terms: { ...VILLAS_NEPAL_REFUND },
         pricing: { guestsFrom: 4, guestsIncluded: 8 },
         guests: 10,
         rooms: 3,
@@ -744,6 +763,7 @@ export const VILLAKHOJ_VILLAS: SeedVilla[] = [
         area: "Gyarjati, Pokhara",
         address: "Gyarjati, Pokhara, Nepal",
         price: 7500,
+        terms: { advancePercent: 20, ...VILLAS_NEPAL_REFUND },
         pricing: { guestsIncluded: 6 },
         guests: 17,
         rooms: 3,
@@ -790,6 +810,7 @@ export const VILLAKHOJ_VILLAS: SeedVilla[] = [
         area: "Dakshinkali",
         address: "Dakshinkali, Nepal",
         price: 8000,
+        terms: { advancePercent: 50, ...VILLAS_NEPAL_REFUND },
         pricing: { guestsIncluded: 2, days: SUN_TO_THU },
         guests: 4,
         rooms: 2,
@@ -827,6 +848,7 @@ export const VILLAKHOJ_VILLAS: SeedVilla[] = [
         area: "Kushadevi, Panauti",
         address: "Kushadevi, Panauti, Nepal",
         price: 8000,
+        terms: { advanceAmount: 5000, ...VILLAS_NEPAL_REFUND },
         pricing: { guestsIncluded: 5, days: MON_TO_WED },
         guests: 15,
         rooms: 5,

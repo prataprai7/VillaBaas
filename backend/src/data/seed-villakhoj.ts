@@ -27,6 +27,8 @@ export async function seedVillaKhoj(villas: SeedVilla[], options: SeedOptions) {
             result.updated.push(villa.name);
         } else {
             result.kept.push(villa.name);
+            // Villas added before bookings needed these.
+            if (villa.terms) await VillaModel.updateOne({ _id: existing._id, terms: { $exists: false } }, { $set: { terms: villa.terms } });
         }
     }
 
