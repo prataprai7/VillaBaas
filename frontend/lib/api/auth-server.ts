@@ -33,7 +33,9 @@ export async function reasonToLogIn(
     const villa = await fetchVillaOf(slug);
     return villa && i18n.t(toBook, { villa: i18n.villa(villa.name) });
   }
-  if (toBook !== "login.toBook") return null;
+  const isLogin = toBook === "login.toBook";
+  if (next?.startsWith("/host/listing")) return i18n.t(isLogin ? "login.toList" : "signup.toList");
+  if (!isLogin) return null;
   if (next?.startsWith("/host")) return i18n.t("login.toHost");
   return next?.startsWith("/trips") ? i18n.t("login.toTrips") : null;
 }

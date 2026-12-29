@@ -1,6 +1,7 @@
 import { AUTH_MESSAGES } from "./messages-auth";
 import { BOOKING_MESSAGES } from "./messages-booking";
 import { HOST_MESSAGES } from "./messages-host";
+import { LISTING_MESSAGES } from "./messages-listing";
 
 /**
  * Every fixed text of the site, in English and Nepali. {name} is filled in by
@@ -11,6 +12,7 @@ export const MESSAGES = {
   ...BOOKING_MESSAGES,
   ...AUTH_MESSAGES,
   ...HOST_MESSAGES,
+  ...LISTING_MESSAGES,
 
   // Header, footer, shared
   "nav.villas": ["Villas", "भिल्ला"],

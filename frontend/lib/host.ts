@@ -58,6 +58,20 @@ export interface HostOverview {
   bookings: HostBooking[];
 }
 
+/** What a night costs when it has no price of its own. */
+export interface UsualPrices {
+  price: number;
+  weekendDays: number[];
+  weekendPrice?: number;
+  guestsIncluded: number;
+  extraGuestPrice?: number;
+}
+
+const LOWEST_PRICE = 1_000;
+export const HIGHEST_PRICE = 1_000_000;
+export const isPrice = (amount: number | null): amount is number =>
+  amount !== null && amount >= LOWEST_PRICE && amount <= HIGHEST_PRICE;
+
 /** What is left for the host. The same sum as hostShare in backend/src/utils/fee.util.ts. */
 export const hostGets = (amount: number, feePercent: number) => amount - Math.round((amount * feePercent) / 100);
 
@@ -170,3 +184,37 @@ export function readAmount(text: string): number | null {
   const plain = text.replace(/[०-९]/g, (d) => String(d.charCodeAt(0) - 0x0966)).replace(/[,\s]/g, "");
   return /^\d{1,9}$/.test(plain) ? Number(plain) : null;
 }
+
+/** What one booking brings the host (backend: earning.util.ts). */
+export interface Earning {
+  _id: string;
+  villaId: string;
+  code?: string;
+  guestName: string;
+  checkIn: string;
+  checkOut: string;
+  nights: number;
+  guests: number;
+  /** Too late for a refund, so what the guest paid is shared. */
+  cancelled: boolean;
+  paysAtVilla: boolean;
+  total: number;
+  paid: number;
+  fee: number;
+  net: number;
+}
+
+export interface HostEarnings {
+  feePercent: number;
+  villas: { _id: string; name: string }[];
+  earnings: Earning[];
+}
+
+/** Stays that are over, latest first, and those that aren't, soonest first. A cancelled stay is over at once. */
+export function sortEarnings(earnings: Earning[], today: string) {
+  const isOver = (e: Earning) => e.cancelled || dayOf(e.checkOut) <= today;
+  const soonest = [...earnings].sort((a, b) => a.checkIn.localeCompare(b.checkIn));
+  return { finished: soonest.filter(isOver).reverse(), coming: soonest.filter((e) => !isOver(e)) };
+}
+
+export const sumOf = (earnings: Earning[], what: "total" | "net" | "fee" | "paid") => earnings.reduce((all, e) => all + e[what], 0);

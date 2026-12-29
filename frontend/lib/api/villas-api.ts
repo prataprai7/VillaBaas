@@ -13,6 +13,7 @@ export interface Villa {
   reviews: number;
   guests: number;
   rooms: number;
+  beds?: number;
   baths: number;
   tag: "popular" | "new" | "immediate";
   type: string;

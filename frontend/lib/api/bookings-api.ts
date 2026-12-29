@@ -56,7 +56,8 @@ export interface Booking {
     payBy?: string;
   };
   terms?: { advance?: number; refundUntil?: string };
-  host?: { name: string; phone: string };
+  /** With the exact address once the stay is booked. */
+  host?: { name: string; phone: string; address?: string };
   payments: { pidx: string; amount: number; paidAt: string }[];
   refund?: { amount: number; dueAt: string; sentAt?: string };
 }

@@ -22,6 +22,10 @@ const RISING = [
   ".vk-before > div",
   ".vk-quote-card > *",
   ".vk-trip-row",
+  ".vk-list-how li",
+  ".vk-list-calc > div",
+  ".vk-list-two dl > div",
+  ".vk-list-two details",
   ".vk-footer-top > *",
 ].join();
 const OPENING = ".vk-places-photo, .vk-inside > div:not(.vk-inside-text), .vk-villa-map";

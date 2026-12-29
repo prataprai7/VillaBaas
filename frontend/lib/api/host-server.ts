@@ -1,7 +1,8 @@
 import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
-import type { HostOverview } from "@/lib/host";
+import type { HostEarnings, HostOverview } from "@/lib/host";
+import type { Listing, OwnVilla } from "@/lib/listing";
 import { withNext } from "@/lib/next-path";
 import { API_BASE } from "./endpoint";
 import { getServerToken } from "./server-cookies";
@@ -25,9 +26,43 @@ export const fetchHost = cache(async (): Promise<HostOverview | "login" | "none"
   throw new Error(`The host pages could not be loaded (${res.status})`);
 });
 
-/** For a host page at `path`. Null when the account has no villa: the layout explains that. */
-export async function requireHost(path: string): Promise<HostOverview | null> {
+/** For a host page at `path`. Accounts without a villa go to where they can add one. */
+export async function requireHost(path: string): Promise<HostOverview> {
   const host = await fetchHost();
   if (host === "login") redirect(withNext("/login", path));
-  return host === "none" ? null : host;
+  if (host === "none") redirect("/host/villa");
+  return host;
 }
+
+/** `message` is the server's own, in English. Without one, something went wrong on the way. */
+export type HostAnswer<T = object> = ({ ok: true } & T) | { ok: false; message?: string };
+
+export async function callHostApi<T = unknown>(method: string, path: string, body?: object): Promise<HostAnswer<{ data: T }>> {
+  const token = await getServerToken();
+  if (!token) return { ok: false, message: "Log in again to continue" };
+  const isForm = body instanceof FormData;
+  try {
+    const res = await fetch(`${API_BASE}/host${path}`, {
+      method,
+      headers: { ...(!isForm && { "Content-Type": "application/json" }), Authorization: `Bearer ${token}` },
+      body: isForm ? body : body && JSON.stringify(body),
+      cache: "no-store",
+    });
+    const { data, message } = await res.json();
+    return res.ok ? { ok: true, data } : { ok: false, message: res.status < 500 ? message : undefined };
+  } catch (error) {
+    console.error("The API did not answer a host", error);
+    return { ok: false };
+  }
+}
+
+async function load<T>(path: string): Promise<T> {
+  const answer = await callHostApi<T>("GET", path);
+  if (!answer.ok) throw new Error(answer.message ?? "The host pages could not be loaded");
+  return answer.data;
+}
+
+/** Villas this account is still filling in, or that the team is checking. */
+export const fetchListings = cache(async () => load<Listing[]>("/listings"));
+export const fetchOwnVilla = async (id: string) => load<OwnVilla>(`/villas/${encodeURIComponent(id)}`);
+export const fetchEarnings = async () => load<HostEarnings>("/earnings");

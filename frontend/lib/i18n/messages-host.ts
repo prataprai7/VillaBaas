@@ -17,11 +17,6 @@ export const HOST_MESSAGES = {
   "host.requests": ["Requests", "अनुरोध"],
   "host.calendar": ["Calendar and prices", "पात्रो र मूल्य"],
   "host.waitingCount": ["{n} waiting for your answer", "{n} ले जवाफ पर्खँदै"],
-  "host.none": ["No villa here yet", "अहिले भिल्ला छैन"],
-  "host.noneText": [
-    "This account isn’t linked to a villa. If you’re a host with us, ask our team to link it.",
-    "यो खातासँग भिल्ला जोडिएको छैन। तपाईं हाम्रो होस्ट हुनुहुन्छ भने हाम्रो टोलीलाई जोडिदिन भन्नुहोस्।",
-  ],
   "host.which": ["Which villa", "कुन भिल्ला"],
   "host.youGet": ["You get", "तपाईंले पाउने"],
   "host.stayLine": ["{dates}, {guests}", "{dates}, {guests}"],

@@ -35,7 +35,7 @@ export function toNepaliDate(day: string): NepaliDate | null {
   return null;
 }
 
-/** First day of the Nepali month that is `offset` months after the one `day` is in. */
+/** First day of the Nepali month that is `offset` months after the one `day` is in, or before it with less than 0. */
 export function startOfNepaliMonth(day: string, offset: number): string | null {
   let date = toNepaliDate(day);
   if (!date) return null;
@@ -44,6 +44,12 @@ export function startOfNepaliMonth(day: string, offset: number): string | null {
     start = addDays(start, date.monthLength);
     date = toNepaliDate(start);
     if (!date) return null;
+  }
+  for (let i = 0; i > offset; i--) {
+    const lastDay = addDays(start, -1);
+    date = toNepaliDate(lastDay);
+    if (!date) return null;
+    start = addDays(lastDay, 1 - date.day);
   }
   return start;
 }

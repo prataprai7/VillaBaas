@@ -3,9 +3,11 @@ import type { Lang } from "./config";
 import { MESSAGES, MessageKey } from "./messages";
 import { SERVER_MESSAGES_NE } from "./messages-booking";
 import { HOST_SERVER_MESSAGES_NE } from "./messages-host";
+import { LISTING_SERVER_MESSAGES_NE } from "./messages-listing";
 import { PLACE_NAMES_NE, VILLA_NAMES_NE } from "./names-ne";
 import { NEPALI_MONTHS, NEPALI_WEEKDAYS, startOfNepaliMonth, toNepaliDate } from "./nepali-calendar";
 
+const SERVER_ANSWERS_NE: Record<string, string> = { ...SERVER_MESSAGES_NE, ...HOST_SERVER_MESSAGES_NE, ...LISTING_SERVER_MESSAGES_NE };
 const NEPALI_DIGITS = "०१२३४५६७८९";
 const WEEKDAYS_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const WEEKDAYS_LONG_EN = ["Sundays", "Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays"];
@@ -24,6 +26,13 @@ export function createI18n(lang: Lang) {
 
   const number = (value: number, options?: Intl.NumberFormatOptions) =>
     digits(value.toLocaleString(nepali ? "en-IN" : "en-US", options));
+
+  /** 150000 becomes "150K" or "१.५ लाख". */
+  const shortNumber = (value: number) => {
+    if (!nepali) return number(value, { notation: "compact", maximumFractionDigits: 1 });
+    const [size, word] = value >= 100_000 ? [100_000, " लाख"] : value >= 1_000 ? [1_000, " हजार"] : [1, ""];
+    return `${number(value / size, { maximumFractionDigits: 1 })}${word}`;
+  };
 
   const t = (key: MessageKey, values: Record<string, string | number> = {}) =>
     MESSAGES[key][nepali ? 1 : 0].replace(/\{(\w+)\}/g, (whole, name: string) => {
@@ -112,6 +121,7 @@ export function createI18n(lang: Lang) {
     t,
     plural,
     number,
+    shortNumber,
     money,
     place,
     date,
@@ -123,7 +133,7 @@ export function createI18n(lang: Lang) {
     calendarMonth,
     weekdayNames: nepali ? NEPALI_WEEKDAYS : WEEKDAYS_EN,
     /** An answer from the server, which only speaks English. */
-    server: (message: string) => (nepali ? SERVER_MESSAGES_NE[message] ?? HOST_SERVER_MESSAGES_NE[message] ?? message : message),
+    server: (message: string) => (nepali ? SERVER_ANSWERS_NE[message] ?? message : message),
     villa: (name: string) => (nepali ? VILLA_NAMES_NE[name] ?? name : name),
   };
 }
