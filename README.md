@@ -20,7 +20,7 @@ Tech Stack
 
 Frontend (Web)
 Next.js (App Router) with TypeScript
-The public and booking pages (landing, villas, villa details, booking, my trips) use the shared styles in frontend/components/site/site.css. The older auth, dashboard and admin pages use inline styling
+The public and booking pages (landing, villas, villa details, booking, my trips, hosting) use the shared styles in frontend/components/site/site.css. The older auth, dashboard and admin pages use inline styling
 
 Backend
 Express with TypeScript
@@ -46,13 +46,18 @@ Run "npm run seed:villakhoj" in backend/ to add the 17 VillaKhoj villas to the d
 What a price covers (how many guests, which days) is in backend/src/utils/pricing.util.ts and frontend/lib/pricing.ts. Change both together.
 
 Booking and payment
-The team answers requests under Bookings in the admin panel (/admin/bookings) after calling the host. Refunds are sent by hand from Khalti's merchant page, then marked as sent there. Set BOOKINGS_EMAIL in backend/.env to get an email for each request.
+Hosts with an account answer their own requests (see Hosts). For the others, the team calls the host and answers under Bookings in the admin panel (/admin/bookings). Refunds are sent by hand from Khalti's merchant page, then marked as sent there. Set BOOKINGS_EMAIL in backend/.env to get an email for each request.
 
 What a host asks for first and until when cancelling is free is in backend/src/utils/terms.util.ts and frontend/lib/terms.ts. Change both together. Khalti sends guests back to FRONTEND_URL/trips/payment unless KHALTI_RETURN_URL says otherwise.
+
+Hosts
+Hosts see their requests, calendar and prices under /host. The team decides who that is: open a villa in the admin panel, fill in the host's name, email and phone, and the host gets a link to choose a password. The page also shows that link, so it can be sent another way. There is no host role: an account is a host when a villa is linked to it and somebody opened a link sent to its email.
+
+VillaKhoj keeps 10% of each booking, set in backend/src/utils/fee.util.ts. Money is not yet sent to hosts by the website. Nights that a host blocks are stored with the booked nights, so nobody can book them. The seed never changes the prices of a villa that has a host.
 
 Accounts
 Log in, sign up and the password pages are in frontend/components/auth, their texts in frontend/lib/i18n/messages-auth.ts. Set EMAIL_FROM in backend/.env to a sender on a domain verified in Resend, or guests get no email. Set NEXT_PUBLIC_CONTACT_EMAIL for the website to show an address on the terms and privacy pages. Both texts are a draft that a lawyer has to check.
 
 Tests
 Backend: npm test in backend/
-Website: npx playwright test in frontend/, after "npm run seed:test" in backend/. The unit tests alone: npx playwright test tests/unit --project chromium
+Website: npx playwright test in frontend/, after "npm run seed:test" in backend/. The test of the host pages needs a team account in that database, in TEAM_EMAIL and TEAM_PASSWORD, and is skipped without one. The unit tests alone: npx playwright test tests/unit --project chromium
