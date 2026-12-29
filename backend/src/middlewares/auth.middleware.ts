@@ -37,6 +37,10 @@ export const authorizedMiddleware = async (
         const user = await userRepository.getUserById(decoded.id);
         if (!user) throw new HttpException(401, "Unauthorized — user not found");
 
+        // Logins from before the password was reset by email. "iat" counts whole seconds.
+        if (user.sessionsFrom && decoded.iat < Math.floor(user.sessionsFrom.getTime() / 1000))
+            throw new HttpException(401, "Unauthorized — please log in again");
+
         req.user = user; // attach user to request for downstream use
         return next();
     } catch (err: any) {
@@ -65,4 +69,10 @@ export const adminMiddleware = async (
             err.status || 500
         );
     }
+};
+
+/** Lets in accounts that the team linked to a villa. Which villas are theirs is checked with each request. */
+export const hostMiddleware = (req: Request, res: Response, next: NextFunction) => {
+    if ((req.user as IUser | undefined)?.hostSince) return next();
+    return ApiResponseHelper.error(res, "This account isn't linked to a villa", 403);
 };

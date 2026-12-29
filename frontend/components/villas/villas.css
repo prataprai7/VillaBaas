@@ -1,0 +1,270 @@
+.vk-list-band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 40px;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: 28px var(--gutter) 96px;
+}
+
+/* The sage ground runs behind the header too */
+.vk:has(.vk-list-band)::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 326px;
+  border-radius: 0 0 40px 40px;
+  background: var(--sage);
+}
+
+.vk-list-band,
+.vk-list {
+  position: relative;
+}
+
+.vk-list-band p {
+  max-width: 400px;
+  padding-bottom: 10px;
+  font-size: 17px;
+  color: var(--body);
+}
+
+.vk-list-search {
+  width: calc(100% - 2 * var(--gutter));
+  margin-top: -50px;
+}
+
+.vk-list {
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: 56px var(--gutter) 120px;
+}
+
+.vk-list-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.vk .vk-list-head h2 {
+  font-size: 40px;
+  line-height: 1.15;
+}
+
+.vk-list-head p {
+  color: var(--muted);
+}
+
+.vk-list-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.vk-list-grid {
+  overflow-anchor: none; /* the page stays where it is when the order changes */
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 60px 33px;
+}
+
+.vk-list-waiting {
+  opacity: 0.5;
+}
+
+.vk-list-wide {
+  grid-column: span 2;
+}
+
+.vk-list-full {
+  grid-column: span 3;
+}
+
+.vk-list-grid .vk-card-photo {
+  height: clamp(280px, 29vw, 420px);
+}
+
+.vk-nothing {
+  padding: 56px clamp(20px, 4vw, 56px);
+  border-radius: 32px;
+  background: var(--card);
+}
+
+.vk .vk-nothing h2 {
+  font-size: clamp(30px, 3.4vw, 48px);
+}
+
+.vk-nothing p {
+  margin-top: 12px;
+  font-size: 18px;
+  color: var(--body);
+}
+
+.vk-nothing div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+/* Relief map */
+
+.vk-relief {
+  position: relative;
+  height: clamp(420px, 39vw, 560px);
+  margin-bottom: 44px;
+}
+
+.vk-relief-picture {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 28px;
+  background: var(--sage);
+}
+
+.vk-relief-picture::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--map-tint);
+  mix-blend-mode: multiply;
+}
+
+.vk-relief-picture img {
+  object-fit: fill;
+}
+
+.vk-relief-pin {
+  position: absolute;
+  z-index: 1;
+}
+
+.vk-relief-pin::before {
+  content: "";
+  position: absolute;
+  left: -7px;
+  top: -7px;
+  width: 14px;
+  height: 14px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #b5122e;
+}
+
+.vk-relief-pin > :is(a, button) {
+  position: relative;
+  display: block;
+  width: max-content;
+  margin-top: 6px;
+  padding: 11px 16px;
+  border-radius: 22px;
+  background: var(--card);
+  box-shadow: 0 6px 20px rgba(10, 20, 30, 0.18);
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 500;
+  transform: translateX(-50%);
+}
+
+.vk-relief-pin > :first-child {
+  margin-top: 14px;
+}
+
+.vk .vk-relief-pin > :is(a, button):hover {
+  background: var(--sage);
+}
+
+.vk-relief-pin:is(:hover, :focus-within) {
+  z-index: 2;
+}
+
+.vk-relief-more {
+  position: absolute;
+  left: 20px;
+  bottom: 20px;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.vk-relief-more .vk-pill {
+  min-height: 46px;
+}
+
+.vk-relief-more span {
+  padding: 5px 14px;
+  border-radius: 16px;
+  background: var(--card);
+  font-size: 15px;
+}
+
+@media (max-width: 960px) {
+  .vk-list-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 44px 24px;
+  }
+
+  .vk-list-grid > li {
+    grid-column: auto;
+  }
+
+  .vk-list-grid > li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 760px) {
+  .vk-list-band {
+    padding-top: 12px;
+    padding-bottom: 80px;
+  }
+
+  .vk:has(.vk-list-band)::before {
+    height: 300px;
+    border-radius: 0 0 28px 28px;
+  }
+
+  .vk-list {
+    padding: 36px var(--gutter) 88px;
+  }
+
+  .vk-list-search + .vk-kinds {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    padding-block: 24px 4px;
+    scrollbar-width: none;
+  }
+
+  .vk-list-grid {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  .vk-list-grid .vk-card-photo {
+    height: 74vw;
+  }
+
+  .vk-list-tools {
+    width: 100%;
+  }
+
+  .vk-relief {
+    height: 460px;
+  }
+
+  .vk-relief-pin > :is(a, button) {
+    padding: 8px 12px;
+    font-size: 14px;
+    line-height: 18px;
+  }
+}

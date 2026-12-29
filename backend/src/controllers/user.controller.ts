@@ -2,6 +2,7 @@ import { UserService } from "../services/user.service";
 import { z } from "zod";
 import { ApiResponseHelper } from "../utils/apihelper.util";
 import { Request, Response } from "express";
+import { IUser } from "../models/user.model";
 import { RegisterUserDTO, LoginUserDTO, UpdateProfileDTO, ForgotPasswordDTO, ResetPasswordDTO } from "../dtos/user.dto";
 
 const userService = new UserService();
@@ -27,7 +28,7 @@ export class UserController {
                 return ApiResponseHelper.error(res, z.prettifyError(parsed.error), 400);
             }
             const { user, token } = await userService.loginUser(parsed.data);
-            return ApiResponseHelper.success(res, { user, token }, "Login successful");
+            return ApiResponseHelper.success(res, { user: await userService.withHosting(user), token }, "Login successful");
         } catch (error: any) {
             return ApiResponseHelper.error(res, error.message || "Internal Server Error", error.status || 500);
         }
@@ -37,7 +38,7 @@ export class UserController {
         try {
             const user = req.user;
             if (!user) return ApiResponseHelper.error(res, "User not found", 404);
-            return ApiResponseHelper.success(res, user, "User details fetched successfully");
+            return ApiResponseHelper.success(res, await userService.withHosting(user as IUser), "User details fetched successfully");
         } catch (error: any) {
             return ApiResponseHelper.error(res, error.message || "Internal Server Error", error.status || 500);
         }
@@ -54,7 +55,7 @@ export class UserController {
                 parsed.data.profileImage = "/uploads/" + req.file.filename;
             }
             const updatedUser = await userService.updateUser(userId, parsed.data);
-            return ApiResponseHelper.success(res, updatedUser, "Profile updated successfully");
+            return ApiResponseHelper.success(res, await userService.withHosting(updatedUser), "Profile updated successfully");
         } catch (error: any) {
             return ApiResponseHelper.error(res, error.message || "Internal Server Error", error.status || 500);
         }

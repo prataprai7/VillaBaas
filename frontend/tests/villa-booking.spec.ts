@@ -1,94 +1,51 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, Page } from "@playwright/test";
+import { addDays, todayInNepal } from "../lib/dates";
+import { signUp } from "./helpers";
 
-async function registerAndLoginViaUI(page: import("@playwright/test").Page) {
-  const email = `e2e-book-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`;
+// Far enough ahead for a full refund.
+const checkIn = addDays(todayInNepal(), 40);
+const checkOut = addDays(checkIn, 2);
 
-  await page.goto("/signup");
-  await page.fill("#firstName", "Book");
-  await page.fill("#lastName", "Tester");
-  await page.fill("#email", email);
-  await page.fill("#password", "Password123");
-  await page.click('button[type="submit"]');
-  await expect(page).toHaveURL(/\/login\?registered=true/);
-
-  await page.fill("#email", email);
-  await page.fill("#password", "Password123");
-  await page.click('button[type="submit"]');
-  await expect(page).toHaveURL(/\/dashboard/);
+/** From a villa page, through making an account, to the request form. */
+async function openRequest(page: Page) {
+  await page.goto(`/villas/marsierra-villa?checkIn=${checkIn}&checkOut=${checkOut}&guests=2`);
+  await page.locator(".vk-book-card").getByRole("link", { name: "Ask for these dates" }).click();
+  await expect(page).toHaveURL(/\/login\?next=/);
+  await expect(page.getByText("Log in to book Marsierra Villa.")).toBeVisible();
+  await page.getByRole("main").getByRole("link", { name: "Create an account" }).click();
+  await signUp(page);
+  await expect(page).toHaveURL(new RegExp(`/villas/[^/]+/book\\?checkIn=${checkIn}`));
+  await expect(page.getByRole("heading", { name: "Review your request" })).toBeVisible();
 }
 
-test.describe("Villa detail and booking flow", () => {
-  test("views villa details and sees the price", async ({ page }) => {
-    await registerAndLoginViaUI(page);
-    await expect(page.getByText("Loading villas...")).toHaveCount(0, { timeout: 10000 });
+test.describe("Asking for a villa", () => {
+  test("keeps the chosen stay through log in, sends the request and cancels it", async ({ page }) => {
+    await openRequest(page);
+    await expect(page.getByRole("complementary").getByText("NPR 50,000").first()).toBeVisible();
+    await page.getByLabel("Phone number").fill("+977 9800000000");
+    await page.getByRole("button", { name: "Send request" }).click();
 
-    await page.getByRole("button", { name: "View" }).first().click();
-    await expect(page).toHaveURL(/\/dashboard\/villas\/[a-f0-9]{24}/);
+    await expect(page).toHaveURL(/\/trips\/[a-f0-9]{24}$/);
+    await expect(page.getByRole("heading", { name: "Request sent" })).toBeVisible();
+    await page.goto("/trips");
+    await expect(page.getByRole("heading", { name: "Waiting for the host" })).toBeVisible();
 
-    await expect(page.getByText("Loading villa...")).toHaveCount(0, { timeout: 10000 });
-    await expect(page.getByText(/NPR [\d,]+/).first()).toBeVisible();
-    await expect(page.getByRole("button", { name: /Check Availability|Book Now/ })).toBeVisible();
+    await page.getByRole("link", { name: "See request" }).click();
+    await page.getByRole("button", { name: "Cancel request" }).click();
+    await page.getByRole("button", { name: "Yes, cancel" }).click();
+    await expect(page.getByRole("heading", { name: "You cancelled this stay" })).toBeVisible();
   });
 
-  test("requires check-in/check-out dates before proceeding", async ({ page }) => {
-    await registerAndLoginViaUI(page);
-    await expect(page.getByText("Loading villas...")).toHaveCount(0, { timeout: 10000 });
-
-    await page.getByRole("button", { name: "View" }).first().click();
-    await expect(page.getByText("Loading villa...")).toHaveCount(0, { timeout: 10000 });
-
-    // Button shows "Check Availability" when no dates are picked
-    await expect(page.getByRole("button", { name: "Check Availability" })).toBeVisible();
+  test("asks for a phone number before sending", async ({ page }) => {
+    await openRequest(page);
+    await page.getByRole("button", { name: "Send request" }).click();
+    await expect(page.getByLabel("Phone number")).toBeFocused();
+    await expect(page.getByText("Enter a phone number the host can call")).toBeVisible();
+    await expect(page.getByLabel("Full name")).toHaveValue("Test Guest");
   });
+});
 
-  test("selects dates, proceeds to booking confirmation, and reaches the payment handoff", async ({ page }) => {
-    await registerAndLoginViaUI(page);
-    await expect(page.getByText("Loading villas...")).toHaveCount(0, { timeout: 10000 });
-
-    await page.getByRole("button", { name: "View" }).first().click();
-    await expect(page.getByText("Loading villa...")).toHaveCount(0, { timeout: 10000 });
-
-    // Pick check-in and check-out dates
-    const checkInInput = page.locator("#check-in-input");
-    await checkInInput.fill("2026-10-01");
-
-    const checkOutInput = page.locator('input[type="date"]').nth(1);
-    await checkOutInput.fill("2026-10-05");
-
-    // Now the button should say "Book Now"
-    await page.getByRole("button", { name: "Book Now" }).click();
-
-    // Should land on the booking confirmation page
-    await expect(page).toHaveURL(/\/dashboard\/villas\/[a-f0-9]{24}\/book/);
-    await expect(page.getByRole("heading", { name: "Confirm Booking" })).toBeVisible();
-    await expect(page.getByText("4 nights", { exact: true })).toBeVisible();
-
-    // Agree to house rules
-    await page.getByText("I agree to the house rules and cancellation policy").click();
-
-    // Proceed to payment
-    await page.getByRole("button", { name: "Proceed to Payment" }).click();
-
-    // Should redirect toward the payment handoff page with booking details in the query
-    await expect(page).toHaveURL(/\/dashboard\/bookings\/payment\?villaId=.+checkIn=2026-10-01.+checkOut=2026-10-05/);
-  });
-
-  test("shows a toast error if proceeding without agreeing to house rules", async ({ page }) => {
-    await registerAndLoginViaUI(page);
-    await expect(page.getByText("Loading villas...")).toHaveCount(0, { timeout: 10000 });
-
-    await page.getByRole("button", { name: "View" }).first().click();
-    await expect(page.getByText("Loading villa...")).toHaveCount(0, { timeout: 10000 });
-
-    await page.locator("#check-in-input").fill("2026-10-01");
-    await page.locator('input[type="date"]').nth(1).fill("2026-10-05");
-    await page.getByRole("button", { name: "Book Now" }).click();
-
-    await expect(page.getByRole("heading", { name: "Confirm Booking" })).toBeVisible();
-
-    // Click proceed WITHOUT checking the agreement box
-    await page.getByRole("button", { name: "Proceed to Payment" }).click();
-
-    await expect(page.getByText("Please agree to the house rules to continue")).toBeVisible();
-  });
+test("My trips asks to log in first and comes back", async ({ page }) => {
+  await page.goto("/dashboard/bookings");
+  await expect(page).toHaveURL(/\/login\?next=%2Ftrips$/);
 });

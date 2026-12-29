@@ -1,14 +1,8 @@
 // ── CLIENT-SIDE cookie helpers (browser only) ─────────────────────────────────
 export const TOKEN_KEY = "villabaas_token";
 export const USER_KEY  = "villabaas_user";
-
-const MAX_AGE = 60 * 60 * 24 * 30; // 30 days
-
-export function setAuthCookies(token: string, user: object): void {
-  document.cookie = `${TOKEN_KEY}=${token}; path=/; max-age=${MAX_AGE}; SameSite=Lax`;
-  // FIX: store as plain JSON (no encodeURIComponent) to match server-cookies.ts
-  document.cookie = `${USER_KEY}=${JSON.stringify(user)}; path=/; max-age=${MAX_AGE}; SameSite=Lax`;
-}
+/** There while a visitor who didn't choose "Keep me logged in" is logged in. */
+export const SHORT_KEY = "villabaas_short";
 
 export function getTokenCookie(): string | null {
   return getCookie(TOKEN_KEY);
@@ -29,6 +23,7 @@ export function getUserCookie(): object | null {
 export function clearAuthCookies(): void {
   document.cookie = `${TOKEN_KEY}=; path=/; max-age=0`;
   document.cookie = `${USER_KEY}=; path=/; max-age=0`;
+  document.cookie = `${SHORT_KEY}=; path=/; max-age=0`;
 }
 
 // Safely splits on first "=" only — handles values containing "=" (JWT, encoded JSON)

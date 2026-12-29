@@ -4,8 +4,9 @@ import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { sendAssistantMessage } from "@/lib/api/assistant-api";
 import { resolveImageUrl, Villa } from "@/lib/api/villas-api";
+import { villaHref } from "@/lib/villas";
 
-const BRAND_RED = "#DA0B00";
+const BRAND_RED = "#B5122E";
 
 interface ChatMessage {
   role: "user" | "assistant";
@@ -14,10 +15,10 @@ interface ChatMessage {
 }
 
 const SUGGESTED_PROMPTS = [
-  { label: "Villas under NPR 15,000", emoji: "💰" },
-  { label: "Villas in Pokhara", emoji: "📍" },
-  { label: "Villas for 6+ guests", emoji: "👨‍👩‍👧‍👦" },
-  { label: "How do I cancel a booking?", emoji: "❓" },
+  "Villas under NPR 15,000",
+  "Villas in Pokhara",
+  "Villas for 6+ guests",
+  "How do I cancel a booking?",
 ];
 
 export default function AssistantWidget() {
@@ -62,13 +63,14 @@ export default function AssistantWidget() {
   if (!isOpen) {
     return (
       <button
+        className="vk-assistant-button"
         onClick={() => setIsOpen(true)}
         style={{
-          position: "fixed", bottom: 24, right: 24, zIndex: 500,
+          position: "fixed", bottom: "var(--assistant-bottom, 24px)", right: 24, zIndex: 500,
           width: 60, height: 60, borderRadius: "50%",
           background: BRAND_RED, border: "none", cursor: "pointer",
           display: "flex", alignItems: "center", justifyContent: "center",
-          boxShadow: "0 8px 24px rgba(218,11,0,0.35)",
+          boxShadow: "0 8px 24px rgba(20,33,26,0.25)",
           transition: "transform 0.2s",
         }}
         onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.transform = "scale(1.08)")}
@@ -83,14 +85,14 @@ export default function AssistantWidget() {
   return (
     <div
       style={{
-        position: "fixed", bottom: 24, right: 24, zIndex: 500,
+        position: "fixed", bottom: 24, right: "min(24px, 4vw)", zIndex: 500,
         width: 380, maxWidth: "calc(100vw - 32px)",
         height: minimized ? "auto" : 560,
         maxHeight: "calc(100vh - 48px)",
         background: "#fff", borderRadius: 20, overflow: "hidden",
         boxShadow: "0 16px 48px rgba(0,0,0,0.18)",
         display: "flex", flexDirection: "column",
-        fontFamily: "'DM Sans', sans-serif",
+        fontFamily: "inherit",
         border: "1px solid #f0f0f0",
       }}
     >
@@ -136,27 +138,27 @@ export default function AssistantWidget() {
                 }}>
                   <BotIcon size={28} color={BRAND_RED} />
                 </div>
-                <p style={{ fontFamily: "'Playfair Display', serif", fontSize: "1.1rem", fontWeight: 700, color: "#1C1C1C", marginBottom: 4 }}>
-                  Hi, I&apos;m your Villa Assistant 👋
+                <p style={{ fontSize: "1.1rem", fontWeight: 700, color: "#1C1C1C", marginBottom: 4 }}>
+                  Hi, I&apos;m your Villa Assistant
                 </p>
                 <p style={{ fontSize: "0.82rem", color: "#888", marginBottom: "1.25rem", lineHeight: 1.6 }}>
                   Ask me to find villas by budget, location, or guest count.
                 </p>
                 <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                  {SUGGESTED_PROMPTS.map((p) => (
+                  {SUGGESTED_PROMPTS.map((prompt) => (
                     <button
-                      key={p.label}
-                      onClick={() => handleSend(p.label)}
+                      key={prompt}
+                      onClick={() => handleSend(prompt)}
                       style={{
                         textAlign: "left", padding: "10px 14px", borderRadius: 10,
                         border: "1px solid #e5e5e5", background: "#fff", cursor: "pointer",
-                        fontSize: "0.82rem", color: "#333", fontFamily: "'DM Sans', sans-serif",
+                        fontSize: "0.82rem", color: "#333", fontFamily: "inherit",
                         display: "flex", alignItems: "center", gap: 8,
                       }}
                       onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.borderColor = BRAND_RED)}
                       onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.borderColor = "#e5e5e5")}
                     >
-                      <span>{p.emoji}</span> {p.label}
+                      {prompt}
                     </button>
                   ))}
                 </div>
@@ -182,11 +184,11 @@ export default function AssistantWidget() {
                         {m.villas.map((v) => (
                           <button
                             key={v._id}
-                            onClick={() => router.push(`/dashboard/villas/${v._id}`)}
+                            onClick={() => router.push(villaHref(v))}
                             style={{
                               display: "flex", gap: 10, background: "#fff", border: "1px solid #ececec",
                               borderRadius: 12, padding: 8, cursor: "pointer", textAlign: "left",
-                              fontFamily: "'DM Sans', sans-serif", width: "100%",
+                              fontFamily: "inherit", width: "100%",
                             }}
                             onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.borderColor = BRAND_RED)}
                             onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.borderColor = "#ececec")}
@@ -199,7 +201,7 @@ export default function AssistantWidget() {
                             <div style={{ minWidth: 0, flex: 1 }}>
                               <p style={{ fontSize: "0.82rem", fontWeight: 600, color: "#1C1C1C", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{v.name}</p>
                               <p style={{ fontSize: "0.72rem", color: "#888" }}>{v.location}</p>
-                              <p style={{ fontSize: "0.78rem", fontWeight: 700, color: BRAND_RED, marginTop: 2 }}>NPR {v.price.toLocaleString()}/night</p>
+                              <p style={{ fontSize: "0.78rem", fontWeight: 700, color: BRAND_RED, marginTop: 2 }}>{v.price > 0 ? `NPR ${v.price.toLocaleString()}/night` : "Price on request"}</p>
                             </div>
                           </button>
                         ))}
@@ -227,7 +229,7 @@ export default function AssistantWidget() {
               style={{
                 flex: 1, height: 42, padding: "0 14px", borderRadius: 21,
                 border: "1.5px solid #e5e5e5", outline: "none", fontSize: "0.85rem",
-                fontFamily: "'DM Sans', sans-serif",
+                fontFamily: "inherit",
               }}
               onFocus={(e) => (e.currentTarget.style.border = `1.5px solid ${BRAND_RED}`)}
               onBlur={(e) => (e.currentTarget.style.border = "1.5px solid #e5e5e5")}
@@ -250,7 +252,6 @@ export default function AssistantWidget() {
       )}
 
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600;700&display=swap');
         @keyframes dot-bounce { 0%, 60%, 100% { transform: translateY(0); opacity: 0.4; } 30% { transform: translateY(-4px); opacity: 1; } }
       `}</style>
     </div>

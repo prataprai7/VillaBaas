@@ -8,9 +8,9 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8089";
 const BRAND_RED = "#DA0B00";
 
 const NAV_LINKS = [
-  { label: "Home",     href: "/dashboard" },
-  { label: "Villas",   href: "/dashboard/villas" },
-  { label: "Bookings", href: "/dashboard/bookings" },
+  { label: "Home",     href: "/" },
+  { label: "Villas",   href: "/villas" },
+  { label: "Bookings", href: "/trips" },
   { label: "About",    href: "/dashboard/about" },
 ];
 
@@ -38,7 +38,7 @@ const LANDSCAPES = [
 const VALUES = [
   {
     title: "Verified in person",
-    desc: "Every villa on VillaBaas is visited and photographed by our team before it's listed — no stock photos, no surprises at check-in.",
+    desc: "Every villa on VillaKhoj is visited and photographed by our team before it's listed — no stock photos, no surprises at check-in.",
   },
   {
     title: "Local hosts, first",
@@ -46,7 +46,7 @@ const VALUES = [
   },
   {
     title: "One point of contact",
-    desc: "From booking to checkout, a single VillaBaas coordinator handles the details, so questions don't get lost between owner and guest.",
+    desc: "From booking to checkout, a single VillaKhoj coordinator handles the details, so questions don't get lost between owner and guest.",
   },
 ];
 
@@ -79,14 +79,14 @@ export default function AboutPage() {
         borderBottom: "1px solid #ebebeb",
         boxShadow: "0 1px 16px rgba(0,0,0,0.06)",
       }}>
-        <a href="/dashboard" style={{ display: "flex", alignItems: "center", gap: 10, textDecoration: "none" }}>
+        <a href="/" style={{ display: "flex", alignItems: "center", gap: 10, textDecoration: "none" }}>
           <div style={{ width: 38, height: 38, borderRadius: "50%", background: BRAND_RED, display: "flex", alignItems: "center", justifyContent: "center" }}>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" strokeWidth="1.8">
               <path d="M3 10.5L12 3l9 7.5V21a1 1 0 01-1 1H4a1 1 0 01-1-1V10.5z"/>
               <path d="M9 22V12h6v10"/>
             </svg>
           </div>
-          <span style={{ fontFamily: "'Playfair Display', serif", fontSize: "1.25rem", fontWeight: 700, color: "#1C1C1C" }}>VillaBaas</span>
+          <span style={{ fontFamily: "'Playfair Display', serif", fontSize: "1.25rem", fontWeight: 700, color: "#1C1C1C" }}>VillaKhoj</span>
         </a>
 
         <div style={{ display: "flex", gap: "2rem" }}>
@@ -139,7 +139,7 @@ export default function AboutPage() {
                     <p style={{ fontSize: "0.72rem", color: "#aaa" }}>{user.email}</p>
                   </div>
                   <a href="/dashboard/profile" onClick={() => setDropdownOpen(false)} style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 16px", textDecoration: "none", fontSize: "0.84rem", color: "#1C1C1C" }}>My Profile</a>
-                  <a href="/dashboard/bookings" onClick={() => setDropdownOpen(false)} style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 16px", textDecoration: "none", fontSize: "0.84rem", color: "#1C1C1C" }}>My Bookings</a>
+                  <a href="/trips" onClick={() => setDropdownOpen(false)} style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 16px", textDecoration: "none", fontSize: "0.84rem", color: "#1C1C1C" }}>My Bookings</a>
                   <button onClick={() => { setDropdownOpen(false); logout(); }} style={{
                     display: "flex", alignItems: "center", gap: 10, width: "100%", padding: "12px 16px",
                     background: "transparent", border: "none", fontSize: "0.84rem", color: BRAND_RED,
@@ -158,13 +158,13 @@ export default function AboutPage() {
       <div style={{ position: "relative", padding: "5.5rem 4vw 4rem", overflow: "hidden" }}>
         <div style={{ maxWidth: 780, margin: "0 auto", textAlign: "center" }}>
           <p style={{ fontSize: "0.68rem", fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: BRAND_RED, marginBottom: "1rem" }}>
-            About VillaBaas
+            About VillaKhoj
           </p>
           <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(2.2rem, 5vw, 3.4rem)", fontWeight: 700, lineHeight: 1.15, color: "#1C1C1C", marginBottom: "1.4rem" }}>
             A closer way to see<br /><span style={{ color: BRAND_RED, fontStyle: "italic" }}>Nepal</span>, from the inside
           </h1>
           <p style={{ fontSize: "1rem", color: "#666", lineHeight: 1.8, maxWidth: 560, margin: "0 auto" }}>
-            VillaBaas connects travellers with private villas across Nepal's mountains, lakesides, and jungles — each one visited, verified, and hosted by people who actually live there.
+            VillaKhoj connects travellers with private villas across Nepal's mountains, lakesides, and jungles — each one visited, verified, and hosted by people who actually live there.
           </p>
         </div>
       </div>
@@ -204,7 +204,7 @@ export default function AboutPage() {
               Built by people who kept getting the address wrong
             </h2>
             <p style={{ fontSize: "0.9rem", color: "#666", lineHeight: 1.85, marginBottom: "1rem" }}>
-              VillaBaas started with a simple frustration: booking a villa in Nepal usually meant a photo from ten years ago, a phone number that didn't answer, and an address that didn't exist. We built VillaBaas to close that gap — a single place where every listing has been seen, every host is reachable, and every booking is confirmed before you land.
+              VillaKhoj started with a simple frustration: booking a villa in Nepal usually meant a photo from ten years ago, a phone number that didn't answer, and an address that didn't exist. We built VillaKhoj to close that gap — a single place where every listing has been seen, every host is reachable, and every booking is confirmed before you land.
             </p>
             <p style={{ fontSize: "0.9rem", color: "#666", lineHeight: 1.85 }}>
               Today that means villas from Pokhara's lakeside to the ridgelines above Nagarkot, each one chosen because it's a real, well-kept place someone would actually want to stay.
@@ -250,7 +250,7 @@ export default function AboutPage() {
         <p style={{ fontSize: "0.9rem", color: "rgba(255,255,255,0.8)", marginBottom: "1.75rem" }}>
           Browse verified stays across Nepal's mountains, lakes, and jungles.
         </p>
-        <button onClick={() => router.push("/dashboard/villas")} style={{
+        <button onClick={() => router.push("/villas")} style={{
           background: "#fff", color: BRAND_RED, border: "none",
           padding: "13px 32px", borderRadius: 10, fontSize: "0.88rem", fontWeight: 700,
           cursor: "pointer", fontFamily: "'DM Sans', sans-serif", letterSpacing: "0.02em",
@@ -269,9 +269,9 @@ export default function AboutPage() {
                 <path d="M9 22V12h6v10"/>
               </svg>
             </div>
-            <span style={{ fontFamily: "'Playfair Display', serif", fontSize: "1rem", color: "#fff", fontWeight: 700 }}>VillaBaas</span>
+            <span style={{ fontFamily: "'Playfair Display', serif", fontSize: "1rem", color: "#fff", fontWeight: 700 }}>VillaKhoj</span>
           </div>
-          <p style={{ fontSize: "0.75rem" }}>© 2025 VillaBaas. All rights reserved.</p>
+          <p style={{ fontSize: "0.75rem" }}>© 2025 VillaKhoj. All rights reserved.</p>
           <div style={{ display: "flex", gap: "1.5rem" }}>
             {["Privacy", "Terms", "Cookies"].map(l => (
               <a key={l} href="#" style={{ fontSize: "0.75rem", color: "rgba(255,255,255,0.35)", textDecoration: "none" }}>{l}</a>
