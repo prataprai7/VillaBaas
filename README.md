@@ -50,6 +50,9 @@ The team answers requests under Bookings in the admin panel (/admin/bookings) af
 
 What a host asks for first and until when cancelling is free is in backend/src/utils/terms.util.ts and frontend/lib/terms.ts. Change both together. Khalti sends guests back to FRONTEND_URL/trips/payment unless KHALTI_RETURN_URL says otherwise.
 
+Accounts
+Log in, sign up and the password pages are in frontend/components/auth, their texts in frontend/lib/i18n/messages-auth.ts. Set EMAIL_FROM in backend/.env to a sender on a domain verified in Resend, or guests get no email. Set NEXT_PUBLIC_CONTACT_EMAIL for the website to show an address on the terms and privacy pages. Both texts are a draft that a lawyer has to check.
+
 Tests
 Backend: npm test in backend/
 Website: npx playwright test in frontend/, after "npm run seed:test" in backend/. The unit tests alone: npx playwright test tests/unit --project chromium
